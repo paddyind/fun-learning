@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { AlertTriangle, LogOut, RotateCw } from "lucide-react";
 import { ProfileContext } from "@/lib/useActiveProfile";
 import { listProfiles, getProfile, createProfile, seedDefaultSubjects, type Profile, type Grade } from "@/lib/db";
 import ProfileSwitcherModal from "@/components/ProfileSwitcherModal";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import { federatedSignOut } from "@/lib/federatedSignOut";
 
 const STORAGE_KEY = "activeProfileId";
 
@@ -125,7 +126,7 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
               <Button variant="secondary" className="flex flex-1 items-center justify-center gap-2" onClick={refresh}>
                 <RotateCw size={18} /> Try again
               </Button>
-              <Button variant="ghost" className="flex items-center justify-center gap-2" onClick={() => signOut()}>
+              <Button variant="ghost" className="flex items-center justify-center gap-2" onClick={() => federatedSignOut()}>
                 <LogOut size={18} /> Sign out
               </Button>
             </div>

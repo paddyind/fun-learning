@@ -1,12 +1,19 @@
-# Firebase Local Emulator Suite — Firestore + Storage only.
+# Firebase Local Emulator Suite — Auth + Firestore + Storage.
 #
 # Why this exists: Firebase now requires the Blaze (pay-as-you-go) plan to
 # enable real Cloud Storage, even for $0 actual usage. Rather than require
 # a card on file just to test locally, Firestore and Storage are emulated
-# here — genuinely free, no cloud project usage at all. Firebase Auth stays
-# real (see lib/firebase.ts) since Auth alone doesn't require Blaze, and the
-# Keycloak/demo -> Firebase custom-token bridge needs real Auth to redeem
-# custom tokens against.
+# here — genuinely free, no cloud project usage at all.
+#
+# Auth is ALSO emulated (not "kept real" as an earlier version of this
+# project tried) — mixing a real Firebase Auth ID token with emulated
+# Firestore/Storage does not work: the emulator does not trust production
+# Auth tokens, so every authenticated Firestore/Storage request gets
+# rejected even though sign-in itself appears to succeed. The custom-token
+# bridge (lib/firebase-admin.ts) still mints tokens with the REAL service
+# account — the Auth emulator is specifically designed to accept those
+# without needing real key material to verify against, which is what makes
+# this combination work.
 #
 # The Firestore emulator is JVM-based and firebase-tools now requires
 # JRE 21+ — Debian bookworm's default `openjdk-17-jre` package is too old,
@@ -28,6 +35,6 @@ COPY firebase.json firestore.rules firestore.indexes.json storage.rules ./
 ARG FIREBASE_PROJECT_ID=demo-fun-learning
 ENV FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
 
-EXPOSE 8080 9199 4000
+EXPOSE 8080 9199 9099 4000
 
-CMD firebase emulators:start --only firestore,storage --project "$FIREBASE_PROJECT_ID"
+CMD firebase emulators:start --only firestore,storage,auth --project "$FIREBASE_PROJECT_ID"

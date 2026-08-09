@@ -29,18 +29,20 @@ Keycloak/demo login
 
 This is why `FIREBASE_ADMIN_*` env vars exist even though the app "just" uses Keycloak for login — without them, Firestore rules have no way to verify who's asking.
 
-Note this bridge still runs, and still matters, when Firestore/Storage are emulated (see below) — only the Firestore/Storage *data layer* is emulated, Auth is always real, so `request.auth.uid` still needs to be populated the same way.
+Note this bridge still runs, and still matters, when Firestore/Storage/Auth are emulated (see below) — the custom token is still minted with a real service account either way, so `request.auth.uid` gets populated the same way regardless.
 
 ## Emulators vs. real Firebase
 
-Firestore and Storage run as local emulators by default (`Dockerfile.emulator`, a `docker-compose.yml` service named `firebase-emulator`, config in `firebase.json`) — this is a cost workaround, not an architectural preference: Google now requires the Blaze plan for real Cloud Storage even at $0 usage, and emulating avoids that entirely for local testing. Firebase Auth is never emulated — it stays real, since Auth alone doesn't require Blaze and the custom-token bridge above needs a real Auth backend.
+Firestore, Storage, **and Auth** all run as local emulators by default (`Dockerfile.emulator`, a `docker-compose.yml` service named `firebase-emulator`, config in `firebase.json`) — this is a cost workaround, not an architectural preference: Google now requires the Blaze plan for real Cloud Storage even at $0 usage, and emulating avoids that entirely for local testing.
+
+Auth is emulated too, and this is load-bearing, not optional: the Firebase Auth *emulator* and real Firebase Auth are two independent user stores. A real Auth ID token is meaningless to an emulated Firestore/Storage instance — every request looks unauthenticated (`request.auth == null`), and every rule that checks `request.auth.uid` denies it, surfacing as a permanent "Firestore denied this request" error even though sign-in itself succeeded. (An earlier version of this setup emulated only Firestore/Storage and kept Auth real "since Auth alone doesn't require Blaze" — that reasoning was correct but incomplete; it missed that Firestore/Storage rules only trust tokens from *their own* Auth instance. Fixed 2026-08-09, see `docs/CHANGELOG.md`.) The Auth emulator doesn't verify a custom token's signature (it's a local dev tool, not production infra), so the real service-account-signed tokens `/api/firebase-token` mints work against it unmodified — no dev-only code path needed.
 
 `lib/firebase.ts` connects to the emulators conditionally (`env.useFirebaseEmulators`, from `NEXT_PUBLIC_USE_FIREBASE_EMULATORS`) and — the same class of problem local Keycloak has (see below) — the emulator container is reachable at a **different hostname depending on where the code executes**:
 
 ```
-Server-side (inside the app's own Docker container) → firebase-emulator:8080 / :9199
+Server-side (inside the app's own Docker container) → firebase-emulator:8080 / :9199 / :9099
                                                          (docker-compose service name)
-Client-side (the user's browser, outside any container) → localhost:8080 / :9199
+Client-side (the user's browser, outside any container) → localhost:8080 / :9199 / :9099
                                                          (published container ports)
 ```
 

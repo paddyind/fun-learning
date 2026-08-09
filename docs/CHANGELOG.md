@@ -2,6 +2,19 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-08-09 (post-migration bugfixes: Firestore denied, already_logged_in)
+
+Found via a real browser test right after the identity-platform migration above: sign-in succeeded but the dashboard showed a permanent "Firestore denied this request" error, and signing out then back in failed with Keycloak's `already_logged_in`/`RESTART_AUTHENTICATION_ERROR`. Root-caused and fixed both, plus one latent misconfig their logs also surfaced.
+
+### Fixed
+- **Firestore permission-denied despite a successful sign-in** — root cause: `lib/firebase.ts` emulated Firestore/Storage but left Firebase Auth pointed at the real service, so the real custom-token-derived ID token was never recognized by the emulated Firestore (`request.auth` came back null). Fixed by emulating Auth too (`connectAuthEmulator`, new `auth` block in `firebase.json`, `Dockerfile.emulator` now starts `--only firestore,storage,auth`, `docker-compose.yml` publishes `9099`). Verified end-to-end: minted a real custom token via `/api/firebase-token`, exchanged it against the Auth emulator, and confirmed a Firestore write/read with that uid succeeds while an unauthenticated request is still denied.
+- **`already_logged_in` on re-login after sign-out** — root cause: signing out only ended the local NextAuth session, never Keycloak's own SSO session, so Keycloak still considered the browser logged in on the next visit. Fixed with federated logout: the NextAuth `jwt` callback now captures `account.id_token`; a new `app/api/auth/keycloak-logout-url` route builds Keycloak's `end_session_endpoint` URL with `id_token_hint`; `lib/federatedSignOut.ts` calls that route, clears the local session, then redirects the browser there. Wired into `DashboardShell`'s sign-out button and `ProfileProvider`'s error-card sign-out button (replacing plain `signOut()` in both).
+- **Keycloak rejected the logout redirect with "Invalid redirect uri"** — surfaced while verifying the fix above: Keycloak 18+ validates `post_logout_redirect_uri` against a client attribute (`post.logout.redirect.uris`) that's separate from the login `redirectUris` and was never set. Fixed in `identity-platform`'s `realms/fun-learning-realm.json` (`clients[0].attributes["post.logout.redirect.uris"] = "http://localhost:3000/*"`) and live-patched on the running realm via the Admin API.
+- **`Failed to find EMAIL theme keycloak.v2`** on registration/verification emails — copy-paste from `library-realm.json`, which has the same latent bug (not fixed there; out of scope, flagged for later). Removed the invalid `emailTheme` field from `identity-platform`'s `realms/fun-learning-realm.json` and live-patched the running realm to the valid `keycloak` theme.
+
+### Added
+- `/help` now lists both local test accounts side by side: the Keycloak test user (`parent1@example.com` / `parent12345`, needs `identity-platform` running) and the zero-setup demo account.
+
 ## 2026-08-09 (Keycloak moved to identity-platform)
 
 ### Changed

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, KeyRound } from "lucide-react";
+import { ArrowLeft, KeyRound, User } from "lucide-react";
 import { DEMO_LOGIN } from "@/lib/demoLogin";
 import Footer from "@/components/Footer";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -7,11 +7,11 @@ import ThemeToggle from "@/components/ThemeToggle";
 const FAQS = [
   {
     q: "How do I sign in?",
-    a: "Fun Learning uses Keycloak for parent sign-in. If your school or family hasn't set up Keycloak yet, use the demo account below to try out the app locally.",
+    a: "Fun Learning uses Keycloak for parent sign-in. Locally, a test Keycloak account and a demo account are both available below — no setup needed for either.",
   },
   {
-    q: "What's a 'profile'?",
-    a: "Each parent account can have multiple kid profiles — one per child. Pick Grade 3 Explorer or Grade 6 Challenger when you create one, and switch between profiles anytime from the dashboard header.",
+    q: "What's a 'profile'? Do kids need their own login?",
+    a: "No — kids never sign in on their own. A parent signs in once (via Keycloak or the demo account), then creates one profile per child from the dashboard (\"Add a profile\"). Pick Grade 3 Explorer or Grade 6 Challenger, and switch between profiles anytime from the dashboard header. This keeps the app COPPA-friendly: no child ever has their own credentials.",
   },
   {
     q: "How does the photo upload work?",
@@ -42,12 +42,33 @@ export default function HelpPage() {
       <div className="mt-6 rounded-3xl border-2 border-dashed border-brand/40 bg-brand-light/10 p-5">
         <div className="flex items-center gap-2 text-brand">
           <KeyRound size={20} />
-          <h2 className="font-heading text-lg font-bold text-foreground">Don&apos;t have Keycloak credentials yet?</h2>
+          <h2 className="font-heading text-lg font-bold text-foreground">Testing locally? Two accounts are ready to use</h2>
         </div>
         <p className="mt-2 text-sm text-muted">
-          Use this demo account from the sign-in page to explore Fun Learning locally — no Keycloak setup needed:
+          Both are for local testing only — a parent picks one of these, then creates a kid profile from the dashboard (kids don&apos;t sign in themselves).
         </p>
-        <dl className="mt-3 space-y-1 rounded-2xl bg-surface p-4 font-mono text-sm ring-1 ring-line">
+
+        <p className="mt-4 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+          <KeyRound size={14} /> Keycloak (real OIDC login)
+        </p>
+        <dl className="mt-2 space-y-1 rounded-2xl bg-surface p-4 font-mono text-sm ring-1 ring-line">
+          <div className="flex justify-between">
+            <dt className="text-muted">Email</dt>
+            <dd className="font-semibold text-foreground">parent1@example.com</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-muted">Password</dt>
+            <dd className="font-semibold text-foreground">parent12345</dd>
+          </div>
+        </dl>
+        <p className="mt-1 text-xs text-muted">
+          Needs the sibling <code>identity-platform</code> project running (<code>docker compose up -d</code>).
+        </p>
+
+        <p className="mt-4 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+          <User size={14} /> Demo account (no external services needed)
+        </p>
+        <dl className="mt-2 space-y-1 rounded-2xl bg-surface p-4 font-mono text-sm ring-1 ring-line">
           <div className="flex justify-between">
             <dt className="text-muted">Email</dt>
             <dd className="font-semibold text-foreground">{DEMO_LOGIN.email}</dd>
@@ -58,7 +79,7 @@ export default function HelpPage() {
           </div>
         </dl>
         <p className="mt-2 text-xs text-muted">
-          For local testing only — this demo login will be switched off once your Keycloak server is configured.
+          Both logins are switched off before any real launch — see <code>CLAUDE.md</code>.
         </p>
       </div>
 

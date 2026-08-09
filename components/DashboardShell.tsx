@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { signOut } from "next-auth/react";
 import { Sparkles, LogOut, Users, HelpCircle } from "lucide-react";
 import ProfileProvider from "@/components/ProfileProvider";
 import XpBadge from "@/components/XpBadge";
 import StreakFlame from "@/components/StreakFlame";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useActiveProfile } from "@/lib/useActiveProfile";
+import { federatedSignOut } from "@/lib/federatedSignOut";
 
 function DashboardHeader() {
   const { activeProfile, clearActiveProfile } = useActiveProfile();
@@ -50,7 +50,7 @@ function DashboardHeader() {
             broken Firebase bridge (see ProfileProvider's error card) leaves
             no way to sign out and start over. */}
         <button
-          onClick={() => signOut()}
+          onClick={() => federatedSignOut()}
           title="Sign out"
           className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted ring-1 ring-line transition hover:bg-line active:scale-95"
         >

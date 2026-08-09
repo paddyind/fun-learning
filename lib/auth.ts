@@ -56,9 +56,15 @@ export const authOptions: NextAuthOptions = {
     strategy: "jwt",
   },
   callbacks: {
-    async jwt({ token, profile }) {
+    async jwt({ token, profile, account }) {
       if (profile) {
         token.sub = (profile as { sub?: string }).sub ?? token.sub;
+      }
+      // Captured only for Keycloak (the demo provider has no id_token) —
+      // needed to end the Keycloak SSO session on sign-out, not just this
+      // app's own session. See app/api/auth/keycloak-logout-url/route.ts.
+      if (account?.id_token) {
+        token.idToken = account.id_token;
       }
       return token;
     },
