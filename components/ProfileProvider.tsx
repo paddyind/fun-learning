@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
+import { onAuthStateChanged } from "firebase/auth";
 import { AlertTriangle, LogOut, RotateCw } from "lucide-react";
 import { ProfileContext } from "@/lib/useActiveProfile";
 import { listProfiles, getProfile, createProfile, seedDefaultSubjects, type Profile, type Grade } from "@/lib/db";
@@ -9,6 +10,7 @@ import ProfileSwitcherModal from "@/components/ProfileSwitcherModal";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import { federatedSignOut } from "@/lib/federatedSignOut";
+import { auth } from "@/lib/firebase";
 
 const STORAGE_KEY = "activeProfileId";
 
@@ -34,8 +36,18 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
   const [activeProfile, setActiveProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [firebaseReady, setFirebaseReady] = useState(false);
 
   const parentUserId = session?.user?.id;
+
+  // FirebaseAuthBridge exchanges the NextAuth session for a Firebase custom
+  // token asynchronously, in a sibling component. Firestore calls made before
+  // that exchange finishes get request.auth == null and are denied even
+  // though the parent is genuinely signed in — wait for a real Firebase user,
+  // not just NextAuth's session status, before reading anything.
+  useEffect(() => {
+    return onAuthStateChanged(auth, (user) => setFirebaseReady(!!user));
+  }, []);
 
   const refresh = useCallback(async () => {
     if (!parentUserId) return;
@@ -55,10 +67,10 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
   }, [parentUserId]);
 
   useEffect(() => {
-    if (status !== "authenticated" || !parentUserId) return;
+    if (status !== "authenticated" || !parentUserId || !firebaseReady) return;
     setLoading(true);
     refresh();
-  }, [status, parentUserId, refresh]);
+  }, [status, parentUserId, firebaseReady, refresh]);
 
   const refreshActiveProfile = useCallback(async () => {
     if (!activeProfile) return;
