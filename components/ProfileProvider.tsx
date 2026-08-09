@@ -99,7 +99,7 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
       try {
         setError(null);
         const id = await createProfile({ ...input, parent_user_id: parentUserId });
-        await seedDefaultSubjects(id);
+        await seedDefaultSubjects(id, input.grade);
         const created = await getProfile(id);
         if (created) {
           setProfiles((prev) => [...prev, created]);

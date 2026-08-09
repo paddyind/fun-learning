@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { generateFlashcards } from "@/lib/gemini";
+import { generateFlashcards } from "@/lib/ai";
 import type { Grade } from "@/lib/db";
 
 interface GenerateFlashcardsBody {

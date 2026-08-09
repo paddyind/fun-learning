@@ -7,7 +7,7 @@
   - `KeycloakProvider` — the real, intended login path (OIDC). Keycloak itself is **not part of this repo** — it's owned by the sibling `identity-platform` project, started separately — see "Keycloak lives outside this repo" below.
   - `CredentialsProvider` ("demo") — a fixed-credential local-testing fallback (`lib/demoLogin.ts`), shown on `/help`. **Must be removed before any real deployment** (see `CLAUDE.md` → Known follow-ups).
 - **Database/Storage:** Firebase — Firestore for data, Storage for uploaded book-page images. **Emulated locally by default** (`NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true`, `Dockerfile.emulator`) since real Cloud Storage now requires the Blaze plan even at $0 usage — see "Emulators vs. real Firebase" below.
-- **AI:** Google Gemini via `@google/genai`, wrapped in `lib/gemini.ts`. Handles OCR extraction (`extractStudyMaterial`), quiz generation (`generateQuizQuestions`), and flashcard generation (`generateFlashcards`).
+- **AI:** Provider-switchable via `lib/ai.ts` (`AI_PROVIDER`, default `ollama`) — `lib/ollama.ts` calls the sibling `../llm-platform` repo's local Ollama service by default (no API key, no per-token cost); `lib/gemini.ts` (Google's `@google/genai`) is the alternate provider. Both implement the same three functions: OCR extraction (`extractStudyMaterial`), quiz generation (`generateQuizQuestions`), flashcard generation (`generateFlashcards`) — see "AI provider" below.
 - **PWA:** manual `public/manifest.json` + meta tags, no service worker yet (see Follow-ups in `CLAUDE.md`).
 - **Containerization:** multi-stage `Dockerfile` producing a Next.js `output: "standalone"` image, orchestrated locally via `docker-compose.yml`.
 
@@ -80,12 +80,23 @@ Verified end-to-end (not just discovery): a full authorization-code + PKCE login
 
 Setting up *real* Keycloak (a production realm, not this local one) is a separate, later task — see `docs/setup-guide.md` §3 and identity-platform's `docs/ONBOARDING.md` § "Production cutover".
 
+## AI provider
+
+Same pattern as Keycloak: the actual inference engine lives in a sibling repo, **`../llm-platform`** (a shared, local Ollama deployment — start it with `cd ../llm-platform && docker compose up -d`), not bundled into this app. `lib/ai.ts` is a thin facade dispatching to whichever provider `AI_PROVIDER` selects:
+
+- **`ollama`** (default) — `lib/ollama.ts` calls llm-platform's Ollama over its OpenAI-compatible `/v1/chat/completions` endpoint via plain `fetch` (no SDK dependency). Reaches it at `OLLAMA_URL`, which follows the same dual-hostname shape as Keycloak's `KEYCLOAK_INTERNAL_ISSUER`: `http://localhost:3610` for `npm run dev`, `http://host.docker.internal:3610` when this app runs inside Docker (set via `docker-compose.yml`'s `environment:` block, same as `KEYCLOAK_INTERNAL_ISSUER`). No API key, no per-token cost — the tradeoff is CPU-only inference (Docker Desktop on Mac has no GPU/Metal passthrough to containers), so responses are slower than a cloud API. See `../llm-platform/docs/ARCHITECTURE.md` for why a single multimodal model (`gemma3:4b`) was chosen over separate OCR/text models.
+- **`gemini`** — `lib/gemini.ts` (Google's `@google/genai`), the original provider, still fully supported. Requires a real `GEMINI_API_KEY`; its client is a lazy singleton (`getClient()`) specifically so importing this module doesn't throw when the key is unset and `AI_PROVIDER=ollama` — the same "don't crash at import time" reasoning as `lib/firebase-admin.ts`'s lazy singletons below.
+
+Both providers implement identical signatures (`extractStudyMaterial`, `generateQuizQuestions`, `generateFlashcards`) — route handlers only ever import from `lib/ai.ts`, never `lib/ollama.ts`/`lib/gemini.ts` directly, so switching providers is a one-env-var change with no code change.
+
 ## Two Firestore access paths — client SDK (rule-enforced) vs admin SDK (bypasses rules)
 
 - **`lib/db.ts`** — client Firestore SDK. Used from client components (`ProfileProvider`, quiz page, etc.) after the custom-token bridge has completed. Every read/write here is checked against `firestore.rules`.
-- **`lib/firebase-admin.ts`**'s `getAdminDb()` — server-only, used inside route handlers (`/api/ocr`, `/api/generate-quiz`, `/api/generate-flashcards`) that need to read/write Firestore as part of a trusted server-side operation (e.g. writing the `study_materials` doc right after a Gemini extraction). **This bypasses Firestore rules entirely**, so every route using it manually re-checks that `profile.parent_user_id === session.user.id` before doing anything — see the top of `app/api/ocr/route.ts` for the pattern. Don't add a new admin-SDK route without that check.
+- **`lib/firebase-admin.ts`**'s `getAdminDb()` — server-only, used inside route handlers (`/api/ocr`, `/api/generate-quiz`, `/api/generate-flashcards`) that need to read/write Firestore as part of a trusted server-side operation (e.g. writing the `study_materials` doc right after an AI extraction). **This bypasses Firestore rules entirely**, so every route using it manually re-checks that `profile.parent_user_id === session.user.id` before doing anything — see the top of `app/api/ocr/route.ts` for the pattern. Don't add a new admin-SDK route without that check.
 
 `getAdminAuth()`/`getAdminDb()` are lazy (initialize on first call, not at module import) specifically because Next.js imports every route handler module during `next build`'s page-data-collection phase — eager initialization would parse the service-account key at build time and crash the build whenever a real key isn't available yet (a fresh checkout, or a Docker image built before secrets are provisioned).
+
+**The admin SDK doesn't automatically follow `NEXT_PUBLIC_USE_FIREBASE_EMULATORS`** — the client SDK's `connectFirestoreEmulator(db, host, port)` (`lib/firebase.ts`) has no admin-SDK equivalent; the Admin SDK only routes to the emulator if the `FIRESTORE_EMULATOR_HOST` env var is set *before* `getFirestore()` is first called. `getAdminApp()` sets it explicitly when emulating, using `serverEnv.firestoreEmulatorHost` (same explicit host-override pattern as `KEYCLOAK_INTERNAL_ISSUER`/`OLLAMA_URL` — a sensible `localhost:8080` default, overridden to `firebase-emulator:8080` in `docker-compose.yml`). Forgetting this makes every admin-SDK profile lookup silently query real Firestore instead of the emulator — surfaces as a 403 Forbidden on `/api/ocr`/`/api/generate-quiz`, not an obvious "wrong database" error, since the code's own logic (comparing `parent_user_id`) is correct — it's just looking at an empty database.
 
 ## Request flow: photo upload → OCR → study material
 
@@ -103,7 +114,7 @@ app/api/ocr/route.ts (server)
   8. return extracted text to the client
 ```
 
-Image bytes are fetched server-side rather than passed through from the client, and rather than handing Gemini the Storage download URL directly — see the comment block in `app/api/ocr/route.ts` for the reasoning (avoids relaying Storage's embedded access token to a third party).
+Image bytes are fetched server-side rather than passed through from the client, and rather than handing the AI provider the Storage download URL directly — see the comment block in `app/api/ocr/route.ts` for the reasoning (avoids relaying Storage's embedded access token to a third party).
 
 ## Request flow: quiz generation
 
@@ -133,7 +144,7 @@ app/
   api/
     auth/[...nextauth]/        NextAuth route handler
     firebase-token/            Keycloak/demo session -> Firebase custom token
-    ocr/, generate-quiz/, generate-flashcards/   Gemini-backed routes (admin SDK)
+    ocr/, generate-quiz/, generate-flashcards/   AI-backed routes (admin SDK)
 lib/
   env.ts            client-safe env (NEXT_PUBLIC_* only)
   server-env.ts      server secrets, guarded with `import "server-only"`
@@ -141,7 +152,10 @@ lib/
   firebase-admin.ts   admin SDK init, lazy (getAdminAuth, getAdminDb)
   auth.ts              NextAuth options (Keycloak + demo providers)
   db.ts                 Firestore CRUD (client SDK) + collection types
-  gemini.ts              Gemini wrapper (OCR, quiz, flashcards)
+  curriculum.ts          static Grade 3 CBSE / Grade 6 IGCSE topic reference data
+  ai.ts                  AI provider facade (dispatches to ollama.ts or gemini.ts)
+  ollama.ts               local llm-platform provider (default)
+  gemini.ts                Google Gemini provider (AI_PROVIDER=gemini)
   useActiveProfile.ts    profile context/hook
 components/           see CLAUDE.md's design-system section for styling conventions
 ```
@@ -152,6 +166,12 @@ components/           see CLAUDE.md's design-system section for styling conventi
 - A synchronous inline script in `app/layout.tsx` sets the `dark` class on `<html>` before first paint (reads `localStorage.theme`, falls back to `prefers-color-scheme`) — this avoids a flash of the wrong theme.
 - `components/ThemeToggle.tsx` flips the class and persists the choice.
 
+## The parent/profile model — and what's explicitly not built yet
+
+One Keycloak (or demo) login per **parent**; a parent's session can hold **multiple kid profiles** underneath it — more than one kid, or the same kid tracked across grades over time (`profiles` docs keyed by `parent_user_id`, see "The identity chain" above). This is the current, intentional model, not a placeholder.
+
+**Individual student logins** — each kid getting their own Keycloak account rather than being a profile under a parent's — is a distinct future phase, not started. It would need its own realm/role design (a student role scoped to read/write only their own profile, not "any profile under this parent") and isn't required before the app is usable; see identity-platform's `docs/ONBOARDING.md` when that phase actually starts.
+
 ## What's deliberately out of scope (see `CLAUDE.md` for the full list)
 
-Offline PWA caching, real Capacitor native builds (scaffolding only — see `docs/mobile.md`), a parent-facing analytics dashboard, rate limiting on the Gemini routes, i18n, automated tests.
+Offline PWA caching, real Capacitor native builds (scaffolding only — see `docs/mobile.md`), a parent-facing analytics dashboard, rate limiting on the AI routes, i18n, automated tests, individual student logins (see above).

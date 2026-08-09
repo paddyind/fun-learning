@@ -2,6 +2,26 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-08-09 (real curriculum content + local-first AI)
+
+Two things stood between the demo shell and a real product: subjects were empty containers with nothing to actually study, and AI features depended on an unconfigured `GEMINI_API_KEY` placeholder. Both fixed.
+
+### Added
+- **Real curriculum data** (`lib/curriculum.ts`) — Grade 3 CBSE (NCERT Math-Magic, Marigold, "Our Wondrous World" EVS) and Grade 6 IGCSE (Cambridge Primary Stage 6 — the actual framework for an 11-year-old; true Cambridge IGCSE exams start around Grade 9) chapter/unit titles, sourced from NCERT and Cambridge's official curriculum framework docs. Dashboard subject cards now have a "Browse topics" disclosure (`components/SubjectCard.tsx`) so a kid can see real topic names, not an empty progress bar.
+- **Subjects are now grade-specific**, matching each grade's real subject set instead of a shared fixed 4: Grade 3 CBSE → Math/English/EVS (CBSE doesn't split Science and Social Studies at this grade); Grade 6 IGCSE → Math/English/Science/Global Perspectives (Cambridge Primary has no "Social Studies"; Global Perspectives is its closest humanities-style subject). `lib/db.ts`'s `DEFAULT_SUBJECTS` is now `Record<Grade, ...>`, `seedDefaultSubjects(profileId, grade)` takes the grade.
+- **Local-first AI provider** — new sibling repo `../llm-platform` (shared local Ollama, same pattern as `identity-platform`/`observability-platform`), `lib/ai.ts` facade dispatching to `lib/ollama.ts` (default, `AI_PROVIDER=ollama`) or the existing `lib/gemini.ts` (`AI_PROVIDER=gemini`). No API key or per-token cost by default. See `docs/architecture.md` "AI provider".
+
+### Fixed
+- **`/api/ocr` and `/api/generate-quiz` always 403'd in the default local setup** — `lib/firebase-admin.ts`'s Firestore admin client never pointed at the emulator (the client SDK's `connectFirestoreEmulator` has no admin-SDK equivalent; it needs the `FIRESTORE_EMULATOR_HOST` env var set before first use). So every admin-SDK profile-ownership lookup silently queried real Firestore, found nothing (the profile only exists in the emulator), and returned 403 Forbidden — almost certainly the exact `generate-quiz` 403 seen in an earlier bug report's network tab. Fixed by setting `FIRESTORE_EMULATOR_HOST` in `getAdminApp()` when `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true`, with the same explicit host-override pattern as `KEYCLOAK_INTERNAL_ISSUER`/`OLLAMA_URL` (`docker-compose.yml` sets it to `firebase-emulator:8080`; defaults to `localhost:8080` for `npm run dev`). Verified end-to-end through the real app (not just llm-platform directly): login → create profile/subject → `/api/generate-quiz` and `/api/ocr` both return 200 with real content.
+- **`gemma3:4b` doesn't reliably follow an abstract JSON schema** the way Gemini's `responseSchema` enforces server-side — observed returning a quiz question's `options` as one long string instead of `string[]`, which would have crashed the quiz UI's `.map()`. `lib/ollama.ts` now gives the model a concrete one-shot example in the prompt (smaller models follow examples much better than abstract type descriptions) and defensively normalizes the parsed response regardless, so a bad completion degrades gracefully instead of crashing.
+
+### Changed
+- `lib/gemini.ts`'s client is now a lazy singleton (`getClient()`) — it's imported by `lib/ai.ts` regardless of which provider is active, so eagerly constructing it at module load would throw on a missing `GEMINI_API_KEY` even when Ollama is the active provider.
+- `app/api/ocr/route.ts`, `app/api/generate-quiz/route.ts`, `app/api/generate-flashcards/route.ts` now import from `lib/ai.ts` instead of `lib/gemini.ts` directly.
+
+### Documented
+- The parent/multi-kid-profile model is confirmed intentional (one parent login, multiple kid profiles underneath); individual student logins are a distinct future phase, not started — see `docs/architecture.md` "The parent/profile model".
+
 ## 2026-08-09 (post-migration bugfixes: Firestore denied, already_logged_in)
 
 Found via a real browser test right after the identity-platform migration above: sign-in succeeded but the dashboard showed a permanent "Firestore denied this request" error, and signing out then back in failed with Keycloak's `already_logged_in`/`RESTART_AUTHENTICATION_ERROR`. Root-caused and fixed both, plus one latent misconfig their logs also surfaced.

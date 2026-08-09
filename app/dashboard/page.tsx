@@ -50,7 +50,12 @@ export default function DashboardPage() {
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {subjects.map((subject) => (
-            <SubjectCard key={subject.id} subject={subject} progress={computeProgress(results, subject.id)} />
+            <SubjectCard
+              key={subject.id}
+              subject={subject}
+              progress={computeProgress(results, subject.id)}
+              grade={activeProfile.grade}
+            />
           ))}
         </div>
       )}

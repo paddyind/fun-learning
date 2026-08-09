@@ -3,7 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { extractStudyMaterial } from "@/lib/gemini";
+import { extractStudyMaterial } from "@/lib/ai";
 import type { Grade } from "@/lib/db";
 
 interface OcrRequestBody {

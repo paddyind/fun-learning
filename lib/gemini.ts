@@ -3,7 +3,19 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { serverEnv } from "@/lib/server-env";
 import type { Grade } from "@/lib/db";
 
-const ai = new GoogleGenAI({ apiKey: serverEnv.gemini.apiKey });
+// Lazy singleton: this module is imported by lib/ai.ts regardless of which
+// provider is active, so constructing the client at module load would throw
+// on a missing GEMINI_API_KEY even when AI_PROVIDER=ollama.
+let _ai: GoogleGenAI | undefined;
+function getClient(): GoogleGenAI {
+  if (!_ai) {
+    if (!serverEnv.gemini.apiKey) {
+      throw new Error("GEMINI_API_KEY is required when AI_PROVIDER=gemini");
+    }
+    _ai = new GoogleGenAI({ apiKey: serverEnv.gemini.apiKey });
+  }
+  return _ai;
+}
 
 export interface QuizQuestion {
   question: string;
@@ -44,7 +56,7 @@ export async function extractStudyMaterial(input: {
   grade: Grade;
   subjectName: string;
 }): Promise<string> {
-  const response = await ai.models.generateContent({
+  const response = await getClient().models.generateContent({
     model: serverEnv.gemini.model,
     contents: [
       {
@@ -81,7 +93,7 @@ export async function generateQuizQuestions(input: {
     ? `Base the questions on this study material:\n\n${input.studyContent.slice(0, 8000)}`
     : `No specific study material was provided — write general ${input.subjectName} questions appropriate for this grade and curriculum.`;
 
-  const response = await ai.models.generateContent({
+  const response = await getClient().models.generateContent({
     model: serverEnv.gemini.model,
     contents: [
       {
@@ -142,7 +154,7 @@ export async function generateFlashcards(input: {
 }): Promise<Flashcard[]> {
   if (input.concepts.length === 0) return [];
 
-  const response = await ai.models.generateContent({
+  const response = await getClient().models.generateContent({
     model: serverEnv.gemini.model,
     contents: [
       {

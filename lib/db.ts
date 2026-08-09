@@ -16,7 +16,10 @@ import {
 import { db } from "@/lib/firebase";
 
 export type Grade = "Grade 3 CBSE" | "Grade 6 IGCSE";
-export type SubjectName = "Math" | "Science" | "English" | "Social Studies";
+// "Social Studies" is kept for backward-compat with profiles seeded before
+// subjects became grade-specific (see DEFAULT_SUBJECTS) — no longer issued
+// to new profiles.
+export type SubjectName = "Math" | "Science" | "English" | "Social Studies" | "EVS" | "Global Perspectives";
 
 export interface Profile {
   id: string;
@@ -119,16 +122,28 @@ export async function deleteSubject(subjectId: string): Promise<void> {
   await deleteDoc(doc(db, "subjects", subjectId));
 }
 
-export const DEFAULT_SUBJECTS: { name: SubjectName; icon: string }[] = [
-  { name: "Math", icon: "Calculator" },
-  { name: "Science", icon: "FlaskConical" },
-  { name: "English", icon: "BookOpen" },
-  { name: "Social Studies", icon: "Globe2" },
-];
+// Subject sets are grade-specific because the two grades follow different
+// real curricula, not the same 4 subjects — see lib/curriculum.ts for the
+// sourcing notes. CBSE Class 3 teaches Science+Social Studies as one merged
+// subject (EVS); Cambridge Primary Stage 6 has no "Social Studies" at all,
+// so Global Perspectives stands in as its closest humanities-style subject.
+export const DEFAULT_SUBJECTS: Record<Grade, { name: SubjectName; icon: string }[]> = {
+  "Grade 3 CBSE": [
+    { name: "Math", icon: "Calculator" },
+    { name: "English", icon: "BookOpen" },
+    { name: "EVS", icon: "Leaf" },
+  ],
+  "Grade 6 IGCSE": [
+    { name: "Math", icon: "Calculator" },
+    { name: "English", icon: "BookOpen" },
+    { name: "Science", icon: "FlaskConical" },
+    { name: "Global Perspectives", icon: "Globe2" },
+  ],
+};
 
-export async function seedDefaultSubjects(profileId: string): Promise<void> {
+export async function seedDefaultSubjects(profileId: string, grade: Grade): Promise<void> {
   await Promise.all(
-    DEFAULT_SUBJECTS.map((subject) => createSubject({ profile_id: profileId, ...subject }))
+    DEFAULT_SUBJECTS[grade].map((subject) => createSubject({ profile_id: profileId, ...subject }))
   );
 }
 

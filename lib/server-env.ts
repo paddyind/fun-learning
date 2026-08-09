@@ -45,8 +45,24 @@ export const serverEnv = (() => {
         "\n"
       ),
     },
+    // Only read when NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true — see
+    // lib/firebase-admin.ts. Standard Firebase Admin SDK var name; default
+    // is correct for `npm run dev`, docker-compose.yml overrides it to
+    // firebase-emulator:8080 for the containerized run (same pattern as
+    // KEYCLOAK_INTERNAL_ISSUER/OLLAMA_URL).
+    firestoreEmulatorHost: process.env.FIRESTORE_EMULATOR_HOST || "localhost:8080",
+    // AI_PROVIDER defaults to the local llm-platform (../llm-platform) —
+    // see docs/architecture.md "AI provider". Set to "gemini" to use Google's
+    // API instead, which then requires a real GEMINI_API_KEY.
+    ai: {
+      provider: (process.env.AI_PROVIDER === "gemini" ? "gemini" : "ollama") as "ollama" | "gemini",
+      ollamaUrl: process.env.OLLAMA_URL || "http://localhost:3610",
+      ollamaModel: process.env.OLLAMA_MODEL || "gemma3:4b",
+    },
     gemini: {
-      apiKey: required("GEMINI_API_KEY", process.env.GEMINI_API_KEY),
+      // Optional: only actually required when AI_PROVIDER=gemini. lib/gemini.ts
+      // reads this lazily so an unset key never breaks the default Ollama path.
+      apiKey: process.env.GEMINI_API_KEY,
       model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
     },
   };

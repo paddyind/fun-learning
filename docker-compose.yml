@@ -35,6 +35,16 @@ services:
       # identity-platform's docs/ONBOARDING.md "public issuer vs Docker
       # JWKS URL" for the full explanation.
       KEYCLOAK_INTERNAL_ISSUER: http://host.docker.internal:3510/realms/fun-learning
+      # Same host.docker.internal pattern, reaching the sibling llm-platform
+      # repo's Ollama service (../llm-platform, port 3610) — see
+      # docs/architecture.md "AI provider". Not started by this compose file;
+      # AI features no-op with a connection error until it's running.
+      OLLAMA_URL: http://host.docker.internal:3610
+      # Admin SDK emulator routing (see lib/firebase-admin.ts) — the
+      # docker-compose service name, not localhost, since this runs inside
+      # the web container. Only actually used when
+      # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true.
+      FIRESTORE_EMULATOR_HOST: firebase-emulator:8080
     ports:
       - "3000:3000"
     depends_on:
