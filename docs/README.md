@@ -10,5 +10,6 @@ Living documentation, updated alongside the code as the app evolves. If you chan
 - **[ci-cd.md](./ci-cd.md)** — the cloud CI workflow and the self-hosted-runner deploy-to-local-Docker-Desktop workflow, including the security reasoning behind how each is scoped.
 - **[mobile.md](./mobile.md)** — Capacitor scaffolding, why it's a thin-wrapper (not static export), what's built vs. deliberately not.
 - **[CHANGELOG.md](./CHANGELOG.md)** — dated history of what changed and why.
+- **[ROADMAP.md](./ROADMAP.md)** — phased plan for what comes next; items move to the changelog as they ship.
 
 See also, at the repo root: **`CLAUDE.md`** (stack summary, code standards, child-friendly design system — written for whoever/whatever is editing the code next) and **`README.md`** (quickstart).
