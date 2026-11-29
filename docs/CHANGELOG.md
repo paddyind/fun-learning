@@ -2,6 +2,23 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-11-29 (kids' own accounts: Phase B)
+
+Kids now sign up themselves and link to a parent with a family code. Plan: `docs/ROADMAP.md` Phase B.
+
+### Added
+- **Onboarding** (`components/OnboardingModal.tsx`, `POST /api/onboarding`): a new account chooses "I'm a student" (name, grade, optional family code) or "I'm a parent" (creates a family and shows its code).
+- **Family page** (`/dashboard/family`). Parents see the code (copy, "Get a new code") and each kid's XP, streak, quizzes in the last 7 and 30 days, average score, weak topics and recent quizzes. Kids without a family can enter a code there (`POST /api/family/join`).
+- **`GET /api/me`** returns the user's role and family. It also migrates legacy parent-owned profiles, giving a parent who already had profiles a family automatically.
+- New collections `users`, `families` and `family_codes`, written only by `lib/family-server.ts`. Codes are 6 characters without 0/O/1/I/L, matched case- and dash-insensitively.
+- `scripts/configure-keycloak-realm.sh` applies the sign-up settings to an existing realm.
+
+### Changed
+- **Profile access:** `profiles.parent_user_id` replaced by `owner_user_id` + `member_user_ids` (owner + family guardians). `firestore.rules` and the Admin-SDK routes (`lib/profileAccess.ts`) check membership; clients can't change membership or write users/families. Verified with 21 rule checks (parent, kid and stranger) plus API error paths (wrong code, regenerated code, double onboarding, non-member AI request).
+- **Keycloak realm:** username sign-up (email and last name optional), no email verification, password policy `length(8) and notUsername` (identity-platform `realms/fun-learning-realm.json`).
+- Learners go straight to their own profile (no picker, no switch button). The guardian's picker explains the family code when no kids are linked yet.
+- `DEFAULT_SUBJECTS` moved to `lib/subjects.ts` (no Firebase import) so server routes can seed subjects; `lib/db.ts` re-exports it.
+
 ## 2026-11-29 (family-ready foundation: Phase A)
 
 Groundwork for the kids using the app for real from a Windows home host, while development continues on the Mac. Plan and decisions: `docs/ROADMAP.md`.

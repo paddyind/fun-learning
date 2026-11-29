@@ -11,7 +11,6 @@ The two kids use the app for real schoolwork, from a phone or a laptop browser. 
 ## Where things stand
 
 - The MVP works locally in Docker Desktop: Keycloak login (via `identity-platform`), kid profiles, upload and OCR, AI quizzes and flashcards (Ollama via `llm-platform`), the revision hub, and dark mode.
-- **Accounts are parent-only.** One parent login owns the kid profiles (`profiles.parent_user_id`). Keycloak allows self-registration, but only with an email address as the username.
 - **The curriculum is only a list of titles** (`lib/curriculum.ts`). Quizzes come only from uploaded material, and grades are a hardcoded union in `lib/db.ts`.
 - The app has no automated tests yet.
 
@@ -43,12 +42,13 @@ Nothing here is visible to the kids, but every later phase depends on it.
 
 ## Phase B: Kids' own accounts (about 1 weekend)
 
-- [ ] **B1. Realm changes** in `identity-platform/realms/fun-learning-realm.json`: username registration with email optional (`registrationEmailAsUsername: false`), a simple password policy, brute-force protection, and realm roles `learner` and `guardian`.
-- [ ] **B2. First-login onboarding.** A new account picks a role. A kid enters a family code, their name, grade and avatar, which creates a profile they own. A parent creates the family and gets a code to share. Onboarding lives in the app, not as a custom Keycloak form.
-- [ ] **B3. Data model and rules.** Replace `profiles.parent_user_id` with `owner_user_id` plus `guardian_user_ids[]`, and add a `families/{id}` collection with a rotating join code. `firestore.rules`, `storage.rules` and the admin-SDK ownership checks allow access to the owner or a linked guardian. Update `docs/data-model.md`.
-- [ ] **B4. Parent view:** linked kids, each kid's activity over the last 7 and 30 days, weak topics, and recent attempts.
+- [x] **B1. Realm changes:** username sign-up with email and last name optional, no email verification, password policy `length(8) and notUsername`, brute-force protection (already on). In `identity-platform/realms/fun-learning-realm.json` for new realms, and `scripts/configure-keycloak-realm.sh` for existing ones. _Changed from the plan:_ roles live in Firestore (`users.role`), not as Keycloak realm roles, because they only gate UI.
+- [x] **B2. First-login onboarding:** "I'm a student" (name, grade, optional family code) or "I'm a parent" (creates the family and shows the code). A kid who skipped the code links later on the Family page.
+- [x] **B3. Data model and rules:** `owner_user_id` + `member_user_ids[]` on profiles (one array instead of a separate guardian list, so one rule and one query cover both), plus `users`, `families` and `family_codes`, all server-written. Legacy parent-owned profiles are migrated automatically on first load. Verified with 21 rule checks and the API error paths.
+- [x] **B4. Parent view:** `/dashboard/family` shows the code (copy and regenerate) and, per kid, XP, streak, quizzes in the last 7 and 30 days, average score, weak topics and recent quizzes.
+- [ ] **B5. Later:** a second guardian joining a family, leaving or switching families, and removing a linked kid.
 
-**Done when** each kid registers from their own device without help, and the parent account sees both kids' progress.
+**Done when** each kid registers from their own device without help, and the parent account sees both kids' progress. _Built and tested on the Mac; the real-device check waits for the home host (A3b)._
 
 ## Phase C: Curriculum-first learning (2–3 weekends)
 

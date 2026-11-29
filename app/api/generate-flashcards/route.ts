@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { canAccessProfile } from "@/lib/profileAccess";
 import { generateFlashcards } from "@/lib/ai";
 import type { Grade } from "@/lib/db";
 
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
 
   const adminDb = getAdminDb();
   const profileSnap = await adminDb.collection("profiles").doc(profile_id).get();
-  if (!profileSnap.exists || profileSnap.data()?.parent_user_id !== session.user.id) {
+  if (!profileSnap.exists || !canAccessProfile(profileSnap.data(), session.user.id)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   const grade = profileSnap.data()?.grade as Grade;

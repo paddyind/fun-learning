@@ -1,20 +1,23 @@
 # User Guide
 
-## Signing in
+## Signing up and signing in
 
-Fun Learning is meant for a parent (or teacher) to sign in once, then set up one profile per child. Two ways in:
+On the home page, **Create an account** (first time) or **Sign in**.
 
-- **Keycloak** — the real login path. Locally, this needs the sibling `identity-platform` project running (`cd ../identity-platform && docker compose up -d` — see `docs/setup-guide.md` §3), which has a pre-configured test user (`parent1@example.com` / `parent12345`) — click "Sign in with Keycloak" and use those credentials. If identity-platform isn't running, the button shows a clear "Keycloak isn't reachable yet" message instead of failing silently. For a real deployment, this points at your organization's actual Keycloak realm instead.
+- **Kids** pick a username and password (no email needed), then choose **I'm a student** and enter their name, grade and the **family code** from a parent. No code yet? Skip it, and enter it later on the Family page (heart icon at the top).
+- **Parents** create an account the same way and choose **I'm a parent**. You get a family code to share with your kids.
 
-## Setting up a kid profile
+Everything a kid does is saved to their own account, so they pick up where they left off on any phone, tablet or laptop.
 
-On first sign-in you'll see "Who's learning today?" — pick an existing profile or **Add a profile**:
+## For parents: the Family page
 
-1. Enter the child's name.
-2. Pick a grade: **Grade 3 Explorer** (CBSE) or **Grade 6 Challenger** (IGCSE) — this tailors quiz wording and difficulty later.
-3. **Start learning!** — this creates the profile and seeds the four default subjects (Math, Science, English, Social Studies).
+Tap the heart icon in the dashboard header. It shows:
 
-You can add more profiles later (one parent account can have several kids) and switch between them anytime via the people icon in the dashboard header.
+- your **family code** (copy it, or **Get a new code** if it was shared too widely; kids already linked stay linked);
+- each linked kid's XP and streak, quizzes in the last 7 and 30 days, average score, topics that need practice, and recent quizzes;
+- **Open dashboard** to see the app as that kid.
+
+A kid without their own login can still have a profile under your account: choose **Add a profile** in the profile picker (people icon). Switch between profiles from the same icon.
 
 ## The dashboard
 

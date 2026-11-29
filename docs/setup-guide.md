@@ -98,7 +98,7 @@ fun-learning's realm is already defined there (`identity-platform/realms/fun-lea
 - **Test user:** `parent1@example.com` / `parent12345`
 - **Admin console:** [http://localhost:3510](http://localhost:3510) (`admin`/`admin`), or the realm-scoped console at `http://localhost:3510/admin/fun-learning/console/`
 
-Click **"Sign in"** on the landing page and log in with those credentials (authorization code + PKCE, server-side token exchange). **"Create an account"** opens Keycloak's registration form. If identity-platform isn't running, sign-in fails with a clear "couldn't reach the sign-in server" message (see `components/SignInCard.tsx`) rather than a cryptic error.
+Click **"Sign in"** on the landing page and log in with those credentials (authorization code + PKCE, server-side token exchange). **"Create an account"** opens Keycloak's registration form (username + password, email optional). If your local realm predates 2026-11-29, run `./scripts/configure-keycloak-realm.sh` once so sign-up doesn't ask to verify an email. If identity-platform isn't running, sign-in fails with a clear "couldn't reach the sign-in server" message (see `components/SignInCard.tsx`) rather than a cryptic error.
 
 ### Why fun-learning registers one client, not the usual frontend/backend pair
 

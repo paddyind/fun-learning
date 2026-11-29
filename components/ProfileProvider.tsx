@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { AlertTriangle, LogOut, RotateCw } from "lucide-react";
-import { ProfileContext } from "@/lib/useActiveProfile";
-import { listProfiles, getProfile, createProfile, seedDefaultSubjects, type Profile, type Grade } from "@/lib/db";
+import { ProfileContext, type FamilyInfo } from "@/lib/useActiveProfile";
+import { listProfiles, getProfile, createProfile, seedDefaultSubjects, type AppUser, type Profile, type Grade } from "@/lib/db";
 import ProfileSwitcherModal from "@/components/ProfileSwitcherModal";
+import OnboardingModal from "@/components/OnboardingModal";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import { federatedSignOut } from "@/lib/federatedSignOut";
@@ -37,8 +39,11 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [firebaseReady, setFirebaseReady] = useState(false);
+  // undefined = not fetched yet; user null = signed in but not onboarded.
+  const [me, setMe] = useState<{ user: AppUser | null; family: FamilyInfo | null } | undefined>(undefined);
+  const pathname = usePathname();
 
-  const parentUserId = session?.user?.id;
+  const userId = session?.user?.id;
 
   // FirebaseAuthBridge exchanges the NextAuth session for a Firebase custom
   // token asynchronously, in a sibling component. Firestore calls made before
@@ -50,12 +55,29 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    if (!parentUserId) return;
+    if (!userId) return;
     try {
       setError(null);
-      const fetched = await listProfiles(parentUserId);
+      // /api/me first: it also migrates legacy parent-owned profiles, which
+      // the member_user_ids query below wouldn't otherwise find.
+      const res = await fetch("/api/me");
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `HTTP ${res.status}`);
+      const data = (await res.json()) as { user: AppUser | null; family: FamilyInfo | null };
+      setMe(data);
+      if (!data.user) {
+        setProfiles([]);
+        setActiveProfile(null);
+        return;
+      }
+
+      const fetched = await listProfiles(userId);
       setProfiles(fetched);
 
+      // A kid's own account has exactly one profile — theirs. No picker.
+      if (data.user.role === "learner") {
+        setActiveProfile(fetched.find((p) => p.owner_user_id === userId) ?? fetched[0] ?? null);
+        return;
+      }
       const storedId = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
       const stored = storedId ? (fetched.find((p) => p.id === storedId) ?? null) : null;
       setActiveProfile(stored);
@@ -64,13 +86,13 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [parentUserId]);
+  }, [userId]);
 
   useEffect(() => {
-    if (status !== "authenticated" || !parentUserId || !firebaseReady) return;
+    if (status !== "authenticated" || !userId || !firebaseReady) return;
     setLoading(true);
     refresh();
-  }, [status, parentUserId, firebaseReady, refresh]);
+  }, [status, userId, firebaseReady, refresh]);
 
   const refreshActiveProfile = useCallback(async () => {
     if (!activeProfile) return;
@@ -95,10 +117,10 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
 
   const createAndSelectProfile = useCallback(
     async (input: { name: string; grade: Grade }) => {
-      if (!parentUserId) return;
+      if (!userId) return;
       try {
         setError(null);
-        const id = await createProfile({ ...input, parent_user_id: parentUserId });
+        const id = await createProfile({ ...input, user_id: userId, family_id: me?.user?.family_id ?? null });
         await seedDefaultSubjects(id, input.grade);
         const created = await getProfile(id);
         if (created) {
@@ -110,12 +132,21 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
         setError(friendlyFirebaseError(err));
       }
     },
-    [parentUserId]
+    [userId, me]
   );
+
+  const appUser = me?.user ?? null;
+  const ready = status === "authenticated" && !loading && !error && me !== undefined;
+  // The Family page is useful without picking a profile (a guardian checking
+  // on the kids), so the picker doesn't block it.
+  const onFamilyPage = pathname?.startsWith("/dashboard/family") ?? false;
 
   return (
     <ProfileContext.Provider
       value={{
+        appUser,
+        family: me?.family ?? null,
+        refresh,
         activeProfile,
         profiles,
         loading,
@@ -145,8 +176,15 @@ export default function ProfileProvider({ children }: { children: ReactNode }) {
           </Card>
         </div>
       )}
-      {status === "authenticated" && !loading && !error && !activeProfile && (
-        <ProfileSwitcherModal profiles={profiles} onSelect={selectProfile} onCreate={createAndSelectProfile} />
+      {ready && !appUser && <OnboardingModal defaultName={session?.user?.name ?? ""} onDone={refresh} />}
+      {ready && appUser && !activeProfile && !onFamilyPage && (
+        <ProfileSwitcherModal
+          profiles={profiles}
+          isGuardian={appUser.role === "guardian"}
+          familyCode={me?.family?.join_code ?? null}
+          onSelect={selectProfile}
+          onCreate={createAndSelectProfile}
+        />
       )}
       {children}
     </ProfileContext.Provider>

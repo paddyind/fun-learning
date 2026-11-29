@@ -1,6 +1,6 @@
 # Fun Learning
 
-Gamified, cross-platform learning app for kids in Grade 3 (CBSE) and Grade 6 (IGCSE). Parents sign in, create kid profiles, kids upload textbook photos that get OCR'd into study material, take AI-generated grade-tailored quizzes, and review strong/weak topics before exams.
+Gamified, cross-platform learning app for kids in Grade 3 (CBSE) and Grade 6 (IGCSE). Kids sign up with their own username (no email) and link to a parent with a family code; parents follow progress on the Family page. Kids upload textbook photos that get OCR'd into study material, take AI-generated grade-tailored quizzes, and review strong/weak topics before exams.
 
 This file is for whoever/whatever edits the code next. For setup steps, architecture deep-dives, the data model, CI/CD, mobile, and end-user docs, see [`docs/`](./docs/README.md) — keep both in sync when either changes.
 
@@ -19,9 +19,11 @@ Two separate files — **do not merge them**:
 - `lib/env.ts` — client-safe (`NEXT_PUBLIC_*` only). Safe to import from client or server code.
 - `lib/server-env.ts` — server secrets (Keycloak, NextAuth, Firebase Admin, Gemini). Guarded with `import "server-only"` so an accidental import from a client component fails the build instead of silently shipping secrets or crashing at runtime with `undefined`.
 
-Route handlers needing Firestore writes that a browser couldn't make directly (OCR extraction, quiz/flashcard generation) use `lib/firebase-admin.ts`'s `getAdminDb()`, which **bypasses Firestore Security Rules**. Every such route must manually verify the requester owns the `profile_id` it's operating on (fetch the profile doc, compare `parent_user_id` to `session.user.id`) before doing anything — see `app/api/ocr/route.ts` for the pattern. `getAdminAuth()`/`getAdminDb()` are lazy (initialize on first call) on purpose — see the comment in `lib/firebase-admin.ts`.
+Route handlers needing Firestore writes that a browser couldn't make directly (OCR extraction, quiz/flashcard generation) use `lib/firebase-admin.ts`'s `getAdminDb()`, which **bypasses Firestore Security Rules**. Every such route must manually verify the requester owns the `profile_id` it's operating on (fetch the profile doc, `canAccessProfile(profile, session.user.id)` from `lib/profileAccess.ts`) before doing anything — see `app/api/ocr/route.ts` for the pattern. `getAdminAuth()`/`getAdminDb()` are lazy (initialize on first call) on purpose — see the comment in `lib/firebase-admin.ts`.
 
 Client-side Firestore calls (`lib/db.ts`, used from components) go through the regular client SDK and are enforced by `firestore.rules`.
+
+**Access model:** a profile is usable by everyone in its `member_user_ids` (owner + family guardians). `users`, `families` and `family_codes` are written **only** by server routes (`lib/family-server.ts`); never add client writes to them, and never let a client update `member_user_ids`/`owner_user_id`. Roles (`users.role`: guardian/learner) only gate UI. See `docs/architecture.md` → "The parent/profile model".
 
 ## Code standards
 

@@ -67,17 +67,18 @@ Leave `KEYCLOAK_INTERNAL_ISSUER` alone (`docker-compose.yml` sets it to `host.do
 
 ```bash
 cm up fun-learning                                   # also starts identity, llm, observability
+./scripts/configure-keycloak-realm.sh                # username sign-up, no email needed (existing realms)
 ./scripts/register-home-host.sh http://<home-host>:3000
 ```
 
-`register-home-host.sh` adds the home host's login redirect, web origin and logout redirect to the Keycloak client. It only adds entries and is safe to re-run.
+`configure-keycloak-realm.sh` applies the sign-up settings from the realm file to a realm that already exists (Keycloak only imports the file into a new realm). `register-home-host.sh` adds the home host's login redirect, web origin and logout redirect to the Keycloak client. It only adds entries and is safe to re-run.
 
 `NEXT_PUBLIC_*` values are baked into the build, so after any `.env.local` change rebuild with `cm up fun-learning --build` (or `docker compose --env-file .env.local up -d --build`).
 
 ## Check it works
 
-1. On the laptop, open `http://<home-host>:3000` (use this address, not `localhost`, so the login cookies match what phones use). Tap **Create an account** and register.
-2. Create a profile and take a quiz. In the Firebase console, the `profiles` and `quiz_results` collections now have documents.
+1. On the laptop, open `http://<home-host>:3000` (use this address, not `localhost`, so the login cookies match what phones use). Tap **Create an account**, register, choose **I'm a parent** and note the family code.
+2. On a kid's device: **Create an account**, choose **I'm a student**, enter name, grade and the code, and take a quiz. In the Firebase console, `users`, `families`, `profiles` and `quiz_results` now have documents, and the parent's Family page shows the quiz.
 3. Restart everything (`cm stop`, then `cm up fun-learning`). The profile and quiz history are still there.
 4. On a phone on the same Wi-Fi, open the same URL and sign in with the same account.
    - **iPhone/iPad (Safari):** Share → **Add to Home Screen**.

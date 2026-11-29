@@ -22,7 +22,7 @@ Keycloak login
   → server (lib/firebase-admin.ts, using the service account) mints a Firebase custom token
     via adminAuth.createCustomToken(session.user.id)
   → client calls signInWithCustomToken(auth, token)     [components/FirebaseAuthBridge.tsx]
-  → now request.auth.uid in Firestore === session.user.id === profiles.parent_user_id
+  → now request.auth.uid in Firestore === session.user.id, which firestore.rules looks for in profiles.member_user_ids
 ```
 
 This is why `FIREBASE_ADMIN_*` env vars exist even though the app "just" uses Keycloak for login — without them, Firestore rules have no way to verify who's asking.
@@ -90,11 +90,11 @@ Both providers implement identical signatures (`extractStudyMaterial`, `generate
 ## Two Firestore access paths — client SDK (rule-enforced) vs admin SDK (bypasses rules)
 
 - **`lib/db.ts`** — client Firestore SDK. Used from client components (`ProfileProvider`, quiz page, etc.) after the custom-token bridge has completed. Every read/write here is checked against `firestore.rules`.
-- **`lib/firebase-admin.ts`**'s `getAdminDb()` — server-only, used inside route handlers (`/api/ocr`, `/api/generate-quiz`, `/api/generate-flashcards`) that need to read/write Firestore as part of a trusted server-side operation (e.g. writing the `study_materials` doc right after an AI extraction). **This bypasses Firestore rules entirely**, so every route using it manually re-checks that `profile.parent_user_id === session.user.id` before doing anything — see the top of `app/api/ocr/route.ts` for the pattern. Don't add a new admin-SDK route without that check.
+- **`lib/firebase-admin.ts`**'s `getAdminDb()` — server-only, used inside route handlers (`/api/ocr`, `/api/generate-quiz`, `/api/generate-flashcards`) that need to read/write Firestore as part of a trusted server-side operation (e.g. writing the `study_materials` doc right after an AI extraction). **This bypasses Firestore rules entirely**, so every route using it manually re-checks `canAccessProfile(profile, session.user.id)` (`lib/profileAccess.ts`, the server mirror of the rules' `member_user_ids` check) before doing anything — see the top of `app/api/ocr/route.ts` for the pattern. Don't add a new admin-SDK route without that check.
 
 `getAdminAuth()`/`getAdminDb()` are lazy (initialize on first call, not at module import) specifically because Next.js imports every route handler module during `next build`'s page-data-collection phase — eager initialization would parse the service-account key at build time and crash the build whenever a real key isn't available yet (a fresh checkout, or a Docker image built before secrets are provisioned).
 
-**The admin SDK doesn't automatically follow `NEXT_PUBLIC_USE_FIREBASE_EMULATORS`** — the client SDK's `connectFirestoreEmulator(db, host, port)` (`lib/firebase.ts`) has no admin-SDK equivalent; the Admin SDK only routes to the emulator if the `FIRESTORE_EMULATOR_HOST` env var is set *before* `getFirestore()` is first called. `getAdminApp()` sets it explicitly when emulating, using `serverEnv.firestoreEmulatorHost` (same explicit host-override pattern as `KEYCLOAK_INTERNAL_ISSUER`/`OLLAMA_URL` — a sensible `localhost:8080` default, overridden to `firebase-emulator:8080` in `docker-compose.yml`). Forgetting this makes every admin-SDK profile lookup silently query real Firestore instead of the emulator — surfaces as a 403 Forbidden on `/api/ocr`/`/api/generate-quiz`, not an obvious "wrong database" error, since the code's own logic (comparing `parent_user_id`) is correct — it's just looking at an empty database.
+**The admin SDK doesn't automatically follow `NEXT_PUBLIC_USE_FIREBASE_EMULATORS`** — the client SDK's `connectFirestoreEmulator(db, host, port)` (`lib/firebase.ts`) has no admin-SDK equivalent; the Admin SDK only routes to the emulator if the `FIRESTORE_EMULATOR_HOST` env var is set *before* `getFirestore()` is first called. `getAdminApp()` sets it explicitly when emulating, using `serverEnv.firestoreEmulatorHost` (same explicit host-override pattern as `KEYCLOAK_INTERNAL_ISSUER`/`OLLAMA_URL` — a sensible `localhost:8080` default, overridden to `firebase-emulator:8080` in `docker-compose.yml`). Forgetting this makes every admin-SDK profile lookup silently query real Firestore instead of the emulator — surfaces as a 403 Forbidden on `/api/ocr`/`/api/generate-quiz`, not an obvious "wrong database" error, since the code's own logic (the membership check) is correct — it's just looking at an empty database.
 
 ## Request flow: photo upload → OCR → study material
 
@@ -165,10 +165,15 @@ components/           see CLAUDE.md's design-system section for styling conventi
 
 ## The parent/profile model — and what's explicitly not built yet
 
-One Keycloak login per **parent**; a parent's session can hold **multiple kid profiles** underneath it — more than one kid, or the same kid tracked across grades over time (`profiles` docs keyed by `parent_user_id`, see "The identity chain" above). This is the current, intentional model, not a placeholder.
+Since 2026-11-29, **kids have their own logins**. Every account picks a role on first sign-in (`components/OnboardingModal.tsx` → `/api/onboarding`):
 
-**Individual student logins** — each kid getting their own Keycloak account rather than being a profile under a parent's — is a distinct future phase, not started. It would need its own realm/role design (a student role scoped to read/write only their own profile, not "any profile under this parent") and isn't required before the app is usable; see identity-platform's `docs/ONBOARDING.md` when that phase actually starts.
+- **Student (learner):** username + password in Keycloak (no email needed), then name, grade and an optional **family code**. The server creates their `users` doc and their one profile. A learner never sees a profile picker.
+- **Parent (guardian):** gets a family and a join code to share, a **Family page** (`/dashboard/family`) with the code and each kid's progress, and the profile picker for opening a kid's dashboard. A guardian can still add a **managed** profile for a kid with no login (the pre-2026-11-29 model).
+
+Roles live in Firestore (`users.role`), not as Keycloak roles: they only gate UI, while data access is decided entirely by `profiles.member_user_ids`. Users, families and codes are written only server-side (`lib/family-server.ts`), so a kid can't promote themselves or add themselves to another family's data. A join code can only make the **joiner's** data visible to that family's guardians, never the reverse — see the comment at the top of `lib/family-server.ts`.
+
+Not built yet: a second guardian joining an existing family, leaving or switching families, and removing a linked kid.
 
 ## What's deliberately out of scope (see `CLAUDE.md` for the full list)
 
-Offline PWA caching, real Capacitor native builds (scaffolding only — see `docs/mobile.md`), a parent-facing analytics dashboard, rate limiting on the AI routes, i18n, automated tests, individual student logins (see above).
+Offline PWA caching, real Capacitor native builds (scaffolding only — see `docs/mobile.md`), a parent-facing analytics dashboard, rate limiting on the AI routes, i18n, automated tests, more than one guardian per family.

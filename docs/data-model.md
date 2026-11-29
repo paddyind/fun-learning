@@ -4,6 +4,25 @@ Firestore, native mode. All types are defined once in `lib/db.ts` — treat that
 
 ## Collections
 
+All user ids below are the Keycloak `sub` (== NextAuth `session.user.id` == Firebase `request.auth.uid`, via the custom-token bridge).
+
+### `users/{uid}`
+
+```ts
+{ role: "guardian" | "learner"; display_name: string; family_id: string | null; created_at: Timestamp }
+```
+
+Created once, at onboarding (`/api/onboarding`), or automatically for a pre-2026-11-29 parent by `/api/me`. **Server-written only**; a user can read their own doc. No doc = signed in but not onboarded yet (the app shows the onboarding modal).
+
+### `families/{id}` and `family_codes/{code}`
+
+```ts
+families:     { guardian_user_ids: string[]; join_code: string /* "ABC234" */; created_at: Timestamp }
+family_codes: { family_id: string; created_at: Timestamp }   // doc id = the code, for lookup
+```
+
+Created when a parent onboards. A kid entering the code (at onboarding, or later on the Family page) gets the family's guardians added to their profile's `member_user_ids`. "Get a new code" replaces `join_code` and deletes the old `family_codes` doc; already-linked kids stay linked. **Server-written only**; guardians can read their family, nobody can read `family_codes`. Codes use 6 characters from an alphabet without 0/O/1/I/L.
+
 ### `profiles`
 
 ```ts
@@ -13,12 +32,15 @@ Firestore, native mode. All types are defined once in `lib/db.ts` — treat that
   grade: "Grade 3 CBSE" | "Grade 6 IGCSE";
   xp_points: number;
   streak_days: number;
-  parent_user_id: string;   // == session.user.id (Keycloak "sub")
+  owner_user_id: string;      // whose profile it is: the kid's own account, or the guardian for a managed profile
+  member_user_ids: string[];  // who may use it: owner + the family's guardians. Rules and listProfiles() key on this.
+  family_id: string | null;
+  parent_user_id?: string;    // legacy (before 2026-11-29); /api/me migrates these to the fields above
   created_at: Timestamp;
 }
 ```
 
-The ownership root of the whole data model — every other collection is authorized by walking back to the `profiles` doc that owns it (see `firestore.rules`).
+The access root of the whole data model — every other collection is authorized by walking back to the `profiles` doc it belongs to (see `firestore.rules`). A kid's own profile is created server-side at onboarding; a guardian can also create a **managed** profile client-side (owner = members = themselves) for a kid without a login.
 
 ### `subjects`
 
@@ -26,7 +48,7 @@ The ownership root of the whole data model — every other collection is authori
 { id: string; profile_id: string; name: "Math" | "Science" | "English" | "Social Studies"; icon: string; }
 ```
 
-Seeded automatically (`lib/db.ts`'s `seedDefaultSubjects`) when a profile is created — all four subjects, every time. `icon` is a string key looked up in `lib/icons.ts`'s `ICONS` map, not a stored component reference.
+Seeded automatically when a profile is created, from `lib/subjects.ts`'s grade-specific `DEFAULT_SUBJECTS` (client-side via `seedDefaultSubjects` for managed profiles, server-side in `/api/onboarding` for kids' own). `icon` is a string key looked up in `lib/icons.ts`'s `ICONS` map, not a stored component reference.
 
 ### `study_materials`
 
@@ -65,14 +87,16 @@ Written client-side (`lib/db.ts`'s `createQuizResult`) once a 5-question run com
 ## Relationships
 
 ```
-profiles (1) ──< subjects (4, seeded)
+families (1) ──< users (guardians + linked kids, via family_id)
+users (1)    ──< profiles (via owner_user_id; one for a kid's own account)
+profiles (1) ──< subjects (3–4, seeded per grade)
 profiles (1) ──< study_materials (N)
 profiles (1) ──< quiz_results (N)
 subjects (1) ──< study_materials (N)
 subjects (1) ──< quiz_results (N)
 ```
 
-No collection references a Firebase Auth user directly — `parent_user_id` is the NextAuth session id, and the Firebase custom-token bridge (see `docs/architecture.md`) is what lets Firestore rules verify it via `request.auth.uid`.
+No collection references a Firebase Auth user directly — user ids are the NextAuth session id, and the Firebase custom-token bridge (see `docs/architecture.md`) is what lets Firestore rules verify it via `request.auth.uid`.
 
 ## Indexes
 
@@ -85,7 +109,7 @@ If a new query needs a composite index, Firestore's own runtime error gives you 
 
 ## Security rules summary
 
-`firestore.rules`: every collection except `profiles` is authorized by a `get()` lookup on its parent `profiles` doc, checking `parent_user_id == request.auth.uid`. `profiles` itself is authorized directly by that same field. See `docs/architecture.md` for why `request.auth` is populated at all (the custom-token bridge) — without it these rules are unsatisfiable by design (deny-by-default).
+`firestore.rules`: `profiles` are readable/updatable by anyone in `member_user_ids`; updates may only touch `xp_points`, `streak_days`, `name`, `grade` (never membership); only the owner can delete. Every other app collection is authorized by a `get()` on its `profiles` doc with the same membership check. `users` (own doc only) and `families` (guardians only) are read-only to clients; `family_codes` is closed. Server routes using the Admin SDK mirror the profile check in `lib/profileAccess.ts`. See `docs/architecture.md` for why `request.auth` is populated at all (the custom-token bridge) — without it these rules are unsatisfiable by design (deny-by-default).
 
 Cloud Storage isn't used (photos are sent straight to `/api/ocr` and discarded), so there are no Storage rules.
 

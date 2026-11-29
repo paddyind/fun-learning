@@ -1,26 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { Rocket, Sparkles, Plus, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Plus, Loader2, HeartHandshake } from "lucide-react";
 import type { Profile, Grade } from "@/lib/db";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import GradePicker from "@/components/GradePicker";
 
-const GRADE_OPTIONS: { grade: Grade; label: string; blurb: string; icon: typeof Rocket }[] = [
-  { grade: "Grade 3 CBSE", label: "Grade 3 Explorer", blurb: "Fun quizzes & big adventures!", icon: Rocket },
-  { grade: "Grade 6 IGCSE", label: "Grade 6 Challenger", blurb: "Level up your thinking skills.", icon: Sparkles },
-];
-
+// Guardians pick which kid's profile to open. Kids with their own login skip
+// this entirely (ProfileProvider selects their one profile automatically),
+// so an empty list here is normal for a new parent: kids show up once they
+// sign up with the family code.
 export default function ProfileSwitcherModal({
   profiles,
+  isGuardian,
+  familyCode,
   onSelect,
   onCreate,
 }: {
   profiles: Profile[];
+  isGuardian: boolean;
+  familyCode: string | null;
   onSelect: (profileId: string) => void;
   onCreate: (input: { name: string; grade: Grade }) => Promise<void>;
 }) {
-  const [creating, setCreating] = useState(profiles.length === 0);
+  const [creating, setCreating] = useState(profiles.length === 0 && !isGuardian);
   const [name, setName] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
   const [saving, setSaving] = useState(false);
@@ -38,6 +43,18 @@ export default function ProfileSwitcherModal({
         {!creating ? (
           <>
             <h2 className="font-heading text-2xl font-bold text-foreground">Who&apos;s learning today?</h2>
+            {profiles.length === 0 && (
+              <p className="mt-2 text-muted">
+                No kids linked yet. Each kid can create their own account and enter your family code
+                {familyCode && (
+                  <>
+                    {" "}
+                    <span className="font-mono font-bold tracking-widest text-foreground">{familyCode}</span>
+                  </>
+                )}
+                . Or add a profile here for a kid who doesn&apos;t have their own login.
+              </p>
+            )}
             <div className="mt-4 grid gap-3">
               {profiles.map((p) => (
                 <button
@@ -58,6 +75,14 @@ export default function ProfileSwitcherModal({
             <Button variant="secondary" className="mt-4 flex w-full items-center justify-center gap-2" onClick={() => setCreating(true)}>
               <Plus size={20} /> Add a profile
             </Button>
+            {isGuardian && (
+              <Link
+                href="/dashboard/family"
+                className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-brand hover:underline"
+              >
+                <HeartHandshake size={18} /> Family page: code and progress
+              </Link>
+            )}
           </>
         ) : (
           <>
@@ -73,23 +98,9 @@ export default function ProfileSwitcherModal({
               className="mt-1 min-h-[56px] w-full rounded-2xl border-2 border-line-strong bg-background px-4 text-lg text-foreground placeholder:text-muted focus:border-brand focus:outline-none"
             />
             <p className="mt-5 text-sm font-semibold text-muted">Pick your grade</p>
-            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {GRADE_OPTIONS.map(({ grade: g, label, blurb, icon: Icon }) => (
-                <button
-                  key={g}
-                  onClick={() => setGrade(g)}
-                  className={`flex min-h-[96px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-4 py-4 text-center transition active:scale-[0.98] ${
-                    grade === g ? "border-brand bg-brand-light/10" : "border-line hover:border-line-strong"
-                  }`}
-                >
-                  <Icon className="text-brand" size={28} />
-                  <span className="font-heading font-semibold text-foreground">{label}</span>
-                  <span className="text-xs text-muted">{blurb}</span>
-                </button>
-              ))}
-            </div>
+            <GradePicker value={grade} onChange={setGrade} />
             <div className="mt-6 flex gap-3">
-              {profiles.length > 0 && (
+              {(profiles.length > 0 || isGuardian) && (
                 <Button variant="ghost" onClick={() => setCreating(false)}>
                   Back
                 </Button>

@@ -1,35 +1,68 @@
 rules_version = '2';
 
+// Access model (2026-11-29): every profile lists who may use it in
+// member_user_ids — the owner (a kid's own account, or a guardian for a
+// profile they manage) plus the family's guardians. Child collections
+// (subjects, study_materials, quiz_results) inherit access from their profile.
+//
+// users, families and family_codes are written only by server routes via the
+// Admin SDK (lib/family-server.ts), which bypasses these rules. Server routes
+// mirror the profile check in lib/profileAccess.ts — keep them in sync.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isOwner(parentUserId) {
-      return request.auth != null && request.auth.uid == parentUserId;
+    function signedIn() {
+      return request.auth != null;
     }
 
-    function ownsProfile(profileId) {
-      return request.auth != null &&
-        get(/databases/$(database)/documents/profiles/$(profileId)).data.parent_user_id == request.auth.uid;
+    function isMember(profileData) {
+      return signedIn() && request.auth.uid in profileData.member_user_ids;
+    }
+
+    function canUseProfile(profileId) {
+      return isMember(get(/databases/$(database)/documents/profiles/$(profileId)).data);
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /families/{familyId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.guardian_user_ids;
+      allow write: if false;
+    }
+
+    match /family_codes/{code} {
+      allow read, write: if false;
     }
 
     match /profiles/{profileId} {
-      allow read, update, delete: if isOwner(resource.data.parent_user_id);
-      allow create: if request.auth != null && request.resource.data.parent_user_id == request.auth.uid;
+      allow read: if isMember(resource.data);
+      // Members may update progress and details, never who has access.
+      allow update: if isMember(resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp_points', 'streak_days', 'name', 'grade']);
+      // Client-created profiles are managed profiles: owned by and visible
+      // only to their creator. Kids' own profiles are created server-side.
+      allow create: if signedIn() &&
+        request.resource.data.owner_user_id == request.auth.uid &&
+        request.resource.data.member_user_ids == [request.auth.uid];
+      allow delete: if isMember(resource.data) && resource.data.owner_user_id == request.auth.uid;
     }
 
     match /subjects/{subjectId} {
-      allow read, update, delete: if ownsProfile(resource.data.profile_id);
-      allow create: if ownsProfile(request.resource.data.profile_id);
+      allow read, update, delete: if canUseProfile(resource.data.profile_id);
+      allow create: if canUseProfile(request.resource.data.profile_id);
     }
 
     match /study_materials/{materialId} {
-      allow read, update, delete: if ownsProfile(resource.data.profile_id);
-      allow create: if ownsProfile(request.resource.data.profile_id);
+      allow read, update, delete: if canUseProfile(resource.data.profile_id);
+      allow create: if canUseProfile(request.resource.data.profile_id);
     }
 
     match /quiz_results/{resultId} {
-      allow read, update, delete: if ownsProfile(resource.data.profile_id);
-      allow create: if ownsProfile(request.resource.data.profile_id);
+      allow read, update, delete: if canUseProfile(resource.data.profile_id);
+      allow create: if canUseProfile(request.resource.data.profile_id);
     }
   }
 }

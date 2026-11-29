@@ -14,6 +14,7 @@ import {
   type Timestamp,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { DEFAULT_SUBJECTS } from "@/lib/subjects";
 
 export type Grade = "Grade 3 CBSE" | "Grade 6 IGCSE";
 // "Social Studies" is kept for backward-compat with profiles seeded before
@@ -21,13 +22,36 @@ export type Grade = "Grade 3 CBSE" | "Grade 6 IGCSE";
 // to new profiles.
 export type SubjectName = "Math" | "Science" | "English" | "Social Studies" | "EVS" | "Global Perspectives";
 
+export type UserRole = "guardian" | "learner";
+
+/** users/{uid} — written only by server routes (see lib/family-server.ts). */
+export interface AppUser {
+  id: string;
+  role: UserRole;
+  display_name: string;
+  family_id: string | null;
+}
+
+/** families/{id} — written only by server routes. */
+export interface Family {
+  id: string;
+  guardian_user_ids: string[];
+  join_code: string;
+}
+
 export interface Profile {
   id: string;
   name: string;
   grade: Grade;
   xp_points: number;
   streak_days: number;
-  parent_user_id: string;
+  /** The user whose learner profile this is (a kid's own account, or the guardian for a profile they manage). */
+  owner_user_id: string;
+  /** Everyone who may read/write this profile: the owner plus the family's guardians. Firestore rules key on this. */
+  member_user_ids: string[];
+  family_id: string | null;
+  /** Legacy (before 2026-11-29): migrated to owner/member fields by GET /api/me. */
+  parent_user_id?: string;
   created_at: Timestamp;
 }
 
@@ -63,17 +87,21 @@ export interface QuizResult {
 
 // ---------- profiles ----------
 
+/** A profile managed by the signed-in user (e.g. a guardian adding a kid who has no login of their own). */
 export async function createProfile(input: {
   name: string;
   grade: Grade;
-  parent_user_id: string;
+  user_id: string;
+  family_id: string | null;
 }): Promise<string> {
   const ref = await addDoc(collection(db, "profiles"), {
     name: input.name,
     grade: input.grade,
     xp_points: 0,
     streak_days: 0,
-    parent_user_id: input.parent_user_id,
+    owner_user_id: input.user_id,
+    member_user_ids: [input.user_id],
+    family_id: input.family_id,
     created_at: serverTimestamp(),
   });
   return ref.id;
@@ -84,8 +112,9 @@ export async function getProfile(profileId: string): Promise<Profile | null> {
   return snap.exists() ? ({ id: snap.id, ...snap.data() } as Profile) : null;
 }
 
-export async function listProfiles(parentUserId: string): Promise<Profile[]> {
-  const q = query(collection(db, "profiles"), where("parent_user_id", "==", parentUserId));
+/** Every profile the user may access: their own, plus (for guardians) their family's kids. */
+export async function listProfiles(userId: string): Promise<Profile[]> {
+  const q = query(collection(db, "profiles"), where("member_user_ids", "array-contains", userId));
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Profile);
 }
@@ -123,24 +152,7 @@ export async function deleteSubject(subjectId: string): Promise<void> {
   await deleteDoc(doc(db, "subjects", subjectId));
 }
 
-// Subject sets are grade-specific because the two grades follow different
-// real curricula, not the same 4 subjects — see lib/curriculum.ts for the
-// sourcing notes. CBSE Class 3 teaches Science+Social Studies as one merged
-// subject (EVS); Cambridge Primary Stage 6 has no "Social Studies" at all,
-// so Global Perspectives stands in as its closest humanities-style subject.
-export const DEFAULT_SUBJECTS: Record<Grade, { name: SubjectName; icon: string }[]> = {
-  "Grade 3 CBSE": [
-    { name: "Math", icon: "Calculator" },
-    { name: "English", icon: "BookOpen" },
-    { name: "EVS", icon: "Leaf" },
-  ],
-  "Grade 6 IGCSE": [
-    { name: "Math", icon: "Calculator" },
-    { name: "English", icon: "BookOpen" },
-    { name: "Science", icon: "FlaskConical" },
-    { name: "Global Perspectives", icon: "Globe2" },
-  ],
-};
+export { DEFAULT_SUBJECTS };
 
 export async function seedDefaultSubjects(profileId: string, grade: Grade): Promise<void> {
   await Promise.all(

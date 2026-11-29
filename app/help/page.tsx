@@ -10,8 +10,12 @@ const FAQS = [
     a: "Tap \"Sign in\" on the home page. New here? Tap \"Create an account\" and pick a username and password.",
   },
   {
-    q: "What's a 'profile'? Do kids need their own login?",
-    a: "No — kids never sign in on their own. A parent signs in once, then creates one profile per child from the dashboard (\"Add a profile\"). Pick Grade 3 Explorer or Grade 6 Challenger, and switch between profiles anytime from the dashboard header. This keeps the app COPPA-friendly: no child ever has their own credentials.",
+    q: "Do kids need their own login?",
+    a: "They can have one. Each kid taps \"Create an account\", picks a username and password (no email needed), chooses \"I'm a student\" and enters the family code from their parent. Their progress is saved to their own account, on any device. A parent can also add a profile from their own account for a kid who doesn't have a login.",
+  },
+  {
+    q: "Where do I find the family code?",
+    a: "Parents: tap the heart icon at the top of the dashboard to open the Family page. It shows the code, and each linked kid's quizzes, scores and topics that need practice. You can make a new code there if the old one was shared too widely; kids already linked stay linked.",
   },
   {
     q: "How does the photo upload work?",

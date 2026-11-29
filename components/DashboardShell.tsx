@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Sparkles, LogOut, Users, HelpCircle } from "lucide-react";
+import { Sparkles, LogOut, Users, HelpCircle, HeartHandshake } from "lucide-react";
 import ProfileProvider from "@/components/ProfileProvider";
 import XpBadge from "@/components/XpBadge";
 import StreakFlame from "@/components/StreakFlame";
@@ -11,7 +11,8 @@ import { useActiveProfile } from "@/lib/useActiveProfile";
 import { federatedSignOut } from "@/lib/federatedSignOut";
 
 function DashboardHeader() {
-  const { activeProfile, clearActiveProfile } = useActiveProfile();
+  const { activeProfile, clearActiveProfile, appUser } = useActiveProfile();
+  const isGuardian = appUser?.role === "guardian";
 
   return (
     <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 bg-surface/90 px-4 py-3 shadow-sm ring-1 ring-line backdrop-blur sm:px-8">
@@ -29,14 +30,26 @@ function DashboardHeader() {
             </div>
             <XpBadge xp={activeProfile.xp_points} />
             <StreakFlame days={activeProfile.streak_days} />
-            <button
-              onClick={clearActiveProfile}
-              title="Switch profile"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted ring-1 ring-line transition hover:bg-line active:scale-95"
-            >
-              <Users size={20} />
-            </button>
+            {/* Kids with their own login have one profile, nothing to switch to. */}
+            {isGuardian && (
+              <button
+                onClick={clearActiveProfile}
+                title="Switch profile"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted ring-1 ring-line transition hover:bg-line active:scale-95"
+              >
+                <Users size={20} />
+              </button>
+            )}
           </>
+        )}
+        {appUser && (
+          <Link
+            href="/dashboard/family"
+            title="Family"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted ring-1 ring-line transition hover:bg-line active:scale-95"
+          >
+            <HeartHandshake size={20} />
+          </Link>
         )}
         <Link
           href="/help"
