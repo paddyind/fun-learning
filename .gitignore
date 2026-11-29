@@ -56,3 +56,6 @@ ios/App/*.xcworkspace/xcuserdata
 ios/App/*.xcodeproj/xcuserdata
 ios/App/*.xcodeproj/project.xcworkspace/xcuserdata
 *.xcuserstate
+
+# Firebase emulator data (dev machines; exported on container stop)
+emulator-data/

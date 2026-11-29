@@ -2,6 +2,20 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-11-29 (family-ready foundation: Phase A)
+
+Groundwork for the kids using the app for real from a Windows home host, while development continues on the Mac. Plan and decisions: `docs/ROADMAP.md`.
+
+### Removed
+- **Demo login** (`CredentialsProvider` in `lib/auth.ts`, `lib/demoLogin.ts`, the demo UI in `SignInCard` and `/help`). Keycloak is the only sign-in. `/help` shows the dev test account only when the emulator flag is on.
+- **Cloud Storage.** Photos are posted to `/api/ocr` as multipart form data (image only, ≤ 8 MB) and discarded after text extraction; `study_materials.image_url` is now optional/legacy. Removed `storage.rules`, the Storage emulator (port 9199) and the client Storage SDK. This keeps `fun-learning-dev` on the free Spark plan.
+
+### Added
+- **"Create an account"** on the landing page. Opens Keycloak's registration form via the `/protocol/openid-connect/registrations` endpoint, because Keycloak 26.0 ignores OIDC `prompt=create` (verified: same params give the login form on `/auth` and the register form on `/registrations`).
+- **Emulator persistence.** The emulator imports `emulator-data/export` on start and exports on stop (`exec` so firebase-tools gets SIGTERM; `stop_grace_period: 60s`). The export goes in a subfolder because firebase-tools deletes the target first, which fails with `EBUSY` on a bind-mount root. Verified a probe document survives `docker restart`. `emulator-data/` is gitignored and in `cm backup`.
+- **Home host support:** `docs/home-host.md` (Windows laptop on the LAN, real Firestore), `scripts/register-home-host.sh` (adds the host's redirect, web origin and post-logout URIs to `fun-learning-app`; idempotent), and identity-platform's new `KC_PUBLIC_URL` override for `KC_HOSTNAME`.
+- `docs/ROADMAP.md`.
+
 ## 2026-08-09 (real curriculum content + local-first AI)
 
 Two things stood between the demo shell and a real product: subjects were empty containers with nothing to actually study, and AI features depended on an unconfigured `GEMINI_API_KEY` placeholder. Both fixed.

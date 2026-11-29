@@ -1,6 +1,5 @@
 import { getApps, initializeApp, getApp } from "firebase/app";
 import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
-import { getStorage, connectStorageEmulator } from "firebase/storage";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 import { env } from "@/lib/env";
 
@@ -16,10 +15,9 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 export const auth = getAuth(app);
 
-// Local-testing-only: emulated Auth + Firestore + Storage instead of real
+// Local-testing-only: emulated Auth + Firestore instead of real
 // Firebase (see Dockerfile.emulator and docs/setup-guide.md for why).
 // Auth is emulated too — a real production Firebase Auth ID token is not
 // trusted by emulated Firestore/Storage (every authenticated request gets
@@ -39,7 +37,6 @@ if (env.useFirebaseEmulators && !globalThis.__firebaseEmulatorsConnected) {
   const host = typeof window === "undefined" ? "firebase-emulator" : "localhost";
   connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
   connectFirestoreEmulator(db, host, 8080);
-  connectStorageEmulator(storage, host, 9199);
   globalThis.__firebaseEmulatorsConnected = true;
 }
 

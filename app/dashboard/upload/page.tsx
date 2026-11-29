@@ -2,16 +2,14 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { UploadCloud, Loader2, CheckCircle2, ImagePlus } from "lucide-react";
-import { storage } from "@/lib/firebase";
 import { compressImage } from "@/lib/image";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import { listSubjects, type Subject } from "@/lib/db";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 
-type Stage = "idle" | "compressing" | "uploading" | "extracting" | "done" | "error";
+type Stage = "idle" | "compressing" | "extracting" | "done" | "error";
 
 export default function UploadPage() {
   return (
@@ -64,24 +62,16 @@ function UploadPageInner() {
       setStage("compressing");
       const compressed = await compressImage(file);
 
-      setStage("uploading");
-      const fileId = crypto.randomUUID();
-      const storageRef = ref(storage, `book_pages/${activeProfile.id}/${fileId}.jpg`);
-      await uploadBytes(storageRef, compressed, { contentType: "image/jpeg" });
-      const imageUrl = await getDownloadURL(storageRef);
-
+      // The photo goes straight to /api/ocr and is not stored — only the
+      // extracted text is saved (see the comment in that route).
       setStage("extracting");
-      const res = await fetch("/api/ocr", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject_id: subjectId,
-          profile_id: activeProfile.id,
-          title: title.trim(),
-          volume_tag: volumeTag.trim(),
-          imageUrl,
-        }),
-      });
+      const form = new FormData();
+      form.append("subject_id", subjectId);
+      form.append("profile_id", activeProfile.id);
+      form.append("title", title.trim());
+      form.append("volume_tag", volumeTag.trim());
+      form.append("image", compressed, "page.jpg");
+      const res = await fetch("/api/ocr", { method: "POST", body: form });
       if (!res.ok) throw new Error((await res.json()).error ?? "Extraction failed");
       const data = await res.json();
 
@@ -94,7 +84,7 @@ function UploadPageInner() {
     }
   };
 
-  const busy = stage === "compressing" || stage === "uploading" || stage === "extracting";
+  const busy = stage === "compressing" || stage === "extracting";
 
   return (
     <main className="mx-auto max-w-xl">
@@ -181,7 +171,6 @@ function UploadPageInner() {
             <>
               <Loader2 className="animate-spin" size={20} />
               {stage === "compressing" && "Getting your photo ready..."}
-              {stage === "uploading" && "Uploading..."}
               {stage === "extracting" && "Reading your notes..."}
             </>
           ) : (

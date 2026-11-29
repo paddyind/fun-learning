@@ -3,10 +3,11 @@
 Living documentation, updated alongside the code as the app evolves. If you change something these docs describe, update the doc in the same change — see `docs/CHANGELOG.md` for the running history of what's changed and why.
 
 - **[setup-guide.md](./setup-guide.md)** — what to configure (Firebase, Gemini — Keycloak is included and pre-configured) before the app is actually testable, not just buildable.
-- **[architecture.md](./architecture.md)** — the stack, the Keycloak/demo-login → Firebase custom-token identity bridge, request flows for upload/OCR and quiz generation, directory map.
+- **[architecture.md](./architecture.md)** — the stack, the Keycloak → Firebase custom-token identity bridge, request flows for upload/OCR and quiz generation, directory map.
 - **[data-model.md](./data-model.md)** — Firestore collections, relationships, indexes, security rules summary.
 - **[user-guide.md](./user-guide.md)** — how to actually use the app (sign in, profiles, upload, quizzes, revision hub, dark mode).
-- **[backup.md](./backup.md)** — manual Firestore/Storage export & restore commands.
+- **[home-host.md](./home-host.md)** — setting up the Windows laptop the family uses: real Firestore, LAN access from phones, Add to Home Screen.
+- **[backup.md](./backup.md)** — manual Firestore export & restore commands.
 - **[ci-cd.md](./ci-cd.md)** — the cloud CI workflow and the self-hosted-runner deploy-to-local-Docker-Desktop workflow, including the security reasoning behind how each is scoped.
 - **[mobile.md](./mobile.md)** — Capacitor scaffolding, why it's a thin-wrapper (not static export), what's built vs. deliberately not.
 - **[CHANGELOG.md](./CHANGELOG.md)** — dated history of what changed and why.

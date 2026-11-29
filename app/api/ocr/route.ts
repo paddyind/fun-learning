@@ -6,12 +6,14 @@ import { getAdminDb } from "@/lib/firebase-admin";
 import { extractStudyMaterial } from "@/lib/ai";
 import type { Grade } from "@/lib/db";
 
-interface OcrRequestBody {
-  subject_id: string;
-  profile_id: string;
-  title: string;
-  volume_tag: string;
-  imageUrl: string;
+// Photos are sent here directly as multipart form data and never stored:
+// only the extracted text is kept (study_materials.extracted_text). That
+// keeps the app on Firebase's free Spark plan — Cloud Storage needs Blaze.
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+function field(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim() : "";
 }
 
 export async function POST(request: Request) {
@@ -20,10 +22,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await request.json()) as Partial<OcrRequestBody>;
-  const { subject_id, profile_id, title, volume_tag, imageUrl } = body;
-  if (!subject_id || !profile_id || !title || !volume_tag || !imageUrl) {
+  const form = await request.formData().catch(() => null);
+  if (!form) {
+    return NextResponse.json({ error: "Expected multipart form data" }, { status: 400 });
+  }
+  const subject_id = field(form, "subject_id");
+  const profile_id = field(form, "profile_id");
+  const title = field(form, "title");
+  const volume_tag = field(form, "volume_tag");
+  const image = form.get("image");
+  if (!subject_id || !profile_id || !title || !volume_tag || !(image instanceof Blob)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  }
+  if (!image.type.startsWith("image/")) {
+    return NextResponse.json({ error: "Please upload an image file" }, { status: 400 });
+  }
+  if (image.size > MAX_IMAGE_BYTES) {
+    return NextResponse.json({ error: "That photo is too large (max 8 MB)" }, { status: 413 });
   }
 
   const adminDb = getAdminDb();
@@ -36,13 +51,8 @@ export async function POST(request: Request) {
   const subjectSnap = await adminDb.collection("subjects").doc(subject_id).get();
   const subjectName = (subjectSnap.data()?.name as string) ?? "General";
 
-  const imageRes = await fetch(imageUrl);
-  if (!imageRes.ok) {
-    return NextResponse.json({ error: "Could not fetch uploaded image" }, { status: 502 });
-  }
-  const mimeType = imageRes.headers.get("content-type") || "image/jpeg";
-  const arrayBuffer = await imageRes.arrayBuffer();
-  const base64Image = Buffer.from(arrayBuffer).toString("base64");
+  const mimeType = image.type;
+  const base64Image = Buffer.from(await image.arrayBuffer()).toString("base64");
 
   const extractedText = await extractStudyMaterial({ base64Image, mimeType, grade, subjectName });
 
@@ -51,7 +61,6 @@ export async function POST(request: Request) {
     profile_id,
     title,
     volume_tag,
-    image_url: imageUrl,
     extracted_text: extractedText,
     created_at: FieldValue.serverTimestamp(),
   });

@@ -44,7 +44,8 @@ export interface StudyMaterial {
   profile_id: string;
   title: string;
   volume_tag: string;
-  image_url: string;
+  /** Only on materials created before photos stopped being stored (2026-11-29). */
+  image_url?: string;
   extracted_text: string;
   created_at: Timestamp;
 }
@@ -154,7 +155,6 @@ export async function createStudyMaterial(input: {
   profile_id: string;
   title: string;
   volume_tag: string;
-  image_url: string;
   extracted_text: string;
 }): Promise<string> {
   const ref = await addDoc(collection(db, "study_materials"), {

@@ -5,7 +5,6 @@
 Fun Learning is meant for a parent (or teacher) to sign in once, then set up one profile per child. Two ways in:
 
 - **Keycloak** — the real login path. Locally, this needs the sibling `identity-platform` project running (`cd ../identity-platform && docker compose up -d` — see `docs/setup-guide.md` §3), which has a pre-configured test user (`parent1@example.com` / `parent12345`) — click "Sign in with Keycloak" and use those credentials. If identity-platform isn't running, the button shows a clear "Keycloak isn't reachable yet" message instead of failing silently. For a real deployment, this points at your organization's actual Keycloak realm instead.
-- **Demo account** — a lighter-weight local-testing shortcut requiring no external services at all, credentials shown on the `/help` page. Gets removed before any real launch (see `CLAUDE.md`).
 
 ## Setting up a kid profile
 
@@ -29,8 +28,8 @@ The header shows the active child's name/grade, an **XP badge**, and a **streak 
 
 1. From a subject card, **Upload Notes**.
 2. Confirm the subject, add a chapter title and a volume/term tag (e.g. "Term 1 Vol 1").
-3. Take a photo or drag one in. It's compressed in the browser before upload (keeps things fast and keeps your Firebase Storage bill small).
-4. **Upload & extract** — the photo goes to Firebase Storage, then Gemini turns it into clean study notes (concepts, formulas, vocabulary). You'll see the extracted text once it's done, with a shortcut straight into a quiz on that material.
+3. Take a photo or drag one in. It's compressed in the browser before upload to keep things fast.
+4. **Upload & extract** — the photo is sent to the AI, which turns it into clean study notes (concepts, formulas, vocabulary). You'll see the extracted text once it's done, with a shortcut straight into a quiz on that material.
 
 ## Taking a challenge (quiz)
 
@@ -58,4 +57,4 @@ Follows your system/browser preference automatically. Override it anytime with t
 
 ## Getting help
 
-The `/help` page has an FAQ and the demo login credentials. `/contact` has a support email.
+The `/help` page has an FAQ and sign-in help. `/contact` has a support email.

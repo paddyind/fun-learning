@@ -4,7 +4,9 @@ There's no automated backup job configured yet (out of scope for the MVP) — th
 
 ## Firestore
 
-Firestore export/import uses Google Cloud Storage as the intermediate location (a *different* bucket or prefix than the app's own `book_pages/` uploads is recommended, to keep backups and live app data separate).
+> **Spark plan caveat (2026-11-29):** the project now runs on the free Spark plan, and `gcloud firestore export` needs billing enabled (it writes to a Cloud Storage bucket). Until a JSON-dump script exists (`ROADMAP.md` A6), the commands below only work after upgrading to Blaze. Dev machines' emulator data is backed up separately by `cm backup` (`emulator-data/`).
+
+Firestore export/import uses Google Cloud Storage as the intermediate location.
 
 **Export (backup):**
 
@@ -25,22 +27,16 @@ Notes:
 - Export is a point-in-time snapshot of the whole database (or a specific collection with `--collection-ids=profiles,quiz_results`); it does not capture continuous changes.
 - For a scheduled backup, wrap the export command in a Cloud Scheduler job + Cloud Function, or a cron job wherever you're running CI — not set up yet, see `docs/ci-cd.md` for what *is* automated today.
 
-## Firebase Storage (`book_pages/`)
+## Photos
 
-No `gsutil`/`gcloud storage` backup is scripted yet. For an ad-hoc backup:
-
-```bash
-gsutil -m rsync -r gs://<your-project>.appspot.com/book_pages gs://<your-backup-bucket>/book_pages-backup
-```
-
-Uploaded images are re-derivable from `study_materials.image_url` if lost (the extracted text in Firestore is the actually valuable artifact — the source photo is a lower-priority thing to back up, since it's just a textbook page).
+Photos aren't stored (they go straight to `/api/ocr`), so there's nothing to back up beyond Firestore.
 
 ## Restoring security rules and indexes
 
-`firestore.rules`, `storage.rules`, and `firestore.indexes.json` are checked into this repo (source of truth), not something to "back up" separately — redeploy them with:
+`firestore.rules` and `firestore.indexes.json` are checked into this repo (source of truth), not something to "back up" separately — redeploy them with:
 
 ```bash
-npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage
+npx firebase-tools deploy --only firestore:rules,firestore:indexes --project fun-learning-dev
 ```
 
 ## What's not covered here

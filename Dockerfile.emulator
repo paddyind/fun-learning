@@ -1,4 +1,4 @@
-# Firebase Local Emulator Suite — Auth + Firestore + Storage.
+# Firebase Local Emulator Suite — Auth + Firestore (dev machines only).
 #
 # Why this exists: Firebase now requires the Blaze (pay-as-you-go) plan to
 # enable real Cloud Storage, even for $0 actual usage. Rather than require
@@ -30,11 +30,23 @@ RUN apt-get update \
 RUN npm install -g firebase-tools
 
 WORKDIR /emulator
-COPY firebase.json firestore.rules firestore.indexes.json storage.rules ./
+COPY firebase.json firestore.rules firestore.indexes.json ./
 
 ARG FIREBASE_PROJECT_ID=demo-fun-learning
 ENV FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
 
-EXPOSE 8080 9199 9099 4000
+EXPOSE 8080 9099 4000
 
-CMD firebase emulators:start --only firestore,storage,auth --project "$FIREBASE_PROJECT_ID"
+# Data persistence: /emulator/data is a bind mount (./emulator-data in
+# docker-compose.yml). On start, import /emulator/data/export if a previous
+# export exists; on stop, export back into it. The export goes into a
+# subfolder because firebase-tools deletes and recreates the target, which
+# fails with EBUSY on the mount point itself. Storage is no longer emulated — photos go
+# straight to /api/ocr and are never stored (2026-11-29).
+#
+# `exec` matters: it makes firebase-tools PID 1 so it receives Docker's
+# SIGTERM directly and runs --export-on-exit. Without it, sh swallows the
+# signal and the container is SIGKILLed after the grace period with no export.
+CMD set -e; \
+    if [ -f /emulator/data/export/firebase-export-metadata.json ]; then IMPORT="--import=/emulator/data/export"; else IMPORT=""; fi; \
+    exec firebase emulators:start --only firestore,auth --project "$FIREBASE_PROJECT_ID" $IMPORT --export-on-exit=/emulator/data/export

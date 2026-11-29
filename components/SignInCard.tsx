@@ -1,98 +1,72 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { KeyRound, Loader2, User } from "lucide-react";
-import { DEMO_LOGIN } from "@/lib/demoLogin";
+import { KeyRound, Loader2, UserPlus } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 // NextAuth passes back a coarse error code via ?error=, not a message.
 // OAuthSignin/OAuthCallback/Callback mean Keycloak itself is unreachable or
-// misconfigured (e.g. KEYCLOAK_ISSUER is still the .env.local placeholder)
-// — that's expected until real Keycloak is set up, and the demo account is
-// the deliberate fallback, so say that instead of a generic "check your
-// details" (which reads like a password typo, not a missing server).
-function describeAuthError(error: string): { message: string; isKeycloak: boolean } {
+// misconfigured (identity-platform not running, or KEYCLOAK_ISSUER pointing
+// at the wrong host), so say that instead of a generic "check your details"
+// (which reads like a password typo, not a missing server).
+function describeAuthError(error: string): string {
   if (["OAuthSignin", "OAuthCallback", "Callback", "OAuthCreateAccount"].includes(error)) {
-    return {
-      message:
-        "Keycloak isn't reachable yet — that's expected until it's configured (see docs/setup-guide.md). Use the demo account below instead.",
-      isKeycloak: true,
-    };
+    return "We couldn't reach the sign-in server. Make sure identity-platform is running (see /help), then try again.";
   }
-  if (error === "CredentialsSignin") {
-    return { message: "That demo email/password combo wasn't recognized — check /help for the exact values.", isKeycloak: false };
-  }
-  return { message: "That didn't work — check your details and try again.", isKeycloak: false };
+  return "That didn't work. Please try again.";
 }
 
 export default function SignInCard({ error }: { error?: string }) {
-  const authError = error ? describeAuthError(error) : null;
-  const [showDemo, setShowDemo] = useState(authError?.isKeycloak ?? false);
-  const [email, setEmail] = useState(DEMO_LOGIN.email);
-  const [password, setPassword] = useState(DEMO_LOGIN.password);
-  const [loading, setLoading] = useState<"keycloak" | "demo" | null>(null);
+  const [loading, setLoading] = useState<"signin" | "signup" | null>(null);
 
-  const handleKeycloak = () => {
-    setLoading("keycloak");
+  const handleSignIn = () => {
+    setLoading("signin");
     signIn("keycloak", { callbackUrl: "/dashboard" });
   };
 
-  const handleDemo = async (e: FormEvent) => {
-    e.preventDefault();
-    setLoading("demo");
-    await signIn("demo", { email, password, callbackUrl: "/dashboard" });
-    setLoading(null);
+  // Opens Keycloak's registration form instead of its login form. Keycloak
+  // 26.0 ignores OIDC `prompt=create`, but serves registration at
+  // .../openid-connect/registrations with the same query params as /auth.
+  // So: let NextAuth build the normal authorize URL (setting its state/PKCE
+  // cookies, exactly what signIn() does), swap the endpoint, then navigate.
+  // Requires registrationAllowed on the realm. Falls back to plain sign-in
+  // (where Keycloak shows a "Register" link anyway) if anything fails.
+  const handleSignUp = async () => {
+    setLoading("signup");
+    try {
+      const { csrfToken } = await (await fetch("/api/auth/csrf")).json();
+      const res = await fetch("/api/auth/signin/keycloak", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ csrfToken, callbackUrl: "/dashboard", json: "true" }),
+      });
+      const { url } = (await res.json()) as { url?: string };
+      if (!url?.includes("/protocol/openid-connect/auth")) throw new Error("unexpected sign-in URL");
+      window.location.href = url.replace("/protocol/openid-connect/auth", "/protocol/openid-connect/registrations");
+    } catch {
+      signIn("keycloak", { callbackUrl: "/dashboard" });
+    }
   };
 
   return (
-    <div className="w-full max-w-sm rounded-3xl bg-surface p-6 text-left shadow-xl ring-1 ring-line">
+    <div className="w-full max-w-sm space-y-3 rounded-3xl bg-surface p-6 text-left shadow-xl ring-1 ring-line">
+      <Button className="flex w-full items-center justify-center gap-2" onClick={handleSignIn} disabled={loading !== null}>
+        {loading === "signin" ? <Loader2 className="animate-spin" size={20} /> : <KeyRound size={20} />}
+        Sign in
+      </Button>
       <Button
+        variant="secondary"
         className="flex w-full items-center justify-center gap-2"
-        onClick={handleKeycloak}
+        onClick={handleSignUp}
         disabled={loading !== null}
       >
-        {loading === "keycloak" ? <Loader2 className="animate-spin" size={20} /> : <KeyRound size={20} />}
-        Sign in with Keycloak
+        {loading === "signup" ? <Loader2 className="animate-spin" size={20} /> : <UserPlus size={20} />}
+        Create an account
       </Button>
 
-      {authError && (
-        <p className="mt-3 text-center text-sm font-semibold text-red-500 dark:text-red-400">{authError.message}</p>
-      )}
-
-      {!showDemo ? (
-        <button
-          onClick={() => setShowDemo(true)}
-          className="mt-4 w-full text-center text-sm font-semibold text-muted hover:text-brand hover:underline"
-        >
-          Don&apos;t have Keycloak credentials? Use the demo account
-        </button>
-      ) : (
-        <form onSubmit={handleDemo} className="mt-4 space-y-3 border-t border-line pt-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-            <User size={14} /> Demo account (local testing only)
-          </div>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="min-h-[48px] w-full rounded-xl border-2 border-line-strong bg-background px-3 text-sm text-foreground focus:border-brand focus:outline-none"
-          />
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="min-h-[48px] w-full rounded-xl border-2 border-line-strong bg-background px-3 text-sm text-foreground focus:border-brand focus:outline-none"
-          />
-          <Button
-            variant="secondary"
-            type="submit"
-            className="flex w-full items-center justify-center gap-2"
-            disabled={loading !== null}
-          >
-            {loading === "demo" ? <Loader2 className="animate-spin" size={20} /> : "Sign in with demo account"}
-          </Button>
-        </form>
+      {error && (
+        <p className="text-center text-sm font-semibold text-red-500 dark:text-red-400">{describeAuthError(error)}</p>
       )}
     </div>
   );

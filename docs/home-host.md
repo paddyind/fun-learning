@@ -1,0 +1,104 @@
+# Home host setup (Windows laptop)
+
+The Windows laptop runs the copy of Fun Learning the family actually uses. Development happens elsewhere (the Mac, with the local Firebase emulator). This guide sets up the laptop so that:
+
+- kids' accounts, quizzes and history live in **real Firestore** (project `fun-learning-dev`, free Spark plan), so nothing is lost when containers restart or the laptop is rebuilt;
+- phones and tablets on the home Wi-Fi can open the app and add it to their home screen.
+
+| | Dev machine (Mac) | Home host (Windows) |
+|---|---|---|
+| Data | Firebase emulator, persisted to `emulator-data/` | Real Firestore `fun-learning-dev` |
+| `NEXT_PUBLIC_USE_FIREBASE_EMULATORS` | `true` | `false` |
+| App URL | `http://localhost:3000` | `http://<home-host>:3000` |
+| Keycloak URL | `http://localhost:3510` | `http://<home-host>:3510` |
+| Accounts | Test user `parent1@example.com` | Real family accounts |
+
+`<home-host>` is the name or address phones use to reach the laptop. Two options:
+
+- **Fixed IP (most reliable):** reserve an IP for the laptop in the router's DHCP settings, for example `192.168.1.50`.
+- **mDNS name:** `<windows-computer-name>.local`. This works on iPhones and recent Android versions, but not on every Android device.
+
+Pick one and use it everywhere below.
+
+## One-time setup
+
+### 1. Firebase (from any machine, once)
+
+1. Firebase console → `fun-learning-dev` → **Build → Authentication → Get started**. No sign-in provider needs to be enabled: the app signs in with custom tokens minted by `/api/firebase-token`.
+2. Firestore already exists (`(default)` database). Deploy the rules and indexes from the repo:
+   ```bash
+   npx firebase-tools login
+   npx firebase-tools deploy --only firestore:rules,firestore:indexes --project fun-learning-dev
+   ```
+   Re-run this whenever `firestore.rules` or `firestore.indexes.json` change.
+3. Cloud Storage is **not** needed. Photos go straight to `/api/ocr` and only the extracted text is saved, so the free Spark plan is enough.
+
+### 2. Windows / WSL
+
+1. Docker Desktop: **Settings → General → Start Docker Desktop when you sign in**, so the app comes back after a reboot.
+2. In WSL: `cm init`, `cm secrets import` (or `cm secrets pull`) to get `.env.local` files onto this machine. See `cm-infra/WINDOWS-SETUP.md`.
+3. Windows firewall (PowerShell as Administrator), so phones can reach the ports:
+   ```powershell
+   New-NetFirewallRule -DisplayName "Fun Learning (LAN)" -Direction Inbound -Protocol TCP -LocalPort 3000,3510 -Action Allow -Profile Private
+   ```
+   Make sure the home Wi-Fi is set as a **Private** network in Windows.
+
+### 3. identity-platform `.env`
+
+```bash
+KC_PUBLIC_URL=http://<home-host>:3510
+```
+
+Every app on this machine that uses Keycloak must then use the same host in its issuer URL (for example, library-management's Keycloak URL), because Keycloak stamps this URL into every token.
+
+### 4. fun-learning `.env.local`
+
+Change these from the dev values:
+
+```bash
+NEXTAUTH_URL=http://<home-host>:3000
+KEYCLOAK_ISSUER=http://<home-host>:3510/realms/fun-learning
+NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false
+```
+
+Leave `KEYCLOAK_INTERNAL_ISSUER` alone (`docker-compose.yml` sets it to `host.docker.internal`).
+
+### 5. Start and register
+
+```bash
+cm up fun-learning                                   # also starts identity, llm, observability
+./scripts/register-home-host.sh http://<home-host>:3000
+```
+
+`register-home-host.sh` adds the home host's login redirect, web origin and logout redirect to the Keycloak client. It only adds entries and is safe to re-run.
+
+`NEXT_PUBLIC_*` values are baked into the build, so after any `.env.local` change rebuild with `cm up fun-learning --build` (or `docker compose --env-file .env.local up -d --build`).
+
+## Check it works
+
+1. On the laptop, open `http://<home-host>:3000` (use this address, not `localhost`, so the login cookies match what phones use). Tap **Create an account** and register.
+2. Create a profile and take a quiz. In the Firebase console, the `profiles` and `quiz_results` collections now have documents.
+3. Restart everything (`cm stop`, then `cm up fun-learning`). The profile and quiz history are still there.
+4. On a phone on the same Wi-Fi, open the same URL and sign in with the same account.
+   - **iPhone/iPad (Safari):** Share → **Add to Home Screen**.
+   - **Android (Chrome):** ⋮ menu → **Add to Home screen** / **Install app**.
+
+## Updating the home host
+
+Code changes are made on the Mac and pushed. On the laptop:
+
+```bash
+cd fun-learning && git pull && cm up fun-learning --build
+```
+
+If `firestore.rules` changed, also redeploy them (step 1.2).
+
+## Backups
+
+- **Keycloak accounts:** `cm backup` dumps identity-platform's Postgres. Run it before reinstalling the laptop.
+- **Firestore data:** see `docs/backup.md`. Firestore data isn't on the laptop, so a laptop failure loses no kid data. Losing the Keycloak database, though, means the kids' accounts need re-creating and re-linking to their data.
+
+## Limits of this setup
+
+- Plain `http` on the LAN means no service worker, so there's no offline mode. Phones need to be on the home Wi-Fi.
+- The app works only while the laptop is on. Away-from-home access (Tailscale) and cloud hosting are in `ROADMAP.md` Phase E.

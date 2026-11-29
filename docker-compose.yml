@@ -51,13 +51,15 @@ services:
       - firebase-emulator
     restart: unless-stopped
 
-  # Local-only Auth + Firestore + Storage emulator — see Dockerfile.emulator
-  # for why this exists (Firebase now requires the Blaze plan for real
-  # Storage, even at $0 usage) and why Auth is emulated too (a real Auth ID
-  # token isn't trusted by emulated Firestore/Storage — they all have to be
-  # emulated together). Only actually used by the app when
-  # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true; harmless to leave running
-  # otherwise (the app just won't talk to it).
+  # Local-only Auth + Firestore emulator for dev machines — see
+  # Dockerfile.emulator. Auth is emulated too because a real Auth ID token
+  # isn't trusted by emulated Firestore. Only used by the app when
+  # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true; the home host uses real
+  # Firestore and just leaves this idle.
+  #
+  # Data survives restarts: it's exported to ./emulator-data (gitignored) on
+  # stop and re-imported on start. stop_grace_period gives the export time
+  # to finish before Docker kills the container.
   firebase-emulator:
     build:
       context: .
@@ -69,6 +71,8 @@ services:
     ports:
       - "9099:9099" # Auth
       - "8080:8080" # Firestore
-      - "9199:9199" # Storage
       - "4000:4000" # Emulator UI — open http://localhost:4000 to inspect data
+    volumes:
+      - ./emulator-data:/emulator/data
+    stop_grace_period: 60s
     restart: unless-stopped

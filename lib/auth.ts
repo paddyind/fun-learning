@@ -1,9 +1,7 @@
 import "server-only";
 import type { NextAuthOptions } from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
-import CredentialsProvider from "next-auth/providers/credentials";
 import { serverEnv } from "@/lib/server-env";
-import { DEMO_LOGIN } from "@/lib/demoLogin";
 
 // Keycloak is owned by the sibling identity-platform repo, not this app —
 // see docs/setup-guide.md §3 and identity-platform's docs/ONBOARDING.md.
@@ -36,20 +34,6 @@ export const authOptions: NextAuthOptions = {
       userinfo: `${KEYCLOAK_INTERNAL_ISSUER}/protocol/openid-connect/userinfo`,
       jwks_endpoint: `${KEYCLOAK_INTERNAL_ISSUER}/protocol/openid-connect/certs`,
     }),
-    CredentialsProvider({
-      id: "demo",
-      name: "Demo Account",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        if (credentials?.email === DEMO_LOGIN.email && credentials?.password === DEMO_LOGIN.password) {
-          return { id: "dev-parent-demo", name: "Demo Parent", email: DEMO_LOGIN.email };
-        }
-        return null;
-      },
-    }),
   ],
   secret: serverEnv.nextAuth.secret,
   session: {
@@ -60,8 +44,7 @@ export const authOptions: NextAuthOptions = {
       if (profile) {
         token.sub = (profile as { sub?: string }).sub ?? token.sub;
       }
-      // Captured only for Keycloak (the demo provider has no id_token) —
-      // needed to end the Keycloak SSO session on sign-out, not just this
+      // Needed to end the Keycloak SSO session on sign-out, not just this
       // app's own session. See app/api/auth/keycloak-logout-url/route.ts.
       if (account?.id_token) {
         token.idToken = account.id_token;

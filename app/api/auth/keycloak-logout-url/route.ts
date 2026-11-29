@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const token = await getToken({ req: request, secret: serverEnv.nextAuth.secret });
 
   if (!token?.idToken) {
-    // Demo account (no id_token) or no session — nothing to federate.
+    // No session (or no id_token) — nothing to federate.
     return NextResponse.json({ url: null });
   }
 

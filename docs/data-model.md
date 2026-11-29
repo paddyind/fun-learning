@@ -13,7 +13,7 @@ Firestore, native mode. All types are defined once in `lib/db.ts` — treat that
   grade: "Grade 3 CBSE" | "Grade 6 IGCSE";
   xp_points: number;
   streak_days: number;
-  parent_user_id: string;   // == session.user.id (Keycloak "sub" or the demo account's fixed id)
+  parent_user_id: string;   // == session.user.id (Keycloak "sub")
   created_at: Timestamp;
 }
 ```
@@ -37,7 +37,7 @@ Seeded automatically (`lib/db.ts`'s `seedDefaultSubjects`) when a profile is cre
   profile_id: string;
   title: string;          // chapter title, user-entered
   volume_tag: string;     // e.g. "Term 1 Vol 1"
-  image_url: string;      // Firebase Storage download URL
+  image_url?: string;     // legacy only: photos stopped being stored on 2026-11-29
   extracted_text: string; // Gemini's markdown extraction
   created_at: Timestamp;
 }
@@ -87,7 +87,7 @@ If a new query needs a composite index, Firestore's own runtime error gives you 
 
 `firestore.rules`: every collection except `profiles` is authorized by a `get()` lookup on its parent `profiles` doc, checking `parent_user_id == request.auth.uid`. `profiles` itself is authorized directly by that same field. See `docs/architecture.md` for why `request.auth` is populated at all (the custom-token bridge) — without it these rules are unsatisfiable by design (deny-by-default).
 
-`storage.rules`: same ownership pattern, applied to the `book_pages/{profile_id}/...` path via a cross-service `firestore.get()` lookup.
+Cloud Storage isn't used (photos are sent straight to `/api/ocr` and discarded), so there are no Storage rules.
 
 ## Backup & restore
 

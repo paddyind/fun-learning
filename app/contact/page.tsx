@@ -36,7 +36,7 @@ export default function ContactPage() {
           <MessageCircle className="text-brand" size={24} />
           <div>
             <p className="font-heading font-bold text-foreground">Help Center</p>
-            <p className="text-sm text-muted">Common questions & demo login</p>
+            <p className="text-sm text-muted">Common questions & sign-in help</p>
           </div>
         </Link>
       </div>

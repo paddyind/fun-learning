@@ -3,23 +3,21 @@
 ## Stack
 
 - **Framework:** Next.js 14 (App Router, TypeScript, Tailwind CSS). No `src/` directory — `app/`, `lib/`, `components/` sit at repo root.
-- **Auth:** NextAuth.js v4, two providers:
-  - `KeycloakProvider` — the real, intended login path (OIDC). Keycloak itself is **not part of this repo** — it's owned by the sibling `identity-platform` project, started separately — see "Keycloak lives outside this repo" below.
-  - `CredentialsProvider` ("demo") — a fixed-credential local-testing fallback (`lib/demoLogin.ts`), shown on `/help`. **Must be removed before any real deployment** (see `CLAUDE.md` → Known follow-ups).
-- **Database/Storage:** Firebase — Firestore for data, Storage for uploaded book-page images. **Emulated locally by default** (`NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true`, `Dockerfile.emulator`) since real Cloud Storage now requires the Blaze plan even at $0 usage — see "Emulators vs. real Firebase" below.
+- **Auth:** NextAuth.js v4 with one provider, `KeycloakProvider` (OIDC). Keycloak itself is **not part of this repo** — it's owned by the sibling `identity-platform` project, started separately — see "Keycloak lives outside this repo" below. (A fixed-credential demo provider existed until 2026-11-29 and was removed before family use.) "Create an account" sends the browser to Keycloak's `/registrations` endpoint — see `components/SignInCard.tsx`.
+- **Database:** Firestore. No Cloud Storage: uploaded photos are sent straight to `/api/ocr` and discarded after text extraction, which keeps the project on the free Spark plan (Storage needs Blaze). Dev machines use the **Firebase emulator** (`NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true`, data persisted to `emulator-data/`); the home host uses real Firestore — see "Emulators vs. real Firebase" below and `docs/home-host.md`.
 - **AI:** Provider-switchable via `lib/ai.ts` (`AI_PROVIDER`, default `ollama`) — `lib/ollama.ts` calls the sibling `../llm-platform` repo's local Ollama service by default (no API key, no per-token cost); `lib/gemini.ts` (Google's `@google/genai`) is the alternate provider. Both implement the same three functions: OCR extraction (`extractStudyMaterial`), quiz generation (`generateQuizQuestions`), flashcard generation (`generateFlashcards`) — see "AI provider" below.
 - **PWA:** manual `public/manifest.json` + meta tags, no service worker yet (see Follow-ups in `CLAUDE.md`).
 - **Containerization:** multi-stage `Dockerfile` producing a Next.js `output: "standalone"` image, orchestrated locally via `docker-compose.yml`.
 
 ## The identity chain (why two auth systems talk to each other)
 
-The app authenticates parents via **Keycloak or the demo Credentials provider** (both are NextAuth providers), but Firestore Security Rules only trust `request.auth`, which is populated by **Firebase Auth** — a completely different identity system that knows nothing about NextAuth or Keycloak.
+The app authenticates users via **Keycloak** (a NextAuth provider), but Firestore Security Rules only trust `request.auth`, which is populated by **Firebase Auth** — a completely different identity system that knows nothing about NextAuth or Keycloak.
 
 The bridge:
 
 ```
-Keycloak/demo login
-  → NextAuth session (session.user.id = Keycloak "sub", or "dev-parent-demo" for the demo account)
+Keycloak login
+  → NextAuth session (session.user.id = Keycloak "sub")
   → client calls GET /api/firebase-token
   → server (lib/firebase-admin.ts, using the service account) mints a Firebase custom token
     via adminAuth.createCustomToken(session.user.id)
@@ -29,26 +27,26 @@ Keycloak/demo login
 
 This is why `FIREBASE_ADMIN_*` env vars exist even though the app "just" uses Keycloak for login — without them, Firestore rules have no way to verify who's asking.
 
-Note this bridge still runs, and still matters, when Firestore/Storage/Auth are emulated (see below) — the custom token is still minted with a real service account either way, so `request.auth.uid` gets populated the same way regardless.
+Note this bridge still runs, and still matters, when Firestore/Auth are emulated (see below) — the custom token is still minted with a real service account either way, so `request.auth.uid` gets populated the same way regardless.
 
 ## Emulators vs. real Firebase
 
-Firestore, Storage, **and Auth** all run as local emulators by default (`Dockerfile.emulator`, a `docker-compose.yml` service named `firebase-emulator`, config in `firebase.json`) — this is a cost workaround, not an architectural preference: Google now requires the Blaze plan for real Cloud Storage even at $0 usage, and emulating avoids that entirely for local testing.
+On dev machines, Firestore **and Auth** run as local emulators (`Dockerfile.emulator`, a `docker-compose.yml` service named `firebase-emulator`, config in `firebase.json`), so development never touches the family's real data. The emulator imports `emulator-data/export` on start and exports back on stop (`--export-on-exit`; `stop_grace_period: 60s` gives it time), so dev data survives restarts too. The home host sets `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false` and uses real Firestore in `fun-learning-dev` (`docs/home-host.md`).
 
 Auth is emulated too, and this is load-bearing, not optional: the Firebase Auth *emulator* and real Firebase Auth are two independent user stores. A real Auth ID token is meaningless to an emulated Firestore/Storage instance — every request looks unauthenticated (`request.auth == null`), and every rule that checks `request.auth.uid` denies it, surfacing as a permanent "Firestore denied this request" error even though sign-in itself succeeded. (An earlier version of this setup emulated only Firestore/Storage and kept Auth real "since Auth alone doesn't require Blaze" — that reasoning was correct but incomplete; it missed that Firestore/Storage rules only trust tokens from *their own* Auth instance. Fixed 2026-08-09, see `docs/CHANGELOG.md`.) The Auth emulator doesn't verify a custom token's signature (it's a local dev tool, not production infra), so the real service-account-signed tokens `/api/firebase-token` mints work against it unmodified — no dev-only code path needed.
 
 `lib/firebase.ts` connects to the emulators conditionally (`env.useFirebaseEmulators`, from `NEXT_PUBLIC_USE_FIREBASE_EMULATORS`) and — the same class of problem local Keycloak has (see below) — the emulator container is reachable at a **different hostname depending on where the code executes**:
 
 ```
-Server-side (inside the app's own Docker container) → firebase-emulator:8080 / :9199 / :9099
+Server-side (inside the app's own Docker container) → firebase-emulator:8080 / :9099
                                                          (docker-compose service name)
-Client-side (the user's browser, outside any container) → localhost:8080 / :9199 / :9099
+Client-side (the user's browser, outside any container) → localhost:8080 / :9099
                                                          (published container ports)
 ```
 
-`lib/firebase.ts` picks between these via `typeof window === "undefined"`. If Firestore/Storage calls start failing specifically when made from a Server Component (they aren't today — all Firestore/Storage client-SDK calls happen from `"use client"` components' `useEffect` hooks, i.e. browser-only), that hostname split is the first thing to check.
+`lib/firebase.ts` picks between these via `typeof window === "undefined"`. If Firestore calls start failing specifically when made from a Server Component (they aren't today — all Firestore client-SDK calls happen from `"use client"` components' `useEffect` hooks, i.e. browser-only), that hostname split is the first thing to check.
 
-Switching to real Firestore/Storage later (`NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false`) requires enabling them for real in the Firebase console (Storage will prompt for Blaze) and deploying `firestore.rules`/`storage.rules`/`firestore.indexes.json` — see `docs/setup-guide.md` §1f.
+Using real Firestore (`NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false`) requires deploying `firestore.rules`/`firestore.indexes.json` — see `docs/home-host.md` step 1.
 
 ## Keycloak lives outside this repo (and the dual-hostname problem, solved via endpoint-splitting)
 
@@ -103,18 +101,17 @@ Both providers implement identical signatures (`extractStudyMaterial`, `generate
 ```
 app/dashboard/upload/page.tsx (client)
   1. compress image client-side (lib/image.ts, canvas downscale ~1600px)
-  2. upload to Firebase Storage: book_pages/{profile_id}/{file_id}.jpg
-  3. POST /api/ocr  { subject_id, profile_id, title, volume_tag, imageUrl }
+  2. POST /api/ocr as multipart/form-data { subject_id, profile_id, title, volume_tag, image }
        ↓
 app/api/ocr/route.ts (server)
-  4. verify session + profile ownership via getAdminDb()
-  5. fetch the image bytes itself (doesn't trust the client to relay them)
-  6. base64-encode, call lib/gemini.ts → extractStudyMaterial()
-  7. write study_materials doc via getAdminDb()
-  8. return extracted text to the client
+  3. verify session + profile ownership via getAdminDb()
+  4. check the upload is an image ≤ 8 MB, base64-encode it
+  5. call lib/ai.ts → extractStudyMaterial()
+  6. write study_materials doc (extracted text only) via getAdminDb()
+  7. return extracted text to the client
 ```
 
-Image bytes are fetched server-side rather than passed through from the client, and rather than handing the AI provider the Storage download URL directly — see the comment block in `app/api/ocr/route.ts` for the reasoning (avoids relaying Storage's embedded access token to a third party).
+The photo is never stored — only the extracted text. That avoids Cloud Storage (and the Blaze plan) entirely; the trade-off is that the original photo can't be viewed later. Materials created before 2026-11-29 may still have an `image_url` pointing at the emulator's old Storage.
 
 ## Request flow: quiz generation
 
@@ -143,14 +140,14 @@ app/
     upload/, quiz/, revision/  feature pages
   api/
     auth/[...nextauth]/        NextAuth route handler
-    firebase-token/            Keycloak/demo session -> Firebase custom token
+    firebase-token/            Keycloak session -> Firebase custom token
     ocr/, generate-quiz/, generate-flashcards/   AI-backed routes (admin SDK)
 lib/
   env.ts            client-safe env (NEXT_PUBLIC_* only)
   server-env.ts      server secrets, guarded with `import "server-only"`
-  firebase.ts         client SDK init (db, storage, auth)
+  firebase.ts         client SDK init (db, auth)
   firebase-admin.ts   admin SDK init, lazy (getAdminAuth, getAdminDb)
-  auth.ts              NextAuth options (Keycloak + demo providers)
+  auth.ts              NextAuth options (Keycloak provider)
   db.ts                 Firestore CRUD (client SDK) + collection types
   curriculum.ts          static Grade 3 CBSE / Grade 6 IGCSE topic reference data
   ai.ts                  AI provider facade (dispatches to ollama.ts or gemini.ts)
@@ -168,7 +165,7 @@ components/           see CLAUDE.md's design-system section for styling conventi
 
 ## The parent/profile model — and what's explicitly not built yet
 
-One Keycloak (or demo) login per **parent**; a parent's session can hold **multiple kid profiles** underneath it — more than one kid, or the same kid tracked across grades over time (`profiles` docs keyed by `parent_user_id`, see "The identity chain" above). This is the current, intentional model, not a placeholder.
+One Keycloak login per **parent**; a parent's session can hold **multiple kid profiles** underneath it — more than one kid, or the same kid tracked across grades over time (`profiles` docs keyed by `parent_user_id`, see "The identity chain" above). This is the current, intentional model, not a placeholder.
 
 **Individual student logins** — each kid getting their own Keycloak account rather than being a profile under a parent's — is a distinct future phase, not started. It would need its own realm/role design (a student role scoped to read/write only their own profile, not "any profile under this parent") and isn't required before the app is usable; see identity-platform's `docs/ONBOARDING.md` when that phase actually starts.
 

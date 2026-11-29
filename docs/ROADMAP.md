@@ -11,31 +11,35 @@ The two kids use the app for real schoolwork, from a phone or a laptop browser. 
 ## Where things stand
 
 - The MVP works locally in Docker Desktop: Keycloak login (via `identity-platform`), kid profiles, upload and OCR, AI quizzes and flashcards (Ollama via `llm-platform`), the revision hub, and dark mode.
-- **No data persists.** The Firebase emulator runs without `--import`/`--export-on-exit`, so every container restart wipes profiles and quiz history.
 - **Accounts are parent-only.** One parent login owns the kid profiles (`profiles.parent_user_id`). Keycloak allows self-registration, but only with an email address as the username.
 - **The curriculum is only a list of titles** (`lib/curriculum.ts`). Quizzes come only from uploaded material, and grades are a hardcoded union in `lib/db.ts`.
-- The app has no tests, and the demo login is still active.
+- The app has no automated tests yet.
 
 ## Decisions (2026-11-29)
 
 | Question | Decision | Consequence |
 |---|---|---|
-| Where data lives | **Real Firebase** (Blaze plan, budget alert, about $0 at family usage) | Data no longer depends on which laptop is running. The emulator stays for development only. |
+| Where data lives | **Real Firestore** in `fun-learning-dev`, on the free Spark plan | Data doesn't depend on any laptop. Photos aren't stored (they go straight to OCR), so Cloud Storage and the Blaze plan aren't needed. The emulator stays for development only. |
 | How kids sign up | **Username and password, plus a family code** from the parent | No email needed. Each kid owns their profile, and the parent sees their progress. |
 | Mobile | **Installable web app first** (Add to Home Screen) | No app stores or signing. Native Capacitor builds come later. |
-| How phones reach the app | **One home host on Tailscale** (`tailscale serve` HTTPS on a `*.ts.net` name) | Phones need one stable URL, and Keycloak accounts live in that host's Postgres. Other machines are dev machines with their own emulator stack. A cloud VM can replace the home host later. |
+| Where it runs | **Home host: the Windows laptop**, reached over home Wi-Fi (`http://<home-host>:3000`) | Phones need one stable URL, and Keycloak accounts live in that host's Postgres. No Tailscale for now, so it's home-only and has no offline mode (that needs HTTPS). |
+| Where development happens | **The Mac**, with the local emulator | Changes are pushed and pulled on the home host. Dev never touches real data. |
 
 ## Phase A: Family-ready foundation (about 1 weekend)
 
 Nothing here is visible to the kids, but every later phase depends on it.
 
-- [ ] **A1. Keep the repo intact across machines.** Push all work to `origin/main` with no local-only changes. Secrets move only via `cm secrets`. Add the fun-learning Firebase service-account and Tailscale settings to `cm-infra`'s secrets list.
-- [ ] **A2. Real Firebase.** Enable Blaze with a $1 budget alert. Deploy `firestore.rules`, `firestore.indexes.json` and `storage.rules`, and set `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false` on the home host. Dev machines keep the emulator, now with `--import ./emulator-data --export-on-exit` so local test data also survives restarts.
-- [ ] **A3. Home host on Tailscale.** Choose the machine. Run `tailscale serve` for the app and Keycloak, and point `NEXTAUTH_URL`, `KEYCLOAK_ISSUER` and `KC_HOSTNAME` at the `ts.net` name using a per-machine env override. Add that name to the realm's redirect URIs, and install Tailscale on the kids' devices. Keycloak's Postgres is already covered by `cm backup`.
-- [ ] **A4. Remove the demo login** (`lib/auth.ts` CredentialsProvider, `lib/demoLogin.ts`, and the demo UI in `SignInCard` and `/help`). Dev machines use the Keycloak test user instead.
+- [x] **A1. Keep the repo intact across machines.** All work pushed to `origin/main`. Machine-specific values live only in each machine's `.env.local` / identity-platform `.env`, moved via `cm secrets`. `cm backup` now includes `emulator-data/`.
+- [x] **A2a. No Cloud Storage.** Photos go to `/api/ocr` as multipart and only the text is kept. `storage.rules` and the Storage emulator are removed.
+- [x] **A2b. Dev data persists.** The emulator imports `emulator-data/export` on start and exports on stop (verified across a restart).
+- [ ] **A2c. Real Firestore on the home host.** Initialise Authentication in the console, deploy rules and indexes, and set `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false` on the laptop (`docs/home-host.md` steps 1 and 4). _Needs you: Firebase login._
+- [x] **A3a. LAN-ready configuration.** identity-platform's `KC_PUBLIC_URL` and `scripts/register-home-host.sh` (registers redirect, origin and logout URIs). Step-by-step guide in `docs/home-host.md`.
+- [ ] **A3b. Bring up the Windows laptop** following `docs/home-host.md` (reserved IP, firewall rule, env values, `cm up`, register script, phone check). _Needs you: on the laptop._
+- [x] **A4. Demo login removed.** The landing page has "Sign in" and "Create an account" (Keycloak's registration form).
 - [ ] **A5. A minimal safety net:** one Playwright smoke test (sign up → choose a chapter → finish a quiz → see it in history) in `ci.yml`, plus unit tests for `lib/ollama.ts` normalization and the route ownership checks.
+- [ ] **A6. Firestore backup on Spark:** a script that dumps every collection to JSON with the Admin SDK, because `gcloud firestore export` needs Blaze. Hook it into `cm backup`.
 
-**Done when** a phone on the tailnet opens the HTTPS URL, data survives a restart of every container, and a second laptop can `git pull` and run the dev stack.
+**Done when** a phone on the home Wi-Fi opens the app on the laptop, signs in, and finds its history after every container restarts, and the Mac can keep developing with `git pull` / `git push`.
 
 ## Phase B: Kids' own accounts (about 1 weekend)
 
@@ -55,7 +59,7 @@ This is the core of what the kids will use day to day.
 - [ ] **C3. Deep dive (optional).** From any chapter, a kid can go deeper in three ways: pick a subtopic, type a topic name, or upload a photo of a book page or worksheet. The result is a study material attached to that chapter, so it shows up next time. This reuses the existing `/api/ocr` and `/api/generate-*` routes, now scoped by chapter.
 - [ ] **C4. History and redo.** Store every attempt with the answer to each question, not just a score. A history page lists attempts by subject and chapter. Three ways to repeat: **redo the same quiz**, **retry only the wrong answers**, or **new questions on the same chapter**. Each chapter gets a mastery level (new → practising → strong) on its card.
 - [ ] **C5. Weak-topic practice.** Bring missed questions back after 1, 3 and 7 days in a daily "Practice" card.
-- [ ] **C6. Installable on phones.** Check the manifest and iOS home-screen meta tags. Add a service worker so loaded chapters can be reviewed offline. Write Add to Home Screen instructions on `/help` for iOS Safari and Android Chrome.
+- [ ] **C6. Installable on phones.** Check the manifest and iOS home-screen meta tags so Add to Home Screen gives a proper full-screen app. (Offline review needs a service worker, which needs HTTPS, so it waits for the Phase E Tailscale item.) Write Add to Home Screen instructions on `/help` for iOS Safari and Android Chrome.
 - [ ] **C7. Per-account daily limits** on the AI routes, to protect the home host's Ollama.
 
 **Done when** a kid can pick any chapter and quiz right away, come back the next day and see their history, redo or retry a quiz, and deep-dive with a photo or a typed topic.
@@ -74,6 +78,7 @@ Not scheduled. Revisit once Phases A–D are in daily use.
 
 - **Bot challenger.** An AI rival pops up and challenges a kid to a timed head-to-head on a chapter they've studied. Its difficulty adapts to their mastery level, and it can replay their best previous score as a "ghost". Works for one player, so no classmates are needed.
 - **Classmates and competitions.** Invite friends by code into class groups, with leaderboards per chapter and per week, and live head-to-head matches in the style of online console multiplayer (matchmaking, a lobby, real-time scores over Firestore listeners). This needs a safety design before it's built: guardian consent to join, no free-text chat (preset reactions only), and display names only.
+- **Away-from-home access.** Tailscale (`tailscale serve` gives an HTTPS `*.ts.net` name), which also enables a service worker for offline mode.
 - **Native apps.** Android via Capacitor sideload or Play, and iOS once an Apple Developer account ($99/yr) is worth it. Both point at the hosted URL (`docs/mobile.md`).
 - **Cloud hosting.** Move from the home host to a small VM so the app works when the laptop is off (`cm-infra/docs/cloud-vm.md`).
 - **More grades and boards** each year (the D3 routine), and i18n.
@@ -81,4 +86,3 @@ Not scheduled. Revisit once Phases A–D are in daily use.
 ## Related cleanup in sibling repos
 
 - `identity-platform/realms/library-realm.json` still has the invalid `emailTheme: keycloak.v2` that was fixed for fun-learning on 2026-08-09.
-- `cm-infra/stack.conf`: add the dev emulator's `emulator-data/` to `backup`, and the Firebase and Tailscale settings to secrets (A1, A2).
