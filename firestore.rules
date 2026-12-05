@@ -89,9 +89,15 @@ service cloud.firestore {
       allow create: if canUseProfile(request.resource.data.profile_id);
     }
 
+    // Id is "{profile_id}__{chapter_id}". The app reads a chapter's progress
+    // before the first round, when the doc doesn't exist yet (resource ==
+    // null), so a missing doc is authorized from the profile in its id.
     match /chapter_progress/{progressId} {
-      allow read, update, delete: if canUseProfile(resource.data.profile_id);
-      allow create: if canUseProfile(request.resource.data.profile_id);
+      allow get: if (resource == null && canUseProfile(progressId.split('__')[0])) ||
+        (resource != null && canUseProfile(resource.data.profile_id));
+      allow list, update, delete: if canUseProfile(resource.data.profile_id);
+      allow create: if canUseProfile(request.resource.data.profile_id) &&
+        progressId == request.resource.data.profile_id + '__' + request.resource.data.chapter_id;
     }
   }
 }
