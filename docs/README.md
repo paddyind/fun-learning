@@ -7,6 +7,7 @@ Living documentation, updated alongside the code as the app evolves. If you chan
 - **[data-model.md](./data-model.md)** — Firestore collections, relationships, indexes, security rules summary.
 - **[user-guide.md](./user-guide.md)** — how to actually use the app (sign in, profiles, upload, quizzes, revision hub, dark mode).
 - **[home-host.md](./home-host.md)** — setting up the Windows laptop the family uses: real Firestore, LAN access from phones, Add to Home Screen.
+- **[curriculum-sources.md](./curriculum-sources.md)** — turning a student's own school books into a content pack and leveled question banks; what stays out of git.
 - **[backup.md](./backup.md)** — manual Firestore export & restore commands.
 - **[ci-cd.md](./ci-cd.md)** — the cloud CI workflow and the self-hosted-runner deploy-to-local-Docker-Desktop workflow, including the security reasoning behind how each is scoped.
 - **[mobile.md](./mobile.md)** — Capacitor scaffolding, why it's a thin-wrapper (not static export), what's built vs. deliberately not.

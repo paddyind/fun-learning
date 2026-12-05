@@ -4,7 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Loader2, PartyPopper } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
-import { listSubjects, createQuizResult, addProfileXp, setProfileStreak, type Subject } from "@/lib/db";
+import { listSubjects, createQuizResult, addProfileXp, type Subject } from "@/lib/db";
+import { bumpDailyStreak } from "@/lib/streak";
 import type { QuizQuestion } from "@/lib/gemini";
 import QuizQuestionCard from "@/components/QuizQuestionCard";
 import Card from "@/components/ui/Card";
@@ -12,7 +13,6 @@ import Button from "@/components/ui/Button";
 
 const XP_PER_CORRECT = 10;
 const PERFECT_BONUS = 20;
-const STREAK_KEY_PREFIX = "streakDate:";
 
 export default function QuizPage() {
   return (
@@ -97,12 +97,7 @@ function QuizPageInner() {
       });
       await addProfileXp(activeProfile.id, xpEarned);
 
-      const streakKey = `${STREAK_KEY_PREFIX}${activeProfile.id}`;
-      const today = new Date().toDateString();
-      if (typeof window !== "undefined" && window.localStorage.getItem(streakKey) !== today) {
-        await setProfileStreak(activeProfile.id, activeProfile.streak_days + 1);
-        window.localStorage.setItem(streakKey, today);
-      }
+      await bumpDailyStreak(activeProfile);
 
       await refreshActiveProfile();
     } catch (err) {

@@ -82,7 +82,35 @@ Written server-side (`app/api/ocr/route.ts`, admin SDK) immediately after a succ
 }
 ```
 
-Written client-side (`lib/db.ts`'s `createQuizResult`) once a 5-question run completes. The generated questions themselves are **never persisted** — they're ephemeral, regenerated fresh on every attempt via `/api/generate-quiz`.
+Written client-side (`lib/db.ts`'s `createQuizResult`) once a run completes. For AI quizzes (`/dashboard/quiz`) the questions aren't stored; they're regenerated on every attempt via `/api/generate-quiz`.
+
+School-book practice (`/dashboard/practice`) writes here too, so the Family page counts it: `subject_id` is `school:<Subject>`, `topic` is `<Subject>: <Chapter>`, `weak_concepts` are the names of the skills missed, plus `chapter_id` and `answers: [{question_id, level, correct}]`.
+
+### `curriculum_chapters` and `curriculum_banks`
+
+A family's school-book chapters, imported by `scripts/curriculum/import-bank.mjs` from the parent's content pack (`docs/curriculum-sources.md`). Both use the id `{family_id}__{content_id}`, so re-importing replaces a chapter.
+
+```ts
+// curriculum_chapters: what the chapter list needs
+{ family_id, grade_number, grade_label, subject, chapter, title, order, content_id,
+  source, source_hash, summary, skills: [{id, name, pages}], question_count,
+  level_counts: {"1","2","3"}, reviewed, generated_by, imported_at }
+// curriculum_banks: the questions, loaded only when a chapter is opened
+{ family_id, questions: [{ id, skill_id, level: 1|2|3, type, question, options,
+  correctAnswer, acceptableKeywords, explanation, pages }] }
+```
+
+Read by any signed-in user whose `users/{uid}.family_id` matches; never written by clients.
+
+### `chapter_progress/{profile_id}__{chapter_id}`
+
+```ts
+{ profile_id, chapter_id, level /* where the next session starts */, best_level, sessions,
+  answered, correct, last_score_pct, seen: {question_id: count},
+  skill_stats: {skill_id: {answered, correct}}, updated_at }
+```
+
+Written client-side at the end of each practice session; access follows the profile, like `quiz_results`. The level rules live in `lib/adaptive.ts`.
 
 ## Relationships
 
@@ -92,6 +120,8 @@ users (1)    ──< profiles (via owner_user_id; one for a kid's own account)
 profiles (1) ──< subjects (3–4, seeded per grade)
 profiles (1) ──< study_materials (N)
 profiles (1) ──< quiz_results (N)
+profiles (1) ──< chapter_progress (one per chapter practised)
+families (1) ──< curriculum_chapters / curriculum_banks (one per book chapter)
 subjects (1) ──< study_materials (N)
 subjects (1) ──< quiz_results (N)
 ```
@@ -109,7 +139,7 @@ If a new query needs a composite index, Firestore's own runtime error gives you 
 
 ## Security rules summary
 
-`firestore.rules`: `profiles` are readable/updatable by anyone in `member_user_ids`; updates may only touch `xp_points`, `streak_days`, `name`, `grade` (never membership); only the owner can delete. Every other app collection is authorized by a `get()` on its `profiles` doc with the same membership check. `users` (own doc only) and `families` (guardians only) are read-only to clients; `family_codes` is closed. Server routes using the Admin SDK mirror the profile check in `lib/profileAccess.ts`. See `docs/architecture.md` for why `request.auth` is populated at all (the custom-token bridge) — without it these rules are unsatisfiable by design (deny-by-default).
+`firestore.rules`: `profiles` are readable/updatable by anyone in `member_user_ids`; updates may only touch `xp_points`, `streak_days`, `name`, `grade` (never membership); only the owner can delete. Every other app collection is authorized by a `get()` on its `profiles` doc with the same membership check, except `curriculum_chapters` and `curriculum_banks`, which are read-only to members of the owning family (`inFamily`: a `get()` on the requester's `users` doc). `users` (own doc only) and `families` (guardians only) are read-only to clients; `family_codes` is closed. Server routes using the Admin SDK mirror the profile check in `lib/profileAccess.ts`. See `docs/architecture.md` for why `request.auth` is populated at all (the custom-token bridge) — without it these rules are unsatisfiable by design (deny-by-default).
 
 Cloud Storage isn't used (photos are sent straight to `/api/ocr` and discarded), so there are no Storage rules.
 

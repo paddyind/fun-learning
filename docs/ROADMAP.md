@@ -2,7 +2,7 @@
 
 Where Fun Learning goes from the current MVP. `CHANGELOG.md` records what is done; this file records what comes next and in what order. When an item ships, move it to the changelog and tick it off here.
 
-_Last reviewed: 2026-11-29._
+_Last reviewed: 2026-12-05._
 
 ## Goal for the next few months
 
@@ -12,6 +12,7 @@ The two kids use the app for real schoolwork, from a phone or a laptop browser. 
 
 - The MVP works locally in Docker Desktop: Keycloak login (via `identity-platform`), kid profiles, upload and OCR, AI quizzes and flashcards (Ollama via `llm-platform`), the revision hub, and dark mode.
 - **The curriculum is only a list of titles** (`lib/curriculum.ts`). Quizzes come only from uploaded material, and grades are a hardcoded union in `lib/db.ts`.
+- **Grade 3 quizzes are far too easy** (tested 2026-12-05): the prompt names no chapter or skill, and the generic NCERT list doesn't match the school's own books (BHIS / Lighthouse Learning).
 - The app has no automated tests yet.
 
 ## Decisions (2026-11-29)
@@ -23,6 +24,9 @@ The two kids use the app for real schoolwork, from a phone or a laptop browser. 
 | Mobile | **Installable web app first** (Add to Home Screen) | No app stores or signing. Native Capacitor builds come later. |
 | Where it runs | **Home host: the Windows laptop**, reached over home Wi-Fi (`http://<home-host>:3000`) | Phones need one stable URL, and Keycloak accounts live in that host's Postgres. No Tailscale for now, so it's home-only and has no offline mode (that needs HTTPS). |
 | Where development happens | **The Mac**, with the local emulator | Changes are pushed and pulled on the home host. Dev never touches real data. |
+| Curriculum source (2026-12-05) | **The student's own school books**, turned into a content pack on the parent's machine (`docs/curriculum-sources.md`) | The generic list in `lib/curriculum.ts` becomes a fallback. Book data, portal sessions and adapter tools stay out of git. |
+| Who writes questions (2026-12-05) | **Gemini builds a leveled bank per chapter, once**; quizzes are served from the bank | Questions match the book's level and are checked by a second pass. No AI wait during a quiz. |
+| Where the Grade 3 kid practises before the test | **The Mac, for now** | A2c/A3b (home host) are no longer blocking. |
 
 ## Phase A: Family-ready foundation (about 1 weekend)
 
@@ -50,9 +54,24 @@ Nothing here is visible to the kids, but every later phase depends on it.
 
 **Done when** each kid registers from their own device without help, and the parent account sees both kids' progress. _Built and tested on the Mac; the real-device check waits for the home host (A3b)._
 
+## Phase P: Assessment prep (now, Grade 3 first)
+
+Pulled ahead of Phase C on 2026-12-05 for an upcoming Grade 3 school assessment. It takes the core of C1–C4, built on the student's own books instead of the generic list. Grade 6 follows the same steps once Grade 3 works.
+
+- [x] **P1. Content pack from the school's books.** The personal `lighthouse-curriculum` Claude skill (not in git) downloads the flipbooks and extracts page text into `~/Documents/Lighthouse Curriculum/<Grade N>/`. Contract in `docs/curriculum-sources.md`.
+- [x] **P2a. Bank builder.** `scripts/curriculum/build-bank.mjs`: per chapter, Gemini writes the skills and 10 questions each at Warm-up, Core and Challenge, with page references. Structural checks plus a blind checking pass. Output stays in the content pack.
+- [ ] **P2b. Write the Grade 3 banks.** _Started 2026-12-05: starter set of Maths Addition and Subtraction, Maths Multiplication and Science Forces in Action (30 questions each, imported). Next: the assessment chapters once the portions are known._ For the family's own use, Claude writes them in Claude Code (no API key), in the same file format, and the builder's `--check` mode validates them. A starter set first so practice can begin; the assessment chapters as soon as the portions are known. The Gemini path stays available.
+- [x] **P3a. Import banks into the app.** `scripts/curriculum/import-bank.mjs` stores one document per book chapter per family (`curriculum_chapters`, keyed by family and the book's content id, with the text fingerprint), readable only by that family. A "School books" page lists the student's real chapters by subject.
+- [ ] **P3b. AI gateway seam.** Every AI call (quiz, flashcards, OCR) goes through one server entry point that picks provider and model per task and logs usage (family, profile, task, provider, model, tokens) to `ai_usage`. Only your family uses it today; it's the foundation for Phase F.
+- [x] **P4. Adaptive practice.** _Shipped 2026-12-05 (`/dashboard/practice`, `lib/adaptive.ts` with 10 unit tests). Skill-level stats are stored but only shown as "Read these again" at the end of a round; a per-skill view for parents is still to do._ About 10 questions per session, starting at the chapter's current level. 2 right in a row moves up, 2 wrong moves down and shows the explanation and the page to re-read. Every answer is stored (the core of C4), and mastery is shown per chapter and per skill. The level logic is a pure function with unit tests.
+- [ ] **P5. Assessments.** A parent or kid creates one: name, subject, date, and chapters (with optional page ranges) from the portions sheet. The dashboard shows a countdown and a readiness bar per chapter, and "Practise for this test" mixes those chapters, leaning towards weak skills. Any chapter can also be practised on its own.
+- [ ] **P6. Grade 6:** run the skill for the Grade 6 student, build banks, and check the levels against their books.
+
+**Done when** the Grade 3 kid can open the upcoming test, practise its chapters at rising difficulty with questions from their own books, and the parent can see readiness per chapter.
+
 ## Phase C: Curriculum-first learning (2–3 weekends)
 
-This is the core of what the kids will use day to day.
+This is the core of what the kids will use day to day. _Phase P now covers most of C1–C4 for students with a content pack. What's left here: C3's in-app PDF/photo upload as a second content-pack source for other schools, C5–C7, and the NCERT fallback._
 
 - [ ] **C1. A data-driven grade catalog.** Turn `lib/curriculum.ts` into a catalog of board → grade → subject → chapter → subtopics, with stable IDs. Derive `Grade` and `DEFAULT_SUBJECTS` from it instead of a hardcoded union, so adding a grade means adding data, not changing code.
 - [ ] **C2. Pre-extracted chapter content.** A one-off script (`scripts/build-curriculum-content.ts`) generates a short study summary, flashcards and a question bank of about 20 questions for every chapter. It stores them in a shared, read-only `curriculum_content` collection, marked `reviewed: false` until a parent spot-checks them. Kids open a chapter and can learn or quiz immediately, with no upload and no wait for the AI.
@@ -71,6 +90,26 @@ This is the core of what the kids will use day to day.
 - [ ] **D3. A routine for each year:** a short checklist in `docs/` for adding the next grade, so this becomes a data task.
 
 **Done when** both kids switch grades in one tap and their old progress is still there.
+
+## Phase F: AI options and billing (planned, gated)
+
+Lets other families use the app with an AI of their choice. Brainstormed 2026-12-05. **Gate before starting:** (1) content rights settled with the school or publisher, which decides whether question banks can be shared per book across families; (2) a short check with 5–10 parents on what they'd use and pay for.
+
+Principles:
+- **Most use needs no AI.** Book setup is extraction, not AI (apart from reading image-only pages such as Hindi). Question banks are written once per book and shared (if rights allow), so quizzes, levels and progress run without AI calls. AI is on demand: a family's own uploads, deep dives, review cards, extra explanations.
+- **Consumer AI subscriptions can't be used by third-party apps** (Claude Pro, ChatGPT Plus, Gemini, SuperGrok). Families bring an API key or an OpenRouter account instead, and the developer's own Claude subscription never powers other families.
+- **Different models give different results**, so shared banks always use the recommended model, every output passes the same checks, and models are scored on a per-grade test set before being recommended.
+
+- [ ] **F1. AI gateway with a model registry** (builds on P3b): tasks × providers (Anthropic, Google, xAI, OpenAI, OpenRouter, Ollama) × recommended models, with capability flags (structured output, vision, Hindi). Same validation and checking pass for every provider.
+- [ ] **F2. Per-grade test set and model scoring:** about 50 known-good questions per grade; score each provider and model; show "Recommended" or "Works, lower quality" in settings.
+- [ ] **F3. Server-side book setup:** the personal `lighthouse-curriculum` skill becomes the blueprint for a server job (download or upload → text → chapters), not tied to any AI. Cross-platform OCR for image-only pages (open-source OCR, or a vision model through the gateway).
+- [ ] **F4. Managed AI (developer's keys) with credits:** daily allowance on the free plan, credit packs and a Plus plan via Stripe on the web. Keys stay on the server; usage is metered per family.
+- [ ] **F5. Bring your own AI:** "Connect OpenRouter" (one sign-in covers Claude, Gemini, Grok, GPT on the family's own credit), then direct API keys per provider. Keys are encrypted on the server, write-only in the UI (last 4 characters shown), deletable, and only used server-side.
+- [ ] **F6. Usage page for parents:** used vs. remaining per task, monthly estimate, and a link to the provider's billing page for their own key.
+- [ ] **F7. Native in-app purchases** (Apple and Google billing, e.g. via RevenueCat) when native apps ship. Purchases and keys are parent-only; parental consent for children's data (India's data-protection law, COPPA).
+- [ ] **F8. Cloud hosting** for other families (Phase E's cloud VM item, pulled into this phase).
+
+**Done when** a new family can pick "Included", "Connect OpenRouter" or "Own key", see their usage, and buy more, with question quality checked the same way whatever they choose.
 
 ## Phase E: Future
 

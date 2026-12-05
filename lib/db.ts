@@ -4,6 +4,7 @@ import {
   addDoc,
   getDoc,
   getDocs,
+  setDoc,
   updateDoc,
   deleteDoc,
   query,
@@ -82,7 +83,131 @@ export interface QuizResult {
   score: number;
   total_questions: number;
   weak_concepts: string[];
+  /** Set for school-book practice sessions (curriculum_chapters id). */
+  chapter_id?: string;
+  /** Per-question detail for school-book practice: question id, level, right/wrong. */
+  answers?: { question_id: string; level: number; correct: boolean }[];
   created_at: Timestamp;
+}
+
+// ---------- school-book curriculum (docs/curriculum-sources.md) ----------
+// Written only by scripts/curriculum/import-bank.mjs (Admin SDK); readable by
+// members of the owning family. One chapter of one book per document, keyed
+// `${family_id}__${content_id}` so re-importing replaces it.
+
+export interface ChapterSkill {
+  id: string;
+  name: string;
+  pages: number[];
+}
+
+/** curriculum_chapters/{id}: what the chapter list needs, without the questions. */
+export interface CurriculumChapter {
+  id: string;
+  family_id: string;
+  grade_number: number;
+  grade_label: string;
+  subject: string;
+  chapter: string;
+  title: string;
+  /** Position in the book's subject list (the NN in "NN - Title"). */
+  order: number;
+  content_id: number;
+  source: string;
+  source_hash: string;
+  summary: string;
+  skills: ChapterSkill[];
+  question_count: number;
+  level_counts: Record<"1" | "2" | "3", number>;
+  reviewed: boolean;
+  generated_by: string;
+}
+
+export interface BankQuestion {
+  id: string;
+  skill_id: string;
+  level: number;
+  type: "mcq" | "short_answer";
+  question: string;
+  options: string[];
+  correctAnswer: string;
+  acceptableKeywords: string[];
+  explanation: string;
+  /** Pages within the chapter to re-read. */
+  pages: number[];
+}
+
+/** curriculum_banks/{same id as the chapter}: the chapter's questions. */
+export interface CurriculumBank {
+  id: string;
+  family_id: string;
+  questions: BankQuestion[];
+}
+
+/** chapter_progress/{profile_id}__{chapter_id}: one student's progress on one chapter. */
+export interface ChapterProgress {
+  id: string;
+  profile_id: string;
+  chapter_id: string;
+  /** Level the next session starts at (1 Warm-up, 2 Core, 3 Challenge). */
+  level: number;
+  best_level: number;
+  sessions: number;
+  answered: number;
+  correct: number;
+  last_score_pct: number;
+  /** How many times each question has been answered. */
+  seen: Record<string, number>;
+  skill_stats: Record<string, { answered: number; correct: number }>;
+  updated_at?: Timestamp;
+}
+
+/** "Grade 3 CBSE" → 3. School-book chapters are keyed by grade number, not board. */
+export function gradeNumber(grade: string): number {
+  const m = grade.match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
+export async function listCurriculumChapters(familyId: string, grade: number): Promise<CurriculumChapter[]> {
+  const q = query(
+    collection(db, "curriculum_chapters"),
+    where("family_id", "==", familyId),
+    where("grade_number", "==", grade),
+  );
+  const snap = await getDocs(q);
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }) as CurriculumChapter)
+    .sort((a, b) => a.subject.localeCompare(b.subject) || a.order - b.order);
+}
+
+export async function getCurriculumChapter(chapterId: string): Promise<CurriculumChapter | null> {
+  const snap = await getDoc(doc(db, "curriculum_chapters", chapterId));
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as CurriculumChapter) : null;
+}
+
+export async function getCurriculumBank(chapterId: string): Promise<CurriculumBank | null> {
+  const snap = await getDoc(doc(db, "curriculum_banks", chapterId));
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as CurriculumBank) : null;
+}
+
+const progressId = (profileId: string, chapterId: string) => `${profileId}__${chapterId}`;
+
+export async function listChapterProgress(profileId: string): Promise<ChapterProgress[]> {
+  const q = query(collection(db, "chapter_progress"), where("profile_id", "==", profileId));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as ChapterProgress);
+}
+
+export async function getChapterProgress(profileId: string, chapterId: string): Promise<ChapterProgress | null> {
+  const snap = await getDoc(doc(db, "chapter_progress", progressId(profileId, chapterId)));
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as ChapterProgress) : null;
+}
+
+export async function saveChapterProgress(progress: Omit<ChapterProgress, "id" | "updated_at">): Promise<void> {
+  await setDoc(doc(db, "chapter_progress", progressId(progress.profile_id, progress.chapter_id)), {
+    ...progress,
+    updated_at: serverTimestamp(),
+  });
 }
 
 // ---------- profiles ----------
@@ -199,6 +324,8 @@ export async function createQuizResult(input: {
   score: number;
   total_questions: number;
   weak_concepts: string[];
+  chapter_id?: string;
+  answers?: QuizResult["answers"];
 }): Promise<string> {
   const ref = await addDoc(collection(db, "quiz_results"), {
     ...input,

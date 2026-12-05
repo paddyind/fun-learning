@@ -30,8 +30,8 @@ Client-side Firestore calls (`lib/db.ts`, used from components) go through the r
 - Server-only modules (`lib/server-env.ts`, `lib/auth.ts`, `lib/gemini.ts`, `lib/firebase-admin.ts`) start with `import "server-only";`. Add this to any new file that touches a secret.
 - Client components are marked `"use client"` at the top; keep them as thin as reasonable — data fetching/mutation logic belongs in `lib/db.ts` or a route handler, not scattered inline.
 - Any page using `useSearchParams` must wrap its content in a `<Suspense>` boundary (see `app/dashboard/upload/page.tsx`, `app/dashboard/quiz/page.tsx`, `app/dashboard/revision/page.tsx` for the pattern) or `next build` fails.
-- Firestore collections and their shapes are defined once in `lib/db.ts` (`Profile`, `Subject`, `StudyMaterial`, `QuizResult`) — reuse those types rather than inlining Firestore doc shapes elsewhere.
-- Run `npx tsc --noEmit` after non-trivial changes; the project has no test suite yet.
+- Firestore collections and their shapes are defined once in `lib/db.ts` (`Profile`, `Subject`, `StudyMaterial`, `QuizResult`, `CurriculumChapter`, `CurriculumBank`, `ChapterProgress`) — reuse those types rather than inlining Firestore doc shapes elsewhere.
+- Run `npx tsc --noEmit` after non-trivial changes, and `npm test` (Node's built-in runner, `tests/*.test.mjs`). Only `lib/adaptive.ts` has tests so far; keep it import-free so Node can run it directly.
 
 ## Child-friendly design system
 
@@ -43,12 +43,13 @@ Client-side Firestore calls (`lib/db.ts`, used from components) go through the r
 
 ## Known follow-ups (intentionally out of MVP scope)
 
-- The phased plan lives in `docs/ROADMAP.md` — check it before starting new work. Items below are the older, unscheduled list.
+- The phased plan lives in `docs/ROADMAP.md` — check it before starting new work. Current priority is Phase P (assessment prep). Items further below are the older, unscheduled list.
+- **School-book data never enters git.** Content packs, extracted text and question banks live in `CURRICULUM_DIR` outside the repo; source adapters (e.g. the personal `lighthouse-curriculum` skill) and portal sessions aren't part of this repo either. See `docs/curriculum-sources.md`.
 - Offline PWA caching / service worker (manifest-only installability today).
 - Capacitor is scaffolded (`android/`, `ios/`, `capacitor.config.ts`) as a thin WebView wrapper pointed at a deployed URL — not a static export (the app has API routes/middleware/SSR). No code signing configured, mobile builds are manual-trigger-only in CI. See `docs/mobile.md`.
 - Rate-limiting on the AI-backed routes (`/api/ocr`, `/api/generate-quiz`, `/api/generate-flashcards`) — currently uncapped per profile per day.
 - Parent-facing analytics dashboard (the revision hub is kid/topic-facing only).
-- i18n, automated tests.
+- i18n, broader automated tests (only the adaptive level logic is covered).
 
 ## Local setup
 

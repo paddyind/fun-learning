@@ -2,6 +2,31 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-05 (school-book practice: P3a and P4, Phase F planned)
+
+The Grade 3 student can now practise chapters from his own school books at rising difficulty. Plan: `docs/ROADMAP.md` Phase P; AI choice and billing for other families: Phase F.
+
+### Added
+- **My school books** (`/dashboard/books`): the family's imported chapters by subject, with New / Practising / Strong and the next level on each card. Reached from a dashboard card and a header icon.
+- **Adaptive practice** (`/dashboard/practice?chapter=…`): up to 10 questions at Warm-up, Core and Challenge; 2 right in a row moves up, 2 wrong moves down. A level meter, a "Level up!" moment, the chapter page to re-read after each answer, and a "Read these again" list at the end. XP is 10, 15 or 20 by level. Progress (`chapter_progress`) picks up where the last round ended and avoids recently seen questions. Rounds are also written to `quiz_results`, so the Family page counts them.
+- `lib/adaptive.ts` (pure level logic) with 10 unit tests: `npm test` (`tests/adaptive.test.mjs`, Node's built-in runner).
+- `scripts/curriculum/import-bank.mjs` (`npm run bank:import`): imports a grade's banks for one family into `curriculum_chapters` + `curriculum_banks` (emulator by default; real Firestore only with `--real` on a machine configured for it). `npm run bank:check` (`build-bank.mjs --check`) validates banks however they were written. Shared checks moved to `scripts/curriculum/bank-lib.mjs`.
+- Firestore rules: `curriculum_chapters` / `curriculum_banks` readable by members of the owning family only, never client-written; `chapter_progress` follows the profile. Verified in the emulator: kid and parent can list and read, a stranger and a signed-out request are denied, a kid can't modify questions.
+- First Grade 3 banks (written by Claude in Claude Code from the school books, outside git): Maths Addition and Subtraction, Maths Multiplication, Science Forces in Action, 30 questions each.
+- ROADMAP **Phase F** (AI options and billing for other families): gateway and model registry, per-grade test set, server-side book setup, credits via Stripe, OpenRouter or own keys, usage page, native in-app purchases. Gated on content rights and a parent check.
+
+### Changed
+- Daily-streak update moved to `lib/streak.ts`, shared by the quiz and practice pages.
+
+## 2026-12-05 (assessment prep: content packs and question banks)
+
+Grade 3 quizzes were testing about Grade 1 skills: the prompt named no chapter or skill, and the generic NCERT list didn't match the school's books. Plan: `docs/ROADMAP.md` Phase P.
+
+### Added
+- **Content packs** (`docs/curriculum-sources.md`): a student's own school books, extracted on the parent's machine into `CURRICULUM_DIR` (outside the repo) by a personal source adapter (the `lighthouse-curriculum` Claude skill, not in git).
+- **`scripts/curriculum/build-bank.mjs`**: builds a leveled question bank per chapter with Gemini (skills, then 10 questions each at Warm-up, Core and Challenge, with page references), then runs structural checks and a blind checking pass. Skips unchanged chapters and refuses to write inside the repo. Dry run verified on all 44 Grade 3 chapters (Maths, English, Science, Global Perspectives).
+- `CURRICULUM_DIR` and `GEMINI_BANK_MODEL` in `.env.example`; `.gitignore` guards for `_rag/`, `_bank/` and `curriculum-data/`.
+
 ## 2026-11-29 (kids' own accounts: Phase B)
 
 Kids now sign up themselves and link to a parent with a family code. Plan: `docs/ROADMAP.md` Phase B.

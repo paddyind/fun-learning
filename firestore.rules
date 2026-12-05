@@ -3,7 +3,8 @@ rules_version = '2';
 // Access model (2026-11-29): every profile lists who may use it in
 // member_user_ids — the owner (a kid's own account, or a guardian for a
 // profile they manage) plus the family's guardians. Child collections
-// (subjects, study_materials, quiz_results) inherit access from their profile.
+// (subjects, study_materials, quiz_results, chapter_progress) inherit access
+// from their profile. School-book chapters are per family (inFamily).
 //
 // users, families and family_codes are written only by server routes via the
 // Admin SDK (lib/family-server.ts), which bypasses these rules. Server routes
@@ -17,6 +18,13 @@ service cloud.firestore {
 
     function isMember(profileData) {
       return signedIn() && request.auth.uid in profileData.member_user_ids;
+    }
+
+    // School-book chapters belong to a family; any signed-in member (guardian
+    // or kid) whose users doc names that family may read them.
+    function inFamily(familyId) {
+      return signedIn() && familyId != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.family_id == familyId;
     }
 
     function canUseProfile(profileId) {
@@ -61,6 +69,22 @@ service cloud.firestore {
     }
 
     match /quiz_results/{resultId} {
+      allow read, update, delete: if canUseProfile(resource.data.profile_id);
+      allow create: if canUseProfile(request.resource.data.profile_id);
+    }
+
+    // Written only by scripts/curriculum/import-bank.mjs (Admin SDK).
+    match /curriculum_chapters/{chapterId} {
+      allow read: if inFamily(resource.data.family_id);
+      allow write: if false;
+    }
+
+    match /curriculum_banks/{chapterId} {
+      allow read: if inFamily(resource.data.family_id);
+      allow write: if false;
+    }
+
+    match /chapter_progress/{progressId} {
       allow read, update, delete: if canUseProfile(resource.data.profile_id);
       allow create: if canUseProfile(request.resource.data.profile_id);
     }

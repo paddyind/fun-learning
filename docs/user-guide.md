@@ -19,6 +19,34 @@ Tap the heart icon in the dashboard header. It shows:
 
 A kid without their own login can still have a profile under your account: choose **Add a profile** in the profile picker (people icon). Switch between profiles from the same icon.
 
+## For parents: updating the school books
+
+Practice questions come from your child's own school books. Update them at the start of each term, when the school adds books, or before a test. The same steps are on the app's Help page (`/help#school-books`).
+
+1. **Open Claude on the family Mac**, in the "My Projects" folder. Everything below is typed to Claude in plain words.
+2. **Ask for the books:** "Update my child's school books." For only some subjects: "Update the Maths and Science books."
+3. **Sign in to the school portal, if asked.** A browser window may open on the portal. Sign in there with your child's school account. Never type the password into the chat. When you see your child's portal home page, go back to Claude and type "done".
+4. **Wait while the books are saved.** Each book is saved as a PDF and every page is read. The first time for a grade takes about 20–40 minutes; later updates only fetch new books. Keep the Mac awake and on Wi-Fi.
+5. **Check the summary.** Claude lists new or changed books. "No pages yet" means the school hasn't uploaded that book. Try again in a few days.
+6. **Make practice questions for the test:** "Make practice questions for Grade 3 Maths: Fractions, Time and Money." A photo of the portions sheet works too. Claude adds them to the app, under "My school books".
+
+- **Where are the books?** Documents › Lighthouse Curriculum › Grade N › Subject, on the Mac.
+- **Two children, or a different grade?** "Switch the school portal to my other child." In the window, sign out of the portal, sign in with the other child's account, type "done", then follow the steps. Each grade has its own folder.
+- **New school year?** Same steps. The new grade gets a new folder; last year's stays.
+- **Privacy:** the books stay on the Mac and are for your own children's study only. Don't copy or share the folder.
+
+How it works underneath: `docs/curriculum-sources.md`.
+
+## My school books (practice)
+
+Tap **My school books** on the dashboard (or the books icon at the top). Pick a subject, then a chapter.
+
+- Each round is up to 10 questions from the child's own book, at three levels: **Warm-up**, **Core** and **Challenge**.
+- Two right in a row moves up a level; two wrong in a row moves back down and shows how to solve it. The next round starts where the last one ended.
+- Every answer says which chapter page to re-read. The end screen lists the skills to read again.
+- Chapter cards show **New**, **Practising** or **Strong** (finished at Challenge with 80% or more). Harder questions earn more XP (10, 15 or 20).
+- Parents see the rounds on the Family page with the rest of the quizzes.
+
 ## The dashboard
 
 The header shows the active child's name/grade, an **XP badge**, and a **streak flame** (days in a row with at least one completed quiz). Below that is a grid of subject cards, each with three actions:

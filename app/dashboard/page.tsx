@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Library, ChevronRight } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import { listSubjects, listQuizResults, type Subject, type QuizResult } from "@/lib/db";
 import SubjectCard from "@/components/SubjectCard";
@@ -42,6 +44,18 @@ export default function DashboardPage() {
         Hey {activeProfile.name}! Ready to learn? 🚀
       </h1>
       <p className="mt-1 text-muted">Pick a subject to get started.</p>
+
+      <Link
+        href="/dashboard/books"
+        className="mt-6 flex min-h-[64px] items-center gap-4 rounded-3xl bg-brand p-5 text-white shadow-md transition hover:bg-brand-dark active:scale-[0.99]"
+      >
+        <Library size={32} />
+        <div className="flex-1">
+          <p className="font-heading text-lg font-bold">My school books</p>
+          <p className="text-sm text-white/80">Practise chapters from your own books. It gets harder as you get better!</p>
+        </div>
+        <ChevronRight size={24} />
+      </Link>
 
       {error ? (
         <p className="mt-8 text-sm font-semibold text-red-500 dark:text-red-400">{error}</p>

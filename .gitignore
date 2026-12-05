@@ -59,3 +59,9 @@ ios/App/*.xcodeproj/project.xcworkspace/xcuserdata
 
 # Firebase emulator data (dev machines; exported on container stop)
 emulator-data/
+
+# Personal curriculum data (school books, extracted text, question banks).
+# Lives in CURRICULUM_DIR outside the repo; these lines only catch mistakes.
+curriculum-data/
+_rag/
+_bank/

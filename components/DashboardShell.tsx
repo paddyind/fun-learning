@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Sparkles, LogOut, Users, HelpCircle, HeartHandshake } from "lucide-react";
+import { Sparkles, LogOut, Users, HelpCircle, HeartHandshake, Library } from "lucide-react";
 import ProfileProvider from "@/components/ProfileProvider";
 import XpBadge from "@/components/XpBadge";
 import StreakFlame from "@/components/StreakFlame";
@@ -41,6 +41,15 @@ function DashboardHeader() {
               </button>
             )}
           </>
+        )}
+        {appUser && (
+          <Link
+            href="/dashboard/books"
+            title="My school books"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted ring-1 ring-line transition hover:bg-line active:scale-95"
+          >
+            <Library size={20} />
+          </Link>
         )}
         {appUser && (
           <Link
