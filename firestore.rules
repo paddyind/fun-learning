@@ -3,7 +3,7 @@ rules_version = '2';
 // Access model (2026-11-29): every profile lists who may use it in
 // member_user_ids — the owner (a kid's own account, or a guardian for a
 // profile they manage) plus the family's guardians. Child collections
-// (subjects, study_materials, quiz_results, chapter_progress) inherit access
+// (subjects, study_materials, quiz_results, chapter_progress, assessments) inherit access
 // from their profile. School-book chapters are per family (inFamily).
 //
 // users, families and family_codes are written only by server routes via the
@@ -82,6 +82,11 @@ service cloud.firestore {
     match /curriculum_banks/{chapterId} {
       allow read: if inFamily(resource.data.family_id);
       allow write: if false;
+    }
+
+    match /assessments/{assessmentId} {
+      allow read, update, delete: if canUseProfile(resource.data.profile_id);
+      allow create: if canUseProfile(request.resource.data.profile_id);
     }
 
     match /chapter_progress/{progressId} {

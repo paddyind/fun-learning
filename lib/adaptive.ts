@@ -110,3 +110,13 @@ export function masteryOf(progress: { sessions: number; level: number; last_scor
 export function xpFor(level: number): number {
   return clampLevel(level) === 3 ? 20 : clampLevel(level) === 2 ? 15 : 10;
 }
+
+/**
+ * How ready a student is on a chapter, 0–100: half from the level reached
+ * (Warm-up 0, Core 25, Challenge 50), half from the last round's score.
+ * Not started = 0. Used for assessment readiness bars.
+ */
+export function readinessOf(progress: { sessions: number; level: number; last_score_pct: number } | null): number {
+  if (!progress || progress.sessions === 0) return 0;
+  return Math.round(((clampLevel(progress.level) - 1) / 2) * 50 + progress.last_score_pct * 0.5);
+}

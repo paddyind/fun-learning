@@ -59,7 +59,15 @@ npm run bank:import -- --grade "Grade 3" --family-code ABC-234   # if there are 
 npm run bank:import -- --grade "Grade 3" --real                  # on the home host (real Firestore)
 ```
 
-The import skips any bank that fails the check and never touches real Firestore from a dev machine. In the app, chapters appear under **My school books** for every member of that family.
+The import lists **every** chapter of the grade (so any can be picked for a test), adds questions where a bank passes the check, and never touches real Firestore from a dev machine. In the app, chapters appear under **My school books** for every member of that family; chapters without questions show as "coming soon".
+
+### On demand from tests entered in the app
+
+```bash
+npm run -s tests:pending    # upcoming tests from "My tests", with has_questions per chapter (JSON)
+```
+
+So the loop is: the child or parent adds a test and ticks its chapters in the app → the parent asks Claude Code to "make practice questions for the upcoming test" → the skill reads this list, writes the missing banks, checks and imports them.
 
 ### With Gemini
 

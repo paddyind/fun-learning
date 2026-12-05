@@ -162,6 +162,53 @@ export interface ChapterProgress {
   updated_at?: Timestamp;
 }
 
+/**
+ * assessments/{id}: an upcoming school test and its portions, for one profile.
+ * Created in the app by the student or a guardian (/dashboard/assessments).
+ */
+export interface Assessment {
+  id: string;
+  profile_id: string;
+  title: string;
+  subject: string;
+  /** Test day, "YYYY-MM-DD" (a calendar date, no time zone). */
+  date: string;
+  /** curriculum_chapters ids in the portions. */
+  chapter_ids: string[];
+  /** Free text from the portions sheet, e.g. "pages 40-55, tables 2-9". */
+  notes: string;
+  created_by: string;
+  created_at?: Timestamp;
+}
+
+export async function listAssessments(profileId: string): Promise<Assessment[]> {
+  const q = query(collection(db, "assessments"), where("profile_id", "==", profileId));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Assessment).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export async function getAssessment(id: string): Promise<Assessment | null> {
+  const snap = await getDoc(doc(db, "assessments", id));
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as Assessment) : null;
+}
+
+export async function createAssessment(input: Omit<Assessment, "id" | "created_at">): Promise<string> {
+  const ref = await addDoc(collection(db, "assessments"), { ...input, created_at: serverTimestamp() });
+  return ref.id;
+}
+
+export async function deleteAssessment(id: string): Promise<void> {
+  await deleteDoc(doc(db, "assessments", id));
+}
+
+/** Whole days from today (local) to a "YYYY-MM-DD" date; negative once it has passed. */
+export function daysUntil(date: string, today = new Date()): number {
+  const [y, m, d] = date.split("-").map(Number);
+  const target = new Date(y, m - 1, d).getTime();
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  return Math.round((target - start) / 86_400_000);
+}
+
 /** "Grade 3 CBSE" → 3. School-book chapters are keyed by grade number, not board. */
 export function gradeNumber(grade: string): number {
   const m = grade.match(/\d+/);

@@ -55,14 +55,21 @@ export default function SchoolBooksPage() {
   }, [activeProfile]);
 
   const subjects = useMemo(() => Array.from(new Set((chapters ?? []).map((c) => c.subject))), [chapters]);
-  const shown = (chapters ?? []).filter((c) => c.subject === subject);
+  const shown = (chapters ?? [])
+    .filter((c) => c.subject === subject)
+    .sort((a, b) => Number(b.question_count > 0) - Number(a.question_count > 0) || a.order - b.order);
 
   if (!activeProfile) return null;
 
   return (
     <main>
       <h1 className="font-heading text-2xl font-bold text-foreground">My school books</h1>
-      <p className="mt-1 text-muted">Pick a chapter. Questions get harder as you get them right!</p>
+      <p className="mt-1 text-muted">
+        Pick a chapter. Questions get harder as you get them right!{" "}
+        <Link href="/dashboard/assessments" className="font-semibold text-brand hover:underline">
+          Got a test? Add it here.
+        </Link>
+      </p>
 
       {error ? (
         <p className="mt-8 text-sm font-semibold text-red-500 dark:text-red-400">{error}</p>
@@ -107,29 +114,49 @@ export default function SchoolBooksPage() {
             {shown.map((c) => {
               const p = progress[c.id] ?? null;
               const mastery = masteryOf(p);
-              return (
+              const ready = c.question_count > 0;
+              const body = (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-muted">Chapter {c.order}</span>
+                    {ready ? (
+                      <span className={clsx("rounded-full px-3 py-1 text-xs font-bold", MASTERY_STYLES[mastery])}>
+                        {MASTERY_LABELS[mastery]}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-line px-3 py-1 text-xs font-bold text-muted">Coming soon</span>
+                    )}
+                  </div>
+                  <h2 className="mt-2 font-heading text-lg font-bold text-foreground">{c.chapter}</h2>
+                  {ready ? (
+                    <>
+                      <p className="mt-1 line-clamp-2 text-sm text-muted">{c.summary}</p>
+                      <div className="mt-4 flex items-center justify-between">
+                        <span className="text-sm text-muted">
+                          {p ? `Next: ${LEVEL_NAMES[clampLevel(p.level)]}` : `${c.question_count} questions`}
+                        </span>
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white transition group-hover:scale-105">
+                          <Play size={20} />
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-sm text-muted">Questions for this chapter aren&apos;t ready yet.</p>
+                  )}
+                </>
+              );
+              return ready ? (
                 <Link
                   key={c.id}
                   href={`/dashboard/practice?chapter=${encodeURIComponent(c.id)}`}
                   className="group rounded-3xl bg-surface p-5 shadow-md ring-1 ring-line transition hover:ring-brand/50 active:scale-[0.99]"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-muted">Chapter {c.order}</span>
-                    <span className={clsx("rounded-full px-3 py-1 text-xs font-bold", MASTERY_STYLES[mastery])}>
-                      {MASTERY_LABELS[mastery]}
-                    </span>
-                  </div>
-                  <h2 className="mt-2 font-heading text-lg font-bold text-foreground">{c.chapter}</h2>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted">{c.summary}</p>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-sm text-muted">
-                      {p ? `Next: ${LEVEL_NAMES[clampLevel(p.level)]}` : `${c.question_count} questions`}
-                    </span>
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white transition group-hover:scale-105">
-                      <Play size={20} />
-                    </span>
-                  </div>
+                  {body}
                 </Link>
+              ) : (
+                <div key={c.id} className="rounded-3xl bg-surface/60 p-5 ring-1 ring-line">
+                  {body}
+                </div>
               );
             })}
           </div>

@@ -60,11 +60,15 @@ const BOOK_STEPS: { title: string; body: string }[] = [
   },
   {
     title: "Make practice questions for the test",
-    body: "Type which chapters the upcoming test covers, for example: \"Make practice questions for Grade 3 Maths: Fractions, Time and Money.\" A photo of the portions sheet works too. Claude adds them to the app, and your child finds them under \"My school books\". Do this again whenever new books arrive or a new test is announced.",
+    body: "Easiest: add the test in the app first (My tests › Add a test, then tick its chapters), and type \"Make practice questions for the upcoming test.\" Or name the chapters, for example: \"Make practice questions for Grade 3 Maths: Fractions, Time and Money.\" A photo of the portions sheet works too. Claude adds them to the app, and your child finds them under \"My school books\". Do this again whenever new books arrive or a new test is announced.",
   },
 ];
 
 const BOOK_NOTES: { q: string; a: string }[] = [
+  {
+    q: "Adding a test (portions)",
+    a: "Your child or you can do this in the app: My tests › Add a test. Give it a name and date, pick the subject, and tick the chapters in the portions. The dashboard counts down to it, shows how ready your child is, and \"Practise for this test\" mixes questions from just those chapters. Chapters marked \"no questions yet\" need step 6.",
+  },
   {
     q: "Where are the books?",
     a: "On the Mac, in Documents › Lighthouse Curriculum › Grade N › Subject. Open any PDF to read along with your child.",

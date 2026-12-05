@@ -1,0 +1,343 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { CalendarCheck, Plus, Target, Trash2 } from "lucide-react";
+import { useActiveProfile } from "@/lib/useActiveProfile";
+import {
+  createAssessment,
+  daysUntil,
+  deleteAssessment,
+  gradeNumber,
+  listAssessments,
+  listChapterProgress,
+  listCurriculumChapters,
+  type Assessment,
+  type ChapterProgress,
+  type CurriculumChapter,
+} from "@/lib/db";
+import { MASTERY_LABELS, masteryOf, readinessOf } from "@/lib/adaptive";
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
+import ProgressBar from "@/components/ui/ProgressBar";
+import { clsx } from "@/lib/clsx";
+
+function whenLabel(days: number): string {
+  if (days === 0) return "Today!";
+  if (days === 1) return "Tomorrow";
+  if (days < 0) return `${-days} day${days === -1 ? "" : "s"} ago`;
+  return `In ${days} days`;
+}
+
+/** Upcoming tests and their portions; "Practise for this test" mixes the chapters. */
+export default function AssessmentsPage() {
+  const { activeProfile, appUser } = useActiveProfile();
+  const [chapters, setChapters] = useState<CurriculumChapter[]>([]);
+  const [progress, setProgress] = useState<Record<string, ChapterProgress>>({});
+  const [tests, setTests] = useState<Assessment[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+
+  // form
+  const [title, setTitle] = useState("");
+  const [subject, setSubject] = useState("");
+  const [date, setDate] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    if (!activeProfile) return;
+    try {
+      const [list, prog, mine] = await Promise.all([
+        activeProfile.family_id
+          ? listCurriculumChapters(activeProfile.family_id, gradeNumber(activeProfile.grade))
+          : Promise.resolve([]),
+        listChapterProgress(activeProfile.id),
+        listAssessments(activeProfile.id),
+      ]);
+      setChapters(list);
+      setProgress(Object.fromEntries(prog.map((p) => [p.chapter_id, p])));
+      setTests(mine);
+      setSubject((s) => s || list[0]?.subject || "");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't load your tests.");
+    }
+  };
+
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeProfile?.id]);
+
+  const byId = useMemo(() => Object.fromEntries(chapters.map((c) => [c.id, c])), [chapters]);
+  const subjects = useMemo(() => Array.from(new Set(chapters.map((c) => c.subject))), [chapters]);
+  const subjectChapters = chapters.filter((c) => c.subject === subject);
+
+  const save = async () => {
+    if (!activeProfile || !appUser || !title.trim() || !date || picked.length === 0) return;
+    setSaving(true);
+    try {
+      await createAssessment({
+        profile_id: activeProfile.id,
+        title: title.trim(),
+        subject,
+        date,
+        chapter_ids: picked,
+        notes: notes.trim(),
+        created_by: appUser.id,
+      });
+      setAdding(false);
+      setTitle("");
+      setDate("");
+      setPicked([]);
+      setNotes("");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't save the test.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async (t: Assessment) => {
+    if (!window.confirm(`Remove "${t.title}"?`)) return;
+    await deleteAssessment(t.id);
+    await load();
+  };
+
+  if (!activeProfile) return null;
+
+  const upcoming = (tests ?? []).filter((t) => daysUntil(t.date) >= 0);
+  const past = (tests ?? []).filter((t) => daysUntil(t.date) < 0).reverse();
+
+  return (
+    <main>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-foreground">My tests</h1>
+          <p className="mt-1 text-muted">Add a test and its chapters, then practise just those.</p>
+        </div>
+        {!adding && chapters.length > 0 && (
+          <Button onClick={() => setAdding(true)} className="flex items-center gap-2">
+            <Plus size={20} /> Add a test
+          </Button>
+        )}
+      </div>
+
+      {error && <p className="mt-6 text-sm font-semibold text-red-500 dark:text-red-400">{error}</p>}
+
+      {adding && (
+        <Card className="mt-6">
+          <h2 className="font-heading text-lg font-bold">New test</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-semibold">
+              Name
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Term 2 Maths test"
+                className="mt-1 min-h-[48px] w-full rounded-2xl border-2 border-line-strong bg-background px-4 font-normal focus:border-brand focus:outline-none"
+              />
+            </label>
+            <label className="block text-sm font-semibold">
+              Date
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="mt-1 min-h-[48px] w-full rounded-2xl border-2 border-line-strong bg-background px-4 font-normal focus:border-brand focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <p className="mt-4 text-sm font-semibold">Subject</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {subjects.map((s) => (
+              <button
+                key={s}
+                onClick={() => {
+                  setSubject(s);
+                  setPicked([]);
+                }}
+                className={clsx(
+                  "min-h-[44px] rounded-full px-4 text-sm font-semibold transition",
+                  s === subject ? "bg-brand text-white" : "bg-surface ring-1 ring-line hover:bg-line",
+                )}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-4 text-sm font-semibold">Chapters in the test (portions)</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {subjectChapters.map((c) => {
+              const on = picked.includes(c.id);
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => setPicked((p) => (on ? p.filter((x) => x !== c.id) : [...p, c.id]))}
+                  className={clsx(
+                    "flex min-h-[48px] items-center justify-between gap-2 rounded-2xl border-2 px-4 py-2 text-left text-sm transition",
+                    on ? "border-brand bg-brand-light/10" : "border-line-strong hover:border-brand/50",
+                  )}
+                  aria-pressed={on}
+                >
+                  <span>
+                    {c.order}. {c.chapter}
+                  </span>
+                  {c.question_count === 0 && <span className="shrink-0 text-xs text-muted">no questions yet</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="mt-4 block text-sm font-semibold">
+            Notes from the portions sheet (optional)
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+              placeholder="e.g. pages 40-55, tables 2 to 9"
+              className="mt-1 w-full rounded-2xl border-2 border-line-strong bg-background px-4 py-2 font-normal focus:border-brand focus:outline-none"
+            />
+          </label>
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-end">
+            <Button variant="ghost" onClick={() => setAdding(false)}>
+              Cancel
+            </Button>
+            <Button disabled={saving || !title.trim() || !date || picked.length === 0} onClick={save}>
+              {saving ? "Saving..." : "Save test"}
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {tests === null ? (
+        <p className="mt-8 text-muted">Loading your tests...</p>
+      ) : chapters.length === 0 ? (
+        <Card className="mt-6 text-center">
+          <p className="text-muted">Your school books need to be set up before you can add a test.</p>
+          <Link href="/help#school-books" className="mt-2 inline-block text-sm font-semibold text-brand hover:underline">
+            How parents set up the books
+          </Link>
+        </Card>
+      ) : upcoming.length === 0 && !adding ? (
+        <Card className="mt-6 text-center">
+          <CalendarCheck className="mx-auto text-brand" size={40} />
+          <p className="mt-2 text-muted">No tests coming up. Add one when you get the portions!</p>
+        </Card>
+      ) : null}
+
+      <div className="mt-6 space-y-4">
+        {upcoming.map((t) => (
+          <TestCard key={t.id} test={t} byId={byId} progress={progress} onRemove={() => remove(t)} />
+        ))}
+      </div>
+
+      {past.length > 0 && (
+        <details className="mt-8">
+          <summary className="cursor-pointer font-heading font-semibold text-muted">Past tests ({past.length})</summary>
+          <div className="mt-3 space-y-4 opacity-80">
+            {past.map((t) => (
+              <TestCard key={t.id} test={t} byId={byId} progress={progress} onRemove={() => remove(t)} />
+            ))}
+          </div>
+        </details>
+      )}
+    </main>
+  );
+}
+
+function TestCard({
+  test,
+  byId,
+  progress,
+  onRemove,
+}: {
+  test: Assessment;
+  byId: Record<string, CurriculumChapter>;
+  progress: Record<string, ChapterProgress>;
+  onRemove: () => void;
+}) {
+  const days = daysUntil(test.date);
+  const inTest = test.chapter_ids.map((id) => byId[id]).filter(Boolean);
+  const practisable = inTest.filter((c) => c.question_count > 0);
+  const readiness = practisable.length
+    ? Math.round(practisable.reduce((sum, c) => sum + readinessOf(progress[c.id] ?? null), 0) / practisable.length)
+    : 0;
+  const waiting = inTest.length - practisable.length;
+
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className={clsx("text-sm font-bold", days <= 3 && days >= 0 ? "text-streak" : "text-brand")}>
+            {whenLabel(days)} · {new Date(`${test.date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}
+          </p>
+          <h2 className="mt-1 font-heading text-xl font-bold">{test.title}</h2>
+          <p className="text-sm text-muted">{test.subject}</p>
+        </div>
+        <button
+          onClick={onRemove}
+          title="Remove test"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-line"
+        >
+          <Trash2 size={18} />
+        </button>
+      </div>
+
+      {practisable.length > 0 && (
+        <div className="mt-4">
+          <div className="flex justify-between text-sm">
+            <span className="font-semibold">Ready</span>
+            <span className="text-muted">{readiness}%</span>
+          </div>
+          <div className="mt-1">
+            <ProgressBar value={readiness} colorClassName={readiness >= 80 ? "bg-xp" : "bg-brand"} />
+          </div>
+        </div>
+      )}
+
+      <ul className="mt-4 space-y-2">
+        {inTest.map((c) => {
+          const p = progress[c.id] ?? null;
+          return (
+            <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
+              {c.question_count > 0 ? (
+                <Link href={`/dashboard/practice?chapter=${encodeURIComponent(c.id)}`} className="hover:text-brand hover:underline">
+                  {c.order}. {c.chapter}
+                </Link>
+              ) : (
+                <span className="text-muted">
+                  {c.order}. {c.chapter}
+                </span>
+              )}
+              <span className="shrink-0 text-xs font-semibold text-muted">
+                {c.question_count > 0 ? MASTERY_LABELS[masteryOf(p)] : "Questions coming soon"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {test.notes && <p className="mt-3 rounded-2xl bg-surface-muted p-3 text-sm text-muted">{test.notes}</p>}
+      {waiting > 0 && (
+        <p className="mt-3 text-xs text-muted">
+          {waiting} chapter{waiting > 1 ? "s" : ""} still need{waiting > 1 ? "" : "s"} practice questions. A parent can
+          ask for them (Help › updating the school books).
+        </p>
+      )}
+
+      {practisable.length > 0 && (
+        <Link
+          href={`/dashboard/practice?assessment=${encodeURIComponent(test.id)}`}
+          className="mt-4 flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-brand px-6 font-semibold text-white shadow-sm transition hover:bg-brand-dark active:scale-95"
+        >
+          <Target size={20} /> Practise for this test
+        </Link>
+      )}
+    </Card>
+  );
+}

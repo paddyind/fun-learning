@@ -2,6 +2,17 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-05 (assessments: P5)
+
+### Added
+- **My tests** (`/dashboard/assessments`): a student or guardian adds a test with its date, subject and chapters (the portions), plus optional notes. The dashboard counts down to the next one; each test shows a Ready bar and each chapter's mastery; **Practise for this test** (`/dashboard/practice?assessment=…`) mixes questions from those chapters and saves progress to each chapter (a chapter only moves up when answered right at the new level, never down).
+- `assessments` collection (access follows the profile; verified in the emulator: kid creates and deletes own, parent reads, stranger denied). `readinessOf` in `lib/adaptive.ts` with a test (11 tests now).
+- The import now lists every chapter of the grade, so any chapter can go into a test; chapters without a bank show as "coming soon".
+- `npm run tests:pending` (`scripts/curriculum/list-tests.mjs`): upcoming tests and which of their chapters still need questions, for "make practice questions for the upcoming test". Firestore connection shared in `scripts/curriculum/firestore.mjs`.
+
+### Changed
+- Help and user guide: adding a test in the app is now the easiest way to hand portions to the question-bank step.
+
 ## 2026-12-05 (school-book practice: P3a and P4, Phase F planned)
 
 The Grade 3 student can now practise chapters from his own school books at rising difficulty. Plan: `docs/ROADMAP.md` Phase P; AI choice and billing for other families: Phase F.

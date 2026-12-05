@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Library, ChevronRight } from "lucide-react";
+import { Library, ChevronRight, CalendarCheck } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
-import { listSubjects, listQuizResults, type Subject, type QuizResult } from "@/lib/db";
+import { listSubjects, listQuizResults, listAssessments, daysUntil, type Subject, type QuizResult, type Assessment } from "@/lib/db";
 import SubjectCard from "@/components/SubjectCard";
 
 function computeProgress(results: QuizResult[], subjectId: string): number {
@@ -20,6 +20,7 @@ export default function DashboardPage() {
   const [results, setResults] = useState<QuizResult[]>([]);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [nextTest, setNextTest] = useState<Assessment | null>(null);
 
   useEffect(() => {
     if (!activeProfile) return;
@@ -32,6 +33,9 @@ export default function DashboardPage() {
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Couldn't load your subjects."))
       .finally(() => setFetching(false));
+    listAssessments(activeProfile.id)
+      .then((tests) => setNextTest(tests.find((t) => daysUntil(t.date) >= 0) ?? null))
+      .catch(() => setNextTest(null));
   }, [activeProfile]);
 
   if (loading || !activeProfile) {
@@ -55,6 +59,34 @@ export default function DashboardPage() {
           <p className="text-sm text-white/80">Practise chapters from your own books. It gets harder as you get better!</p>
         </div>
         <ChevronRight size={24} />
+      </Link>
+
+      <Link
+        href="/dashboard/assessments"
+        className="mt-3 flex min-h-[64px] items-center gap-4 rounded-3xl bg-surface p-5 text-foreground shadow-md ring-1 ring-line transition hover:ring-brand/50 active:scale-[0.99]"
+      >
+        <CalendarCheck size={28} className={nextTest && daysUntil(nextTest.date) <= 3 ? "text-streak" : "text-brand"} />
+        <div className="flex-1">
+          {nextTest ? (
+            <>
+              <p className="font-heading text-lg font-bold">
+                {nextTest.title}:{" "}
+                {daysUntil(nextTest.date) === 0
+                  ? "today!"
+                  : daysUntil(nextTest.date) === 1
+                    ? "tomorrow"
+                    : `in ${daysUntil(nextTest.date)} days`}
+              </p>
+              <p className="text-sm text-muted">Tap to practise the chapters in this test.</p>
+            </>
+          ) : (
+            <>
+              <p className="font-heading text-lg font-bold">My tests</p>
+              <p className="text-sm text-muted">Got a test coming up? Add it and practise just its chapters.</p>
+            </>
+          )}
+        </div>
+        <ChevronRight size={24} className="text-muted" />
       </Link>
 
       {error ? (

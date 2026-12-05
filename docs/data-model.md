@@ -88,7 +88,7 @@ School-book practice (`/dashboard/practice`) writes here too, so the Family page
 
 ### `curriculum_chapters` and `curriculum_banks`
 
-A family's school-book chapters, imported by `scripts/curriculum/import-bank.mjs` from the parent's content pack (`docs/curriculum-sources.md`). Both use the id `{family_id}__{content_id}`, so re-importing replaces a chapter.
+A family's school-book chapters, imported by `scripts/curriculum/import-bank.mjs` from the parent's content pack (`docs/curriculum-sources.md`). Every chapter in the grade is listed (so any can go into a test's portions); only chapters with a bank have `question_count > 0` and a `curriculum_banks` doc. Both use the id `{family_id}__{content_id}`, so re-importing replaces a chapter.
 
 ```ts
 // curriculum_chapters: what the chapter list needs
@@ -101,6 +101,15 @@ A family's school-book chapters, imported by `scripts/curriculum/import-bank.mjs
 ```
 
 Read by any signed-in user whose `users/{uid}.family_id` matches; never written by clients.
+
+### `assessments`
+
+```ts
+{ profile_id, title, subject, date /* "YYYY-MM-DD" */, chapter_ids: string[] /* curriculum_chapters ids */,
+  notes, created_by, created_at }
+```
+
+An upcoming school test and its portions, created in the app (`/dashboard/assessments`) by the student or a guardian. Access follows the profile. `npm run tests:pending` lists upcoming tests and which chapters still need questions.
 
 ### `chapter_progress/{profile_id}__{chapter_id}`
 
@@ -121,6 +130,7 @@ profiles (1) ──< subjects (3–4, seeded per grade)
 profiles (1) ──< study_materials (N)
 profiles (1) ──< quiz_results (N)
 profiles (1) ──< chapter_progress (one per chapter practised)
+profiles (1) ──< assessments (N)
 families (1) ──< curriculum_chapters / curriculum_banks (one per book chapter)
 subjects (1) ──< study_materials (N)
 subjects (1) ──< quiz_results (N)

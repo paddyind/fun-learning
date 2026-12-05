@@ -28,7 +28,7 @@ Practice questions come from your child's own school books. Update them at the s
 3. **Sign in to the school portal, if asked.** A browser window may open on the portal. Sign in there with your child's school account. Never type the password into the chat. When you see your child's portal home page, go back to Claude and type "done".
 4. **Wait while the books are saved.** Each book is saved as a PDF and every page is read. The first time for a grade takes about 20–40 minutes; later updates only fetch new books. Keep the Mac awake and on Wi-Fi.
 5. **Check the summary.** Claude lists new or changed books. "No pages yet" means the school hasn't uploaded that book. Try again in a few days.
-6. **Make practice questions for the test:** "Make practice questions for Grade 3 Maths: Fractions, Time and Money." A photo of the portions sheet works too. Claude adds them to the app, under "My school books".
+6. **Make practice questions for the test:** easiest is to add the test in the app first (**My tests › Add a test**, tick its chapters), then type "Make practice questions for the upcoming test." Or name the chapters: "Make practice questions for Grade 3 Maths: Fractions, Time and Money." A photo of the portions sheet works too. Claude adds them to the app, under "My school books".
 
 - **Where are the books?** Documents › Lighthouse Curriculum › Grade N › Subject, on the Mac.
 - **Two children, or a different grade?** "Switch the school portal to my other child." In the window, sign out of the portal, sign in with the other child's account, type "done", then follow the steps. Each grade has its own folder.
@@ -46,6 +46,15 @@ Tap **My school books** on the dashboard (or the books icon at the top). Pick a 
 - Every answer says which chapter page to re-read. The end screen lists the skills to read again.
 - Chapter cards show **New**, **Practising** or **Strong** (finished at Challenge with 80% or more). Harder questions earn more XP (10, 15 or 20).
 - Parents see the rounds on the Family page with the rest of the quizzes.
+
+## My tests (assessment portions)
+
+From the dashboard's **My tests** card (or the link on My school books), tap **Add a test**: a name, the date, the subject, and tick the chapters in the portions. Notes from the portions sheet (pages, tables) are optional.
+
+- The dashboard counts down to the next test.
+- Each test shows a **Ready** bar (from the level reached and the last score on each chapter) and each chapter's New / Practising / Strong.
+- **Practise for this test** mixes questions from just those chapters, starting at the lowest level among them. A chapter only moves up when it's answered right at the new level.
+- Chapters marked "no questions yet" need a parent to make them (step 6 of "updating the school books" above).
 
 ## The dashboard
 

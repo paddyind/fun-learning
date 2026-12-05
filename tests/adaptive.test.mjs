@@ -1,7 +1,7 @@
 // Run with: npm test   (Node's built-in runner; Node strips the .ts types itself)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { startSession, recordAnswer, pickNext, masteryOf, clampLevel, xpFor } from "../lib/adaptive.ts";
+import { startSession, recordAnswer, pickNext, masteryOf, clampLevel, xpFor, readinessOf } from "../lib/adaptive.ts";
 
 const pool = [
   { id: "a1", level: 1, skill_id: "s1" },
@@ -80,4 +80,12 @@ test("mastery and XP", () => {
   assert.equal(masteryOf({ sessions: 2, level: 2, last_score_pct: 90 }), "practising");
   assert.equal(masteryOf({ sessions: 2, level: 3, last_score_pct: 80 }), "strong");
   assert.deepEqual([xpFor(1), xpFor(2), xpFor(3)], [10, 15, 20]);
+});
+
+test("readiness blends level and last score", () => {
+  assert.equal(readinessOf(null), 0);
+  assert.equal(readinessOf({ sessions: 0, level: 3, last_score_pct: 100 }), 0);
+  assert.equal(readinessOf({ sessions: 1, level: 1, last_score_pct: 40 }), 20);
+  assert.equal(readinessOf({ sessions: 3, level: 2, last_score_pct: 80 }), 65);
+  assert.equal(readinessOf({ sessions: 5, level: 3, last_score_pct: 100 }), 100);
 });
