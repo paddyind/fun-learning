@@ -79,7 +79,7 @@ node --env-file=.env.local scripts/curriculum/build-bank.mjs --grade "Grade 3" -
 node --env-file=.env.local scripts/curriculum/build-bank.mjs --grade "Grade 3" \
   --subjects Mathematics --chapters "Addition and Subtraction,Multiplication"
 
-# Everything in the default subjects (Mathematics, English, Science, Global Perspectives)
+# Everything in the default subjects (Mathematics, English, Science, Global Perspectives, Hindi, Technology)
 node --env-file=.env.local scripts/curriculum/build-bank.mjs --grade "Grade 3"
 ```
 

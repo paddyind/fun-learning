@@ -8,7 +8,8 @@ import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 export const BANK_VERSION = 1;
-export const DEFAULT_SUBJECTS = ["Mathematics", "English", "Science", "Global Perspectives"];
+// Subjects whose books have text. Art, SEL and AI Literacy books have none to build questions from.
+export const DEFAULT_SUBJECTS = ["Mathematics", "English", "Science", "Global Perspectives", "Hindi", "Technology"];
 
 export function fail(msg) {
   console.error(`error: ${msg}`);

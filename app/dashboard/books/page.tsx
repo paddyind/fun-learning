@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Calculator, FlaskConical, Globe2, Library, Play, type LucideIcon } from "lucide-react";
+import { BookOpen, Calculator, FlaskConical, Globe2, Languages, Library, Monitor, Play, type LucideIcon } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import {
   gradeNumber,
@@ -20,6 +20,8 @@ const SUBJECT_ICONS: Record<string, LucideIcon> = {
   English: BookOpen,
   Science: FlaskConical,
   "Global Perspectives": Globe2,
+  Hindi: Languages,
+  Technology: Monitor,
 };
 
 const MASTERY_STYLES: Record<Mastery, string> = {

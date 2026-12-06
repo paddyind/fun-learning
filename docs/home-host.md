@@ -94,6 +94,23 @@ cd fun-learning && git pull && cm up fun-learning --build
 
 If `firestore.rules` changed, also redeploy them (step 1.2).
 
+## Loading school-book questions
+
+The question banks are written on the Mac and checked against the Mac's emulator first. To put them in the family's real Firestore:
+
+1. **Copy the books folder over.** It's personal and kept outside git, so `git pull` doesn't bring it. Copy `~/Documents/Lighthouse Curriculum/<Grade N>/` from the Mac to the same path in WSL (`~/Documents/Lighthouse Curriculum/<Grade N>/`), by USB stick or a private cloud folder. The import needs `index.json` and `_bank/`; bring `_rag/` and the PDFs too if you want to rebuild banks on the laptop. To keep it elsewhere, set `CURRICULUM_DIR` to the folder that holds the grade folders.
+2. **Once:** run `npm ci` in `fun-learning` in WSL, so the scripts can run outside Docker.
+3. **Check, then import:**
+   ```bash
+   cd fun-learning
+   npm run -s bank:check -- --grade "Grade 3"
+   npm run bank:import -- --grade "Grade 3" --real
+   ```
+   The import uses the `FIREBASE_ADMIN_*` account from `.env.local` and finds the family by itself when there's only one. Otherwise add `--family-code <code>` (the code on the parent's Family page on this host, not the Mac's).
+4. In the app, each family member now sees the chapters under **My school books**.
+
+Re-running replaces what's there, so repeat step 3 whenever new or corrected banks arrive from the Mac. `--real` only works on this machine: on the Mac (emulator) the script refuses it.
+
 ## Backups
 
 - **Keycloak accounts:** `cm backup` dumps identity-platform's Postgres. Run it before reinstalling the laptop.
