@@ -105,7 +105,7 @@ Follows your system/browser preference automatically. Override it anytime with t
 
 Open `http://localhost:3000` in the Mac's browser. Data here is the Mac's own test copy: it survives restarts but doesn't move to the laptop.
 
-Ready-made test accounts are on the Help page (dev machines only): the parent `parent1@example.com`, the Grade 3 kid `e2ekid1795917279` (Kiddo, already practising) and the Grade 6 kid `e2ekid21795917664` (Sunny), all in one family. Use them to skip steps 1–2, or create fresh ones to test sign-up.
+Ready-made test accounts are on the Help page (dev machines only): the parent `parent1@example.com`, the Grade 3 kid `e2ekid1795917279` (Kiddo, already practising) and the Grade 6 kid `e2ekid21795917664` (Sunny, who sees the Grade 6 books), all in one family. Use them to skip steps 1–2, or create fresh ones to test sign-up.
 
 1. **Parent:** sign in, choose **I'm a parent**, and note the family code on the Family page (heart icon).
 2. **Kid:** sign out, tap **Create an account**, pick a username and password, choose **I'm a student**, Grade 3, and enter the family code.

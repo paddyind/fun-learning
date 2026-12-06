@@ -9,7 +9,12 @@ import { fileURLToPath } from "node:url";
 
 export const BANK_VERSION = 1;
 // Subjects whose books have text. Art, SEL and AI Literacy books have none to build questions from.
-export const DEFAULT_SUBJECTS = ["Mathematics", "English", "Science", "Global Perspectives", "Hindi", "Technology"];
+export const DEFAULT_SUBJECTS = [
+  // Grade 3 (CBSE-style primary)
+  "Mathematics", "English", "Science", "Global Perspectives", "Hindi", "Technology",
+  // Grade 6 (Cambridge lower secondary); only subjects present in a grade's index are used
+  "Physics", "Chemistry", "Biology", "History", "Geography", "Computing", "French",
+];
 
 export function fail(msg) {
   console.error(`error: ${msg}`);

@@ -2,6 +2,15 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-06 (Grade 6 question banks)
+
+### Added
+- Grade 6 question banks: all 42 chapters with text, 30 questions each (Maths 15, English 9, Geography 6, Global Perspectives 4, Physics 3, Biology 3, History 2). Written outside git from the Grade 6 content pack (every subject except Marathi and Orion) and imported on the Mac.
+
+### Changed
+- Default subjects for `bank:check`/`bank:import` now include Physics, Chemistry, Biology, History, Geography, Computing and French, and My school books has an icon for each.
+- `docs/home-host.md`: load each grade folder (Grade 3 and Grade 6) on the home host; the Android app shows the same chapters because it opens the home host.
+
 ## 2026-12-06 (solution architecture, test accounts, timed-tests plan)
 
 ### Added

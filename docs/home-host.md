@@ -105,9 +105,12 @@ The question banks are written on the Mac and checked against the Mac's emulator
    cd fun-learning
    npm run -s bank:check -- --grade "Grade 3"
    npm run bank:import -- --grade "Grade 3" --real
+   npm run -s bank:check -- --grade "Grade 6"
+   npm run bank:import -- --grade "Grade 6" --real
    ```
+   Do it once per grade folder you copied. Each child sees the chapters for the grade on their profile.
    The import uses the `FIREBASE_ADMIN_*` account from `.env.local` and finds the family by itself when there's only one. Otherwise add `--family-code <code>` (the code on the parent's Family page on this host, not the Mac's).
-4. In the app, each family member now sees the chapters under **My school books**.
+4. In the app, each family member now sees the chapters under **My school books**. The Android app (ROADMAP Phase M) opens this same home host, so it shows the same chapters and progress with nothing extra to load.
 
 Re-running replaces what's there, so repeat step 3 whenever new or corrected banks arrive from the Mac. `--real` only works on this machine: on the Mac (emulator) the script refuses it.
 
