@@ -26,6 +26,8 @@ Run `npm run -s feedback:list` on the machine whose app collected the feedback (
 
 ## Ending a phase: updating the tour
 
+The tour and its video are refreshed at a major milestone or the end of a phase, not for every commit. Between phases, `lib/demo.ts` wording may be corrected, but the video is left as is.
+
 1. **Collect and triage feedback** from the last tour:
    ```bash
    npm run -s feedback:list -- --edition <current DEMO_EDITION.id>     # add --real on the home host

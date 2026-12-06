@@ -23,7 +23,7 @@ The structure follows arc42 and the C4 model (context → containers → compone
 | Actor | Needs | Status |
 |---|---|---|
 | Student (Grade 3 to 12) | Sign up without email, practise any chapter, see what to re-read | Live |
-| Parent / guardian | Link children by family code, follow progress, set up tests and timed mock tests | Live (timed tests Next) |
+| Parent / guardian | Link children by family code, follow progress, set up tests and (if wanted) timed mock tests | Live |
 | Teacher / school admin | Class view, assign practice, roster sync with the school's sign-in | Planned |
 | Operator | Deploy, monitor, back up, support families | Live (home host), Planned (hosted) |
 | Visitor / prospective customer | See what it does and what's coming, give feedback | Live (`/demo`, `/architecture`) |
@@ -38,7 +38,7 @@ The structure follows arc42 and the C4 model (context → containers → compone
 |---|---|---|
 | P1 | **Privacy by design for children** | No email for children, no photos stored (OCR'd then discarded), no tracking or ads, minimum data per child, parent sees everything the child does. |
 | P2 | **Deny by default** | Firestore rules deny anything not explicitly allowed. Every server route that bypasses rules re-checks ownership in code. Feedback and family codes are closed to clients. |
-| P3 | **The family owns its content** | School books stay with the family (local folder today, the family's own Drive later). Nothing from a book is committed to git or shared across families without rights. |
+| P3 | **The family owns its content** | School books stay with the family (a local folder, or the family's own Google Drive synced to it; an in-app Drive connection later, P8). Nothing from a book is committed to git or shared across families without rights. |
 | P4 | **No AI on the hot path** | Question banks are written once per chapter and checked; practice and tests make no AI calls, so they're fast, cheap and work when AI is down. |
 | P5 | **Pluggable platform modules** | Identity, AI, observability and content source sit behind standard seams (OIDC, one AI facade/gateway, OpenTelemetry, a content-pack contract), so a customer can bring their own. |
 | P6 | **One image, many tiers** | The same container runs on a family laptop, a cloud region or a dedicated school deployment. Differences are configuration only. |
@@ -237,7 +237,7 @@ Today's two hosts (Mac for development with emulators, Windows laptop for the fa
 | Denial of service | Feedback or AI routes flooded | Rate limits, honeypot, AI limits (C7), WAF at Tier 1 |
 | Elevation of privilege | A child makes themselves a guardian | Roles and links written only by the server; join codes only share the joiner's data |
 
-Known limitation, by design for family use: a chapter's bank (questions and answers) is readable by the family, so a determined child could look up answers. Proctored timed tests at Tier 1+ grade on the server and never send answers before submission (P7 design).
+Known limitation, by design for family use: a chapter's bank (questions and answers) is readable by the family, so a determined child could look up answers. Timed mock tests (P7, opt-in) are graded in the browser for the same reason; proctored tests at Tier 1+ would grade on the server and never send answers before submission (Phase O).
 
 ## 10. Privacy, compliance and data residency
 
@@ -334,7 +334,7 @@ Recorded with date and consequence in `ROADMAP.md` → "Decisions". The ones tha
 2. Keycloak for identity, bridged to Firebase with custom tokens so rules can enforce membership.
 3. Children sign up with a username and a family code; roles live in the database, not in Keycloak.
 4. Question banks are written once per chapter and checked; no AI during practice.
-5. Book content stays with the family (local folder now, the family's Drive later).
+5. Book content stays with the family (local folder or the family's synced Drive now, an in-app Drive connection later).
 6. One image for every tier; tiers differ only in configuration.
 7. Observability through open standards, as an optional overlay.
 8. Phone apps are thin Capacitor wrappers over the web app; Android first.
@@ -348,7 +348,7 @@ Recorded with date and consequence in `ROADMAP.md` → "Decisions". The ones tha
 | Secrets in Docker build args | Leak via image history | Runtime-only env, secret manager | O4 |
 | No end-to-end test | Regressions reach the family | Playwright smoke in CI | A5 |
 | Content rights | Can't share banks across families | Permission from school or publisher before sharing | Phase F gate |
-| Answers readable by the family | Not suitable for proctored tests | Server-side grading for timed tests | P7 |
+| Answers readable by the family | Not suitable for proctored tests | Server-side grading for timed tests | Phase O |
 | AI provider terms | Children's data used for training on free tiers | Paid tiers only, gateway allow-list | F1 |
 | Shared Keycloak realm per app | Blast radius across apps on one host | Separate deployment per tier | Phase O |
 
@@ -356,8 +356,9 @@ Recorded with date and consequence in `ROADMAP.md` → "Decisions". The ones tha
 
 | Capability | Phase |
 |---|---|
-| Family accounts, school-book practice, tests, tour and feedback | A, B, P (done) |
-| Timed mock tests, Grade 6, moving up a grade | P7, P6, D |
+| Family accounts, school-book practice, tests, opt-in timed mock tests, Grade 3 and Grade 6 banks, tour and feedback | A, B, P (done) |
+| Content packs from the family's Google Drive | P8 |
+| Moving up a grade | D |
 | Android app (then iPhone) | M |
 | Review on a schedule, retries, per-skill insights | C |
 | Production readiness: TLS, secrets, backups, SLOs, IaC, privacy flows | O |

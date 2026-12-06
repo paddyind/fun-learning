@@ -84,7 +84,7 @@ Written server-side (`app/api/ocr/route.ts`, admin SDK) immediately after a succ
 
 Written client-side (`lib/db.ts`'s `createQuizResult`) once a run completes. For AI quizzes (`/dashboard/quiz`) the questions aren't stored; they're regenerated on every attempt via `/api/generate-quiz`.
 
-School-book practice (`/dashboard/practice`) writes here too, so the Family page counts it: `subject_id` is `school:<Subject>`, `topic` is `<Subject>: <Chapter>`, `weak_concepts` are the names of the skills missed, plus `chapter_id` and `answers: [{question_id, level, correct}]`.
+School-book practice (`/dashboard/practice`) writes here too, so the Family page counts it: `subject_id` is `school:<Subject>`, `topic` is `<Subject>: <Chapter>`, `weak_concepts` are the names of the skills missed, plus `chapter_id` and `answers: [{question_id, level, correct}]`. A timed mock test (`/dashboard/mock`) adds `mode: "mock"`, `assessment_id`, `seconds_used` and `seconds_allowed`, with `topic` `Mock test: <test name>` and no `chapter_id`.
 
 ### `curriculum_chapters` and `curriculum_banks`
 
@@ -106,7 +106,8 @@ Read by any signed-in user whose `users/{uid}.family_id` matches; never written 
 
 ```ts
 { profile_id, title, subject, date /* "YYYY-MM-DD" */, chapter_ids: string[] /* curriculum_chapters ids */,
-  notes, created_by, created_at }
+  notes, created_by, created_at,
+  mock?: { questions, minutes } | null /* timed mock test, only when added (off by default) */ }
 ```
 
 An upcoming school test and its portions, created in the app (`/dashboard/assessments`) by the student or a guardian. Access follows the profile. `npm run tests:pending` lists upcoming tests and which chapters still need questions.
