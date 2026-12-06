@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarCheck, Plus, Target, Timer, Trash2 } from "lucide-react";
+import {
+  CalendarCheck,
+  ClipboardList,
+  History,
+  Plus,
+  Target,
+  Timer,
+  Trash2,
+} from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import {
   createAssessment,
@@ -19,7 +27,13 @@ import {
   type CurriculumChapter,
 } from "@/lib/db";
 import { MASTERY_LABELS, masteryOf, readinessOf } from "@/lib/adaptive";
-import { MOCK_MINUTE_CHOICES, MOCK_QUESTION_CHOICES, suggestedMinutes, type MockSettings } from "@/lib/mock";
+import { guessSubject, matchPortions } from "@/lib/portions";
+import {
+  MOCK_MINUTE_CHOICES,
+  MOCK_QUESTION_CHOICES,
+  suggestedMinutes,
+  type MockSettings,
+} from "@/lib/mock";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -40,6 +54,10 @@ export default function AssessmentsPage() {
   const [tests, setTests] = useState<Assessment[] | null>(null);
   /** Latest mock result per test: "12/20". */
   const [lastMock, setLastMock] = useState<Record<string, string>>({});
+  /** Finished rounds and mocks per test, for the History link. */
+  const [attemptCount, setAttemptCount] = useState<Record<string, number>>({});
+  const [portions, setPortions] = useState("");
+  const [portionsNote, setPortionsNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
@@ -56,7 +74,10 @@ export default function AssessmentsPage() {
     try {
       const [list, prog, mine] = await Promise.all([
         activeProfile.family_id
-          ? listCurriculumChapters(activeProfile.family_id, gradeNumber(activeProfile.grade))
+          ? listCurriculumChapters(
+              activeProfile.family_id,
+              gradeNumber(activeProfile.grade),
+            )
           : Promise.resolve([]),
         listChapterProgress(activeProfile.id),
         listAssessments(activeProfile.id),
@@ -64,18 +85,24 @@ export default function AssessmentsPage() {
       setChapters(list);
       setProgress(Object.fromEntries(prog.map((p) => [p.chapter_id, p])));
       setTests(mine);
-      // Mock results are only looked up when a test has a mock; practice-only families never query them.
-      if (mine.some((t) => t.mock)) {
-        const results = await listQuizResults(activeProfile.id);
-        const latest: Record<string, string> = {};
-        for (const r of results) {
-          if (r.mode === "mock" && r.assessment_id && !latest[r.assessment_id]) latest[r.assessment_id] = `${r.score}/${r.total_questions}`;
-        }
-        setLastMock(latest);
+      const results = mine.length
+        ? await listQuizResults(activeProfile.id)
+        : [];
+      const latest: Record<string, string> = {};
+      const counts: Record<string, number> = {};
+      for (const r of results) {
+        if (!r.assessment_id) continue;
+        counts[r.assessment_id] = (counts[r.assessment_id] ?? 0) + 1;
+        if (r.mode === "mock" && !latest[r.assessment_id])
+          latest[r.assessment_id] = `${r.score}/${r.total_questions}`;
       }
+      setLastMock(latest);
+      setAttemptCount(counts);
       setSubject((s) => s || list[0]?.subject || "");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't load your tests.");
+      setError(
+        err instanceof Error ? err.message : "Couldn't load your tests.",
+      );
     }
   };
 
@@ -84,12 +111,48 @@ export default function AssessmentsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeProfile?.id]);
 
-  const byId = useMemo(() => Object.fromEntries(chapters.map((c) => [c.id, c])), [chapters]);
-  const subjects = useMemo(() => Array.from(new Set(chapters.map((c) => c.subject))), [chapters]);
+  const byId = useMemo(
+    () => Object.fromEntries(chapters.map((c) => [c.id, c])),
+    [chapters],
+  );
+  const subjects = useMemo(
+    () => Array.from(new Set(chapters.map((c) => c.subject))),
+    [chapters],
+  );
   const subjectChapters = chapters.filter((c) => c.subject === subject);
 
+  /** Tick the chapters the pasted portions mention (and switch subject if it names another). */
+  const findChapters = () => {
+    const forMatch = chapters.map((c) => ({
+      id: c.id,
+      subject: c.subject,
+      chapter: c.chapter,
+      order: c.order,
+    }));
+    const s = guessSubject(portions, forMatch) ?? subject;
+    const ids = matchPortions(
+      portions,
+      forMatch.filter((c) => c.subject === s),
+    );
+    setSubject(s);
+    setPicked(ids);
+    if (!notes.trim()) setNotes(portions.trim().slice(0, 500));
+    setPortionsNote(
+      ids.length
+        ? `Ticked ${ids.length} chapter${ids.length > 1 ? "s" : ""} in ${s}. Check them below and add or remove any.`
+        : 'No chapters matched. Tick them below, or write the chapter names or numbers (for example "Ch 2, Ch 5").',
+    );
+  };
+
   const save = async () => {
-    if (!activeProfile || !appUser || !title.trim() || !date || picked.length === 0) return;
+    if (
+      !activeProfile ||
+      !appUser ||
+      !title.trim() ||
+      !date ||
+      picked.length === 0
+    )
+      return;
     setSaving(true);
     try {
       await createAssessment({
@@ -102,6 +165,8 @@ export default function AssessmentsPage() {
         created_by: appUser.id,
       });
       setAdding(false);
+      setPortions("");
+      setPortionsNote(null);
       setTitle("");
       setDate("");
       setPicked([]);
@@ -129,17 +194,28 @@ export default function AssessmentsPage() {
     <main>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-foreground">My tests</h1>
-          <p className="mt-1 text-muted">Add a test and its chapters, then practise just those.</p>
+          <h1 className="font-heading text-2xl font-bold text-foreground">
+            My tests
+          </h1>
+          <p className="mt-1 text-muted">
+            Add a test and its chapters, then practise just those.
+          </p>
         </div>
         {!adding && chapters.length > 0 && (
-          <Button onClick={() => setAdding(true)} className="flex items-center gap-2">
+          <Button
+            onClick={() => setAdding(true)}
+            className="flex items-center gap-2"
+          >
             <Plus size={20} /> Add a test
           </Button>
         )}
       </div>
 
-      {error && <p className="mt-6 text-sm font-semibold text-red-500 dark:text-red-400">{error}</p>}
+      {error && (
+        <p className="mt-6 text-sm font-semibold text-red-500 dark:text-red-400">
+          {error}
+        </p>
+      )}
 
       {adding && (
         <Card className="mt-6">
@@ -165,6 +241,35 @@ export default function AssessmentsPage() {
             </label>
           </div>
 
+          <div className="mt-4 rounded-2xl bg-surface-muted p-4">
+            <label className="block text-sm font-semibold">
+              <span className="flex items-center gap-2">
+                <ClipboardList size={18} className="text-brand" /> Paste the
+                portions (optional)
+              </span>
+              <textarea
+                value={portions}
+                onChange={(e) => setPortions(e.target.value)}
+                rows={3}
+                placeholder={
+                  "Copy the portions from the school's message or sheet, e.g.\nCh 2 Fractions, Ch 3 Ratio and proportion, pages 40-55"
+                }
+                className="mt-1 w-full rounded-2xl border-2 border-line-strong bg-background px-4 py-2 font-normal focus:border-brand focus:outline-none"
+              />
+            </label>
+            <Button
+              variant="secondary"
+              className="mt-2"
+              disabled={!portions.trim()}
+              onClick={findChapters}
+            >
+              Find the chapters
+            </Button>
+            {portionsNote && (
+              <p className="mt-2 text-sm text-muted">{portionsNote}</p>
+            )}
+          </div>
+
           <p className="mt-4 text-sm font-semibold">Subject</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {subjects.map((s) => (
@@ -176,7 +281,9 @@ export default function AssessmentsPage() {
                 }}
                 className={clsx(
                   "min-h-[44px] rounded-full px-4 text-sm font-semibold transition",
-                  s === subject ? "bg-brand text-white" : "bg-surface ring-1 ring-line hover:bg-line",
+                  s === subject
+                    ? "bg-brand text-white"
+                    : "bg-surface ring-1 ring-line hover:bg-line",
                 )}
               >
                 {s}
@@ -184,24 +291,37 @@ export default function AssessmentsPage() {
             ))}
           </div>
 
-          <p className="mt-4 text-sm font-semibold">Chapters in the test (portions)</p>
+          <p className="mt-4 text-sm font-semibold">
+            Chapters in the test (portions): tick as many as the test covers
+            {picked.length ? ` · ${picked.length} ticked` : ""}
+          </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {subjectChapters.map((c) => {
               const on = picked.includes(c.id);
               return (
                 <button
                   key={c.id}
-                  onClick={() => setPicked((p) => (on ? p.filter((x) => x !== c.id) : [...p, c.id]))}
+                  onClick={() =>
+                    setPicked((p) =>
+                      on ? p.filter((x) => x !== c.id) : [...p, c.id],
+                    )
+                  }
                   className={clsx(
                     "flex min-h-[48px] items-center justify-between gap-2 rounded-2xl border-2 px-4 py-2 text-left text-sm transition",
-                    on ? "border-brand bg-brand-light/10" : "border-line-strong hover:border-brand/50",
+                    on
+                      ? "border-brand bg-brand-light/10"
+                      : "border-line-strong hover:border-brand/50",
                   )}
                   aria-pressed={on}
                 >
                   <span>
                     {c.order}. {c.chapter}
                   </span>
-                  {c.question_count === 0 && <span className="shrink-0 text-xs text-muted">no questions yet</span>}
+                  {c.question_count === 0 && (
+                    <span className="shrink-0 text-xs text-muted">
+                      no questions yet
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -222,7 +342,10 @@ export default function AssessmentsPage() {
             <Button variant="ghost" onClick={() => setAdding(false)}>
               Cancel
             </Button>
-            <Button disabled={saving || !title.trim() || !date || picked.length === 0} onClick={save}>
+            <Button
+              disabled={saving || !title.trim() || !date || picked.length === 0}
+              onClick={save}
+            >
               {saving ? "Saving..." : "Save test"}
             </Button>
           </div>
@@ -233,15 +356,22 @@ export default function AssessmentsPage() {
         <p className="mt-8 text-muted">Loading your tests...</p>
       ) : chapters.length === 0 ? (
         <Card className="mt-6 text-center">
-          <p className="text-muted">Your school books need to be set up before you can add a test.</p>
-          <Link href="/help#school-books" className="mt-2 inline-block text-sm font-semibold text-brand hover:underline">
+          <p className="text-muted">
+            Your school books need to be set up before you can add a test.
+          </p>
+          <Link
+            href="/help#school-books"
+            className="mt-2 inline-block text-sm font-semibold text-brand hover:underline"
+          >
             How parents set up the books
           </Link>
         </Card>
       ) : upcoming.length === 0 && !adding ? (
         <Card className="mt-6 text-center">
           <CalendarCheck className="mx-auto text-brand" size={40} />
-          <p className="mt-2 text-muted">No tests coming up. Add one when you get the portions!</p>
+          <p className="mt-2 text-muted">
+            No tests coming up. Add one when you get the portions!
+          </p>
         </Card>
       ) : null}
 
@@ -253,6 +383,7 @@ export default function AssessmentsPage() {
             byId={byId}
             progress={progress}
             lastMock={lastMock[t.id]}
+            attempts={attemptCount[t.id] ?? 0}
             onRemove={() => remove(t)}
             onMock={async (mock) => {
               await setAssessmentMock(t.id, mock);
@@ -264,10 +395,20 @@ export default function AssessmentsPage() {
 
       {past.length > 0 && (
         <details className="mt-8">
-          <summary className="cursor-pointer font-heading font-semibold text-muted">Past tests ({past.length})</summary>
+          <summary className="cursor-pointer font-heading font-semibold text-muted">
+            Past tests ({past.length})
+          </summary>
           <div className="mt-3 space-y-4 opacity-80">
             {past.map((t) => (
-              <TestCard key={t.id} test={t} byId={byId} progress={progress} onRemove={() => remove(t)} />
+              <TestCard
+                key={t.id}
+                test={t}
+                byId={byId}
+                progress={progress}
+                lastMock={lastMock[t.id]}
+                attempts={attemptCount[t.id] ?? 0}
+                onRemove={() => remove(t)}
+              />
             ))}
           </div>
         </details>
@@ -281,6 +422,7 @@ function TestCard({
   byId,
   progress,
   lastMock,
+  attempts,
   onRemove,
   onMock,
 }: {
@@ -288,6 +430,7 @@ function TestCard({
   byId: Record<string, CurriculumChapter>;
   progress: Record<string, ChapterProgress>;
   lastMock?: string;
+  attempts: number;
   onRemove: () => void;
   /** Absent for past tests. */
   onMock?: (mock: MockSettings | null) => Promise<void>;
@@ -296,7 +439,12 @@ function TestCard({
   const inTest = test.chapter_ids.map((id) => byId[id]).filter(Boolean);
   const practisable = inTest.filter((c) => c.question_count > 0);
   const readiness = practisable.length
-    ? Math.round(practisable.reduce((sum, c) => sum + readinessOf(progress[c.id] ?? null), 0) / practisable.length)
+    ? Math.round(
+        practisable.reduce(
+          (sum, c) => sum + readinessOf(progress[c.id] ?? null),
+          0,
+        ) / practisable.length,
+      )
     : 0;
   const waiting = inTest.length - practisable.length;
 
@@ -304,8 +452,18 @@ function TestCard({
     <Card>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className={clsx("text-sm font-bold", days <= 3 && days >= 0 ? "text-streak" : "text-brand")}>
-            {whenLabel(days)} · {new Date(`${test.date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}
+          <p
+            className={clsx(
+              "text-sm font-bold",
+              days <= 3 && days >= 0 ? "text-streak" : "text-brand",
+            )}
+          >
+            {whenLabel(days)} ·{" "}
+            {new Date(`${test.date}T00:00:00`).toLocaleDateString(undefined, {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+            })}
           </p>
           <h2 className="mt-1 font-heading text-xl font-bold">{test.title}</h2>
           <p className="text-sm text-muted">{test.subject}</p>
@@ -326,7 +484,10 @@ function TestCard({
             <span className="text-muted">{readiness}%</span>
           </div>
           <div className="mt-1">
-            <ProgressBar value={readiness} colorClassName={readiness >= 80 ? "bg-xp" : "bg-brand"} />
+            <ProgressBar
+              value={readiness}
+              colorClassName={readiness >= 80 ? "bg-xp" : "bg-brand"}
+            />
           </div>
         </div>
       )}
@@ -335,9 +496,15 @@ function TestCard({
         {inTest.map((c) => {
           const p = progress[c.id] ?? null;
           return (
-            <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
+            <li
+              key={c.id}
+              className="flex items-center justify-between gap-2 text-sm"
+            >
               {c.question_count > 0 ? (
-                <Link href={`/dashboard/practice?chapter=${encodeURIComponent(c.id)}`} className="hover:text-brand hover:underline">
+                <Link
+                  href={`/dashboard/practice?chapter=${encodeURIComponent(c.id)}`}
+                  className="hover:text-brand hover:underline"
+                >
                   {c.order}. {c.chapter}
                 </Link>
               ) : (
@@ -346,17 +513,24 @@ function TestCard({
                 </span>
               )}
               <span className="shrink-0 text-xs font-semibold text-muted">
-                {c.question_count > 0 ? MASTERY_LABELS[masteryOf(p)] : "Questions coming soon"}
+                {c.question_count > 0
+                  ? MASTERY_LABELS[masteryOf(p)]
+                  : "Questions coming soon"}
               </span>
             </li>
           );
         })}
       </ul>
-      {test.notes && <p className="mt-3 rounded-2xl bg-surface-muted p-3 text-sm text-muted">{test.notes}</p>}
+      {test.notes && (
+        <p className="mt-3 rounded-2xl bg-surface-muted p-3 text-sm text-muted">
+          {test.notes}
+        </p>
+      )}
       {waiting > 0 && (
         <p className="mt-3 text-xs text-muted">
-          {waiting} chapter{waiting > 1 ? "s" : ""} still need{waiting > 1 ? "" : "s"} practice questions. A parent can
-          ask for them (Help › updating the school books).
+          {waiting} chapter{waiting > 1 ? "s" : ""} still need
+          {waiting > 1 ? "" : "s"} practice questions. A parent can ask for them
+          (Help › updating the school books).
         </p>
       )}
 
@@ -376,6 +550,16 @@ function TestCard({
           lastMock={lastMock}
           onMock={onMock}
         />
+      )}
+
+      {attempts > 0 && (
+        <Link
+          href={`/dashboard/history?assessment=${encodeURIComponent(test.id)}`}
+          className="mt-2 flex min-h-[44px] items-center justify-center gap-2 text-sm font-semibold text-muted transition hover:text-brand"
+        >
+          <History size={16} /> {attempts} attempt{attempts > 1 ? "s" : ""}:
+          review them
+        </Link>
       )}
     </Card>
   );
@@ -398,8 +582,12 @@ function MockSection({
 }) {
   const [editing, setEditing] = useState(false);
   const choices = MOCK_QUESTION_CHOICES.filter((n) => n <= available);
-  const [questions, setQuestions] = useState(test.mock?.questions ?? choices.at(-1) ?? Math.min(10, available));
-  const [minutes, setMinutes] = useState(test.mock?.minutes ?? suggestedMinutes(questions));
+  const [questions, setQuestions] = useState(
+    test.mock?.questions ?? choices.at(-1) ?? Math.min(10, available),
+  );
+  const [minutes, setMinutes] = useState(
+    test.mock?.minutes ?? suggestedMinutes(questions),
+  );
   const [busy, setBusy] = useState(false);
 
   const save = async (mock: MockSettings | null) => {
@@ -415,16 +603,25 @@ function MockSection({
 
   if (editing && onMock) {
     const pill = (on: boolean) =>
-      clsx("min-h-[44px] rounded-full px-4 text-sm font-semibold transition", on ? "bg-brand text-white" : "bg-surface ring-1 ring-line hover:bg-line");
+      clsx(
+        "min-h-[44px] rounded-full px-4 text-sm font-semibold transition",
+        on
+          ? "bg-brand text-white"
+          : "bg-surface ring-1 ring-line hover:bg-line",
+      );
     return (
       <div className="mt-4 rounded-2xl bg-surface-muted p-4">
         <p className="font-heading font-bold">Timed mock test</p>
-        <p className="text-sm text-muted">For final practice: a timer, no hints, and the answers at the end.</p>
+        <p className="text-sm text-muted">
+          For final practice: a timer, no hints, and the answers at the end.
+        </p>
         <p className="mt-3 text-sm font-semibold">Questions</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {(choices.length ? choices : [available]).map((n) => (
             <button
               key={n}
+              aria-label={`${n} questions`}
+              aria-pressed={n === questions}
               className={pill(n === questions)}
               onClick={() => {
                 setQuestions(n);
@@ -438,7 +635,13 @@ function MockSection({
         <p className="mt-3 text-sm font-semibold">Time limit (minutes)</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {MOCK_MINUTE_CHOICES.map((m) => (
-            <button key={m} className={pill(m === minutes)} onClick={() => setMinutes(m)}>
+            <button
+              key={m}
+              aria-label={`${m} minutes`}
+              aria-pressed={m === minutes}
+              className={pill(m === minutes)}
+              onClick={() => setMinutes(m)}
+            >
               {m}
             </button>
           ))}
@@ -449,7 +652,11 @@ function MockSection({
               Remove mock
             </Button>
           )}
-          <Button variant="ghost" disabled={busy} onClick={() => setEditing(false)}>
+          <Button
+            variant="ghost"
+            disabled={busy}
+            onClick={() => setEditing(false)}
+          >
             Cancel
           </Button>
           <Button disabled={busy} onClick={() => save({ questions, minutes })}>
@@ -477,12 +684,16 @@ function MockSection({
         href={`/dashboard/mock?assessment=${encodeURIComponent(test.id)}`}
         className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border-2 border-brand bg-surface px-6 font-semibold text-brand transition hover:bg-brand-light/10"
       >
-        <Timer size={20} /> Timed mock test · {test.mock.questions} questions, {test.mock.minutes} min
+        <Timer size={20} /> Timed mock test · {test.mock.questions} questions,{" "}
+        {test.mock.minutes} min
       </Link>
       <div className="mt-1 flex items-center justify-between text-xs text-muted">
         <span>{lastMock ? `Last mock: ${lastMock}` : "Not tried yet"}</span>
         {onMock && (
-          <button onClick={() => setEditing(true)} className="min-h-[44px] px-2 font-semibold hover:text-brand">
+          <button
+            onClick={() => setEditing(true)}
+            className="min-h-[44px] px-2 font-semibold hover:text-brand"
+          >
             Change
           </button>
         )}

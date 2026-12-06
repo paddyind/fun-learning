@@ -2,6 +2,20 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-06 (Release 0: history, retries, portions; Grade 6 try-out)
+
+### Added
+- **My history** (`/dashboard/history`, clock icon in the header; ROADMAP P9a): every school-book practice round and mock test, newest first, filterable by mock/practice and by test (`?assessment=`); each opens question by question with the answer given, the right answer, the explanation and the page. Answers given are now stored (`quiz_results.answers[].given`).
+- **Retries without repeats** (P9b): a mock retry avoids questions used in earlier attempts of the same test until they run out, and shuffles each question's options per attempt. Test cards show "N attempts: review them" and the mock start screen shows the attempt number.
+- **Paste the portions** (P9c, `lib/portions.ts`, 5 unit tests): in Add a test, paste the school's portions text and "Find the chapters" picks the subject and ticks every chapter named by title or number.
+- **Choose the size at the start** (P9d): 10, 15, 20 or 30 questions (up to the pool) with a suggested time.
+- ROADMAP **Releases**: Release 0 (Mac pilot, closed), Release 1 (MVP at home), Release 2, Release 3, Later. P9e (portions from a photo or PDF) planned for Release 2.
+
+### Changed
+- Practice rounds started from a test store `assessment_id`, so they show under that test's attempts.
+- Product tour: edition "December 2026: Release 0", new Mock and History scenes (9 in all), updated roadmap and "You asked, we built". Video re-recorded.
+- Architecture diagram, solution architecture, data model, help and user guide updated.
+
 ## 2026-12-06 (timed mock tests, Google Drive plan)
 
 ### Added

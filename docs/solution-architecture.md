@@ -356,7 +356,7 @@ Recorded with date and consequence in `ROADMAP.md` → "Decisions". The ones tha
 
 | Capability | Phase |
 |---|---|
-| Family accounts, school-book practice, tests, opt-in timed mock tests, Grade 3 and Grade 6 banks, tour and feedback | A, B, P (done) |
+| Family accounts, school-book practice, tests from pasted portions, opt-in timed mock tests with fresh questions on retry, history of every attempt, Grade 3 and Grade 6 banks, tour and feedback (Release 0) | A in part, B, P (done) |
 | Content packs from the family's Google Drive | P8 |
 | Moving up a grade | D |
 | Android app (then iPhone) | M |

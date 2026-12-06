@@ -51,6 +51,7 @@ type PracticeQuestion = BankQuestion & { chapter_id: string };
 interface Answer {
   question: PracticeQuestion;
   correct: boolean;
+  given: string;
 }
 
 function celebrate() {
@@ -178,13 +179,13 @@ function PracticeInner() {
     topic: `${LEVEL_NAMES[clampLevel(q.level)]} · ${skillName(q)}`,
   });
 
-  const handleAnswered = (correct: boolean) => {
+  const handleAnswered = (correct: boolean, given: string) => {
     if (!session || !current) return;
     const result = recordAnswer(session, current.id, correct);
     setSession(result.state);
     setChange(result.change);
     if (result.change === "up") celebrate();
-    setAnswers((prev) => [...prev, { question: current, correct }]);
+    setAnswers((prev) => [...prev, { question: current, correct, given }]);
   };
 
   const finish = async (all: Answer[], endState: SessionState) => {
@@ -235,8 +236,8 @@ function PracticeInner() {
         score: right.length,
         total_questions: all.length,
         weak_concepts: Array.from(new Set(all.filter((a) => !a.correct).map((a) => skillName(a.question)))),
-        ...(testMode ? {} : { chapter_id: chapters[0].id }),
-        answers: all.map((a) => ({ question_id: a.question.id, level: a.question.level, correct: a.correct })),
+        ...(testMode ? { assessment_id: assessmentId } : { chapter_id: chapters[0].id }),
+        answers: all.map((a) => ({ question_id: a.question.id, level: a.question.level, correct: a.correct, given: a.given })),
       });
       await addProfileXp(activeProfile.id, right.reduce((sum, a) => sum + xpFor(a.question.level), 0));
       await bumpDailyStreak(activeProfile);

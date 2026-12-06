@@ -82,3 +82,18 @@ test("timer counts down to zero and formats", () => {
   assert.equal(suggestedMinutes(20), 30);
   assert.equal(suggestedMinutes(10), 15);
 });
+
+test("a retry avoids questions from earlier attempts while fresh ones last", async () => {
+  const { pickMockQuestions: pick, shuffleOptions } = await import("../lib/mock.ts");
+  const p = pool(["A", "B"], 10); // 60 questions
+  const first = pick(p, 20, 1);
+  const second = pick(p, 20, 2, first.map((q) => q.id));
+  const overlap = second.filter((q) => first.some((f) => f.id === q.id));
+  assert.equal(overlap.length, 0);
+  const third = pick(p, 30, 3, [...first, ...second].map((q) => q.id)); // only 20 fresh left
+  assert.equal(third.length, 30);
+  assert.equal(third.filter((q) => ![...first, ...second].some((f) => f.id === q.id)).length, 20);
+  const opts = ["a", "b", "c", "d"];
+  assert.deepEqual(shuffleOptions(opts, 5, "q1"), shuffleOptions(opts, 5, "q1"));
+  assert.deepEqual([...shuffleOptions(opts, 5, "q1")].sort(), opts);
+});

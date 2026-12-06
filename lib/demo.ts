@@ -8,8 +8,8 @@
  */
 
 export const DEMO_EDITION = {
-  id: "2026-12-phase-p",
-  label: "December 2026: school-book practice",
+  id: "2026-12-release-0",
+  label: "December 2026: Release 0 (Grades 3 and 6, timed tests, history)",
 };
 
 export type PhaseStatus = "done" | "now" | "next" | "later";
@@ -28,51 +28,91 @@ export const DEMO_PHASES: DemoPhase[] = [
     id: "A-B",
     name: "Family accounts",
     status: "done",
-    summary: "Kids sign up with a username (no email) and link to a parent with a family code.",
-    highlights: ["Own login for every child", "Parent sees each child's progress", "Works on phones and laptops"],
+    summary:
+      "Kids sign up with a username (no email) and link to a parent with a family code.",
+    highlights: [
+      "Own login for every child",
+      "Parent sees each child's progress",
+      "Works on phones and laptops",
+    ],
   },
   {
     id: "P",
     name: "Practice from your own school books",
     status: "done",
-    summary: "Every chapter of the child's own books becomes practice at three levels.",
+    summary:
+      "Every chapter of the child's own books becomes practice at three levels, for two grades.",
     highlights: [
-      "1,950 questions across 65 Grade 3 chapters, in 6 subjects",
+      "3,210 questions across 107 chapters: Grade 3 (6 subjects) and Grade 6 (7 subjects)",
       "Difficulty adapts: two right moves up, two wrong moves down",
       "Every answer points to the page to read again",
-      "Tests and portions with a countdown and readiness bars",
+      "Tests from the portions, with a countdown and readiness bars",
     ],
   },
   {
-    id: "P6-D",
-    name: "Timed tests, Grade 6 and moving up",
-    status: "now",
-    summary: "Timed mock tests for final practice, the older child's books, then one-tap move to the next grade.",
+    id: "P7-P9",
+    name: "Timed tests and history",
+    status: "done",
+    summary:
+      "A dress rehearsal before the exam, when the child or parent wants one, and every attempt kept to look back on.",
     highlights: [
-      "Timed mock tests, when a student or parent asks for one",
-      "Grade 6 question banks",
-      "Move up a grade without losing progress",
+      "Timed mock tests: 10, 15, 20 or 30 questions, opt-in",
+      "Retries get new questions, in a new order",
+      "Paste the portions and the chapters are ticked for you",
+      "History of every round and mock, answer by answer",
+    ],
+  },
+  {
+    id: "R1",
+    name: "At home, on every device",
+    status: "now",
+    summary:
+      "The app moves to the family's home computer, the books come from Google Drive, and an Android app joins.",
+    highlights: [
+      "Runs on the home computer for phones and tablets",
+      "Books from the family's Google Drive",
+      "Daily backups",
     ],
   },
   {
     id: "M",
     name: "Phone apps",
-    status: "next",
-    summary: "An Android app first, on top of today's Add to Home Screen; iPhone after that.",
-    highlights: ["Android app to install directly", "Same progress on every device", "iPhone app later"],
+    status: "now",
+    summary:
+      "An Android app first, on top of today's Add to Home Screen; iPhone after that.",
+    highlights: [
+      "Android app to install directly",
+      "Same progress on every device",
+      "iPhone app later",
+    ],
   },
   {
     id: "C",
     name: "Learning beyond the book",
     status: "next",
-    summary: "Review mistakes on a schedule, redo or retry quizzes, and go deeper with a photo or a typed topic.",
-    highlights: ["Review cards after 1, 3 and 7 days", "Retry only the wrong answers", "Per-skill view for parents"],
+    summary:
+      "Review mistakes on a schedule, retry only the wrong answers, and go deeper with a photo or a typed topic.",
+    highlights: [
+      "Review cards after 1, 3 and 7 days",
+      "Retry only the wrong answers",
+      "Portions from a photo",
+      "Per-skill view for parents",
+    ],
+  },
+  {
+    id: "D",
+    name: "Moving up a grade",
+    status: "next",
+    summary:
+      "One tap to the next grade before the new school year, with every past attempt still there.",
+    highlights: ["Next grade's books ready in advance", "History carries over"],
   },
   {
     id: "F",
     name: "For other families",
     status: "later",
-    summary: "Other families bring their own books and AI, with the costs kept visible.",
+    summary:
+      "Other families bring their own books and AI, with the costs kept visible.",
     highlights: [
       "Books stay in each family's own Google Drive",
       "Progress in the app's secure database",
@@ -84,12 +124,25 @@ export const DEMO_PHASES: DemoPhase[] = [
     name: "Play together",
     status: "later",
     summary: "Friendly competition, designed for children's safety first.",
-    highlights: ["A bot challenger that adapts to you", "Class groups with parental consent", "Use outside home"],
+    highlights: [
+      "A bot challenger that adapts to you",
+      "Class groups with parental consent",
+      "Use outside home",
+    ],
   },
 ];
 
 /** The auto-playing story. `screen` picks a mock in components/demo/DemoScreens.tsx. */
-export type DemoScreen = "signup" | "books" | "practice" | "explain" | "tests" | "family" | "roadmap";
+export type DemoScreen =
+  | "signup"
+  | "books"
+  | "practice"
+  | "explain"
+  | "tests"
+  | "mock"
+  | "history"
+  | "family"
+  | "roadmap";
 
 export interface DemoScene {
   screen: DemoScreen;
@@ -101,12 +154,14 @@ export const DEMO_SCENES: DemoScene[] = [
   {
     screen: "signup",
     title: "Sign up in a minute",
-    caption: "Kids pick a username, no email needed. A family code links them to their parent.",
+    caption:
+      "Kids pick a username, no email needed. A family code links them to their parent.",
   },
   {
     screen: "books",
     title: "Their own school books",
-    caption: "Every chapter from the child's own books, by subject, with how far they've got.",
+    caption:
+      "Every chapter from the child's own books, by subject, with how far they've got.",
   },
   {
     screen: "practice",
@@ -121,32 +176,92 @@ export const DEMO_SCENES: DemoScene[] = [
   {
     screen: "tests",
     title: "Ready for the test",
-    caption: "Add the test and its portions. See the countdown and how ready each chapter is.",
+    caption:
+      "Paste the portions and the chapters are ticked. See the countdown and how ready each chapter is.",
+  },
+  {
+    screen: "mock",
+    title: "A dress rehearsal, if they want one",
+    caption:
+      "An optional timed mock test: 10 to 30 questions, no hints, and new questions on every retry.",
+  },
+  {
+    screen: "history",
+    title: "Look back any time",
+    caption:
+      "Every practice round and mock test is kept, with each answer, the right one and the page to re-read.",
   },
   {
     screen: "family",
     title: "Parents see the progress",
-    caption: "Each child's practice, scores, streaks and topics that need work, in one place.",
+    caption:
+      "Each child's practice, scores, streaks and topics that need work, in one place.",
   },
   {
     screen: "roadmap",
     title: "What's coming",
-    caption: "Timed tests, Grade 6, an Android app, smarter review, and a way for other families to join.",
+    caption:
+      "Home computer and Android app, books from Google Drive, smarter review, then other families.",
   },
 ];
 
 /** Planned items viewers vote on. Ids are stored with the feedback; don't rename them. */
 export const DEMO_TOPICS: { id: string; label: string; desc: string }[] = [
-  { id: "more-grades", label: "More grades and boards", desc: "Grade 6 now, then every grade each year." },
-  { id: "timed-tests", label: "Timed mock tests", desc: "A parent schedules a timed test from the portions for final practice." },
-  { id: "phone-apps", label: "Phone apps", desc: "Android and iPhone apps, not just the browser." },
-  { id: "review-reminders", label: "Review reminders", desc: "Missed questions come back after 1, 3 and 7 days." },
-  { id: "parent-insights", label: "Parent insights per skill", desc: "Which skills in a chapter need work." },
-  { id: "own-books-drive", label: "Bring your own books", desc: "Your child's books from your own Google Drive." },
-  { id: "ai-help", label: "AI help on demand", desc: "Extra explanations, or practice from a photo of a page." },
-  { id: "outside-home", label: "Use outside home", desc: "Works away from home Wi-Fi, safely." },
-  { id: "bot-challenger", label: "Bot challenger", desc: "A friendly AI rival for timed challenges." },
-  { id: "classmates", label: "Classmates and competitions", desc: "Class groups with parental consent, no chat." },
+  {
+    id: "more-grades",
+    label: "More grades and boards",
+    desc: "Grades 3 and 6 now, then every grade each year.",
+  },
+  {
+    id: "portions-photo",
+    label: "Portions from a photo",
+    desc: "Snap the school's portions sheet; the test's chapters are ticked for you.",
+  },
+  {
+    id: "retry-wrong",
+    label: "Retry only the wrong answers",
+    desc: "A quick round with just the questions missed last time.",
+  },
+  {
+    id: "phone-apps",
+    label: "Phone apps",
+    desc: "Android and iPhone apps, not just the browser.",
+  },
+  {
+    id: "review-reminders",
+    label: "Review reminders",
+    desc: "Missed questions come back after 1, 3 and 7 days.",
+  },
+  {
+    id: "parent-insights",
+    label: "Parent insights per skill",
+    desc: "Which skills in a chapter need work.",
+  },
+  {
+    id: "own-books-drive",
+    label: "Bring your own books",
+    desc: "Your child's books from your own Google Drive.",
+  },
+  {
+    id: "ai-help",
+    label: "AI help on demand",
+    desc: "Extra explanations, or practice from a photo of a page.",
+  },
+  {
+    id: "outside-home",
+    label: "Use outside home",
+    desc: "Works away from home Wi-Fi, safely.",
+  },
+  {
+    id: "bot-challenger",
+    label: "Bot challenger",
+    desc: "A friendly AI rival for timed challenges.",
+  },
+  {
+    id: "classmates",
+    label: "Classmates and competitions",
+    desc: "Class groups with parental consent, no chat.",
+  },
 ];
 
 export const DEMO_ROLES = ["parent", "teacher", "student", "other"] as const;
@@ -167,7 +282,23 @@ export const DEMO_PAY_LABELS: Record<DemoPay, string> = {
  */
 export const FEEDBACK_HIGHLIGHTS: { said: string; plan: string }[] = [
   {
-    said: "I'd like to set timed tests for the last days before an exam.",
-    plan: "Timed mock tests: a parent schedules one from the portions, with a timer and the review at the end (in progress).",
+    said: "I'd like timed tests for the last days before an exam, but mostly practice.",
+    plan: "Timed mock tests, off by default: the child or a parent adds one to a test when they want it (done).",
+  },
+  {
+    said: "Keep the tests I've finished so I can look at them again later, even after a retry.",
+    plan: "My history: every round and mock, answer by answer, with the pages to re-read (done).",
+  },
+  {
+    said: "Don't repeat the same questions when I retry.",
+    plan: "Each retry picks questions not used before and shuffles the options (done).",
+  },
+  {
+    said: "A test covers several chapters; let me give the portions and pick 10, 20 or 30 questions.",
+    plan: "Paste the portions to tick the chapters, and choose the size when starting (done); from a photo next.",
+  },
+  {
+    said: "Load the books from Google Drive instead of copying between computers.",
+    plan: "Books from the family's Google Drive: synced folder now, in-app sign-in later.",
   },
 ];

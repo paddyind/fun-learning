@@ -15,7 +15,9 @@ export const MOCK_MINUTE_CHOICES = [10, 15, 20, 30, 45, 60];
 /** A sensible default: about a minute and a half per question, rounded to a choice. */
 export function suggestedMinutes(questions: number): number {
   const want = questions * 1.5;
-  return MOCK_MINUTE_CHOICES.reduce((best, m) => (Math.abs(m - want) < Math.abs(best - want) ? m : best));
+  return MOCK_MINUTE_CHOICES.reduce((best, m) =>
+    Math.abs(m - want) < Math.abs(best - want) ? m : best,
+  );
 }
 
 export interface MockPoolQuestion {
@@ -39,7 +41,7 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
-function shuffled<T>(items: T[], rand: () => number): T[] {
+export function shuffled<T>(items: T[], rand: () => number): T[] {
   const out = items.slice();
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -51,20 +53,40 @@ function shuffled<T>(items: T[], rand: () => number): T[] {
 /**
  * Pick `count` questions: about 30% Warm-up, 40% Core, 30% Challenge, spread
  * evenly over the chapters (taking turns), topped up from whatever is left if a
- * level runs short. Returned easiest first, like a paper.
+ * level runs short. Questions in `avoid` (used in earlier attempts) are only
+ * taken once the fresh ones run out, so a retry gets different questions.
+ * Returned easiest first, like a paper.
  */
-export function pickMockQuestions<Q extends MockPoolQuestion>(pool: Q[], count: number, seed: number): Q[] {
+export function pickMockQuestions<Q extends MockPoolQuestion>(
+  pool: Q[],
+  count: number,
+  seed: number,
+  avoid: Iterable<string> = [],
+): Q[] {
   const rand = seededRandom(seed);
+  const used = new Set(avoid);
+  // Fresh questions first in every list; earlier ones go to the back.
+  const freshFirst = (qs: Q[]) => {
+    const mixed = shuffled(qs, rand);
+    return mixed
+      .filter((q) => !used.has(q.id))
+      .concat(mixed.filter((q) => used.has(q.id)));
+  };
   const n = Math.min(count, pool.length);
   const chapters = Array.from(new Set(pool.map((q) => q.chapter_id)));
   const chosen = new Set<string>();
   const picked: Q[] = [];
 
-  const targets: Record<number, number> = { 1: Math.round(n * LEVEL_SHARE[1]), 3: Math.round(n * LEVEL_SHARE[3]) };
+  const targets: Record<number, number> = {
+    1: Math.round(n * LEVEL_SHARE[1]),
+    3: Math.round(n * LEVEL_SHARE[3]),
+  };
   targets[2] = n - targets[1] - targets[3];
 
   for (const level of [1, 2, 3]) {
-    const lists = chapters.map((c) => shuffled(pool.filter((q) => q.chapter_id === c && q.level === level), rand));
+    const lists = chapters.map((c) =>
+      freshFirst(pool.filter((q) => q.chapter_id === c && q.level === level)),
+    );
     let taken = 0;
     let turn = 0;
     while (taken < targets[level] && lists.some((l) => l.length > 0)) {
@@ -79,7 +101,7 @@ export function pickMockQuestions<Q extends MockPoolQuestion>(pool: Q[], count: 
     }
   }
   // A level ran short: top up from the rest.
-  for (const q of shuffled(pool, rand)) {
+  for (const q of freshFirst(pool)) {
     if (picked.length >= n) break;
     if (!chosen.has(q.id)) {
       picked.push(q);
@@ -87,9 +109,26 @@ export function pickMockQuestions<Q extends MockPoolQuestion>(pool: Q[], count: 
     }
   }
   // Easiest first; within a level, a mixed order.
-  return [1, 2, 3].flatMap((level) => shuffled(picked.filter((q) => q.level === level), rand)).concat(
-    picked.filter((q) => ![1, 2, 3].includes(q.level)),
-  );
+  return [1, 2, 3]
+    .flatMap((level) =>
+      shuffled(
+        picked.filter((q) => q.level === level),
+        rand,
+      ),
+    )
+    .concat(picked.filter((q) => ![1, 2, 3].includes(q.level)));
+}
+
+/** Options in a fresh order for each attempt (same order again after a reload). */
+export function shuffleOptions(
+  options: string[],
+  seed: number,
+  questionId: string,
+): string[] {
+  let h = seed >>> 0;
+  for (let i = 0; i < questionId.length; i++)
+    h = Math.imul(h ^ questionId.charCodeAt(i), 2654435761) >>> 0;
+  return shuffled(options, seededRandom(h));
 }
 
 export interface Gradable {
@@ -104,7 +143,9 @@ export function isAnswerCorrect(question: Gradable, answer: string): boolean {
   if (!normalized) return false;
   if (normalized === question.correctAnswer.trim().toLowerCase()) return true;
   if (question.type === "mcq") return false;
-  return question.acceptableKeywords.some((kw) => kw.trim() !== "" && normalized.includes(kw.trim().toLowerCase()));
+  return question.acceptableKeywords.some(
+    (kw) => kw.trim() !== "" && normalized.includes(kw.trim().toLowerCase()),
+  );
 }
 
 export interface MockScore {
@@ -115,7 +156,10 @@ export interface MockScore {
   byChapter: Record<string, { right: number; total: number }>;
 }
 
-export function scoreMock(questions: (MockPoolQuestion & Gradable)[], answers: Record<string, string>): MockScore {
+export function scoreMock(
+  questions: (MockPoolQuestion & Gradable)[],
+  answers: Record<string, string>,
+): MockScore {
   const byChapter: MockScore["byChapter"] = {};
   let right = 0;
   let unanswered = 0;
@@ -129,12 +173,25 @@ export function scoreMock(questions: (MockPoolQuestion & Gradable)[], answers: R
     if (ok) c.right++;
   }
   const total = questions.length;
-  return { right, total, pct: total ? Math.round((right / total) * 100) : 0, unanswered, byChapter };
+  return {
+    right,
+    total,
+    pct: total ? Math.round((right / total) * 100) : 0,
+    unanswered,
+    byChapter,
+  };
 }
 
 /** Seconds left, never below zero. */
-export function secondsLeft(startedAtMs: number, minutes: number, nowMs: number): number {
-  return Math.max(0, Math.ceil((startedAtMs + minutes * 60_000 - nowMs) / 1000));
+export function secondsLeft(
+  startedAtMs: number,
+  minutes: number,
+  nowMs: number,
+): number {
+  return Math.max(
+    0,
+    Math.ceil((startedAtMs + minutes * 60_000 - nowMs) / 1000),
+  );
 }
 
 /** "mm:ss" (or "h:mm:ss" past an hour). */
@@ -143,5 +200,7 @@ export function formatClock(totalSeconds: number): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = String(s % 60).padStart(2, "0");
-  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${String(m).padStart(2, "0")}:${sec}`;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, "0")}:${sec}`
+    : `${String(m).padStart(2, "0")}:${sec}`;
 }

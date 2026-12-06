@@ -100,7 +100,7 @@ for zi,items in cols.items():
 app_l=[("Web UI · App Router","SSR pages, design system","live"),
    ("Practice engine","Adaptive levels, page refs","live"),
    ("Tests & readiness","Portions, countdown, mix","live"),
-   ("Timed mock tests","Opt-in, timer, review","live"),
+   ("Timed mock tests","Opt-in, fresh retries, history","live"),
    ("Family & roles","Codes, guardians, learners","live"),
    ("Revision hub","Strong and weak topics","live"),
    ("Tour & feedback API","Rate-limited, honeypot","live"),

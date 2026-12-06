@@ -86,8 +86,8 @@ export interface QuizResult {
   weak_concepts: string[];
   /** Set for school-book practice sessions (curriculum_chapters id). */
   chapter_id?: string;
-  /** Per-question detail for school-book practice: question id, level, right/wrong. */
-  answers?: { question_id: string; level: number; correct: boolean }[];
+  /** Per-question detail for school-book practice and mocks, in the order asked; `given` is what was answered (since 2026-12-06). */
+  answers?: { question_id: string; level: number; correct: boolean; given?: string }[];
   /** "mock" for a timed mock test (lib/mock.ts); absent for practice. */
   mode?: "mock";
   /** The test a mock belongs to. */
@@ -397,6 +397,11 @@ export async function createQuizResult(input: {
     created_at: serverTimestamp(),
   });
   return ref.id;
+}
+
+export async function getQuizResult(id: string): Promise<QuizResult | null> {
+  const snap = await getDoc(doc(db, "quiz_results", id));
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as QuizResult) : null;
 }
 
 export async function listQuizResults(profileId: string, subjectId?: string): Promise<QuizResult[]> {

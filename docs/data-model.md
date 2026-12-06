@@ -84,7 +84,7 @@ Written server-side (`app/api/ocr/route.ts`, admin SDK) immediately after a succ
 
 Written client-side (`lib/db.ts`'s `createQuizResult`) once a run completes. For AI quizzes (`/dashboard/quiz`) the questions aren't stored; they're regenerated on every attempt via `/api/generate-quiz`.
 
-School-book practice (`/dashboard/practice`) writes here too, so the Family page counts it: `subject_id` is `school:<Subject>`, `topic` is `<Subject>: <Chapter>`, `weak_concepts` are the names of the skills missed, plus `chapter_id` and `answers: [{question_id, level, correct}]`. A timed mock test (`/dashboard/mock`) adds `mode: "mock"`, `assessment_id`, `seconds_used` and `seconds_allowed`, with `topic` `Mock test: <test name>` and no `chapter_id`.
+School-book practice (`/dashboard/practice`) writes here too, so the Family page counts it: `subject_id` is `school:<Subject>`, `topic` is `<Subject>: <Chapter>`, `weak_concepts` are the names of the skills missed, plus `chapter_id` and `answers: [{question_id, level, correct, given}]` (`given`, the answer typed or picked, is stored from 2026-12-06; older entries lack it). A round started from a test ("Practise for this test") has no `chapter_id` but carries `assessment_id`. A timed mock test (`/dashboard/mock`) adds `mode: "mock"`, `assessment_id`, `seconds_used` and `seconds_allowed`, with `topic` `Mock test: <test name>` and no `chapter_id`. The history page (`/dashboard/history`) reads these entries back and finds each question in its chapter bank from the question id (`<contentId>-<n>`).
 
 ### `curriculum_chapters` and `curriculum_banks`
 

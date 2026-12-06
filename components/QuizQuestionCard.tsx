@@ -33,7 +33,8 @@ export default function QuizQuestionCard({
   question: QuizQuestion;
   index: number;
   total: number;
-  onAnswered: (correct: boolean) => void;
+  /** Called once per question with the result and what was answered. */
+  onAnswered: (correct: boolean, answer: string) => void;
   onNext: () => void;
 }) {
   const [answer, setAnswer] = useState("");
@@ -45,7 +46,7 @@ export default function QuizQuestionCard({
     const result = isCorrect(question, answer);
     setCorrect(result);
     setRevealed(true);
-    onAnswered(result);
+    onAnswered(result, answer.trim());
     if (result) fireConfetti();
   };
 

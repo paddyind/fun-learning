@@ -49,13 +49,17 @@ Tap **My school books** on the dashboard (or the books icon at the top). Pick a 
 
 ## My tests (assessment portions)
 
-From the dashboard's **My tests** card (or the link on My school books), tap **Add a test**: a name, the date, the subject, and tick the chapters in the portions. Notes from the portions sheet (pages, tables) are optional.
+From the dashboard's **My tests** card (or the link on My school books), tap **Add a test**: a name, the date, the subject, and tick the chapters in the portions. A test can span several chapters. Easiest: paste the portions (the school's message or the sheet's text) into **Paste the portions** and tap **Find the chapters**: it picks the subject and ticks every chapter it names, by title or number ("Ch 2", "Units 3-5"). Check the ticks and fix any by hand. Notes from the portions sheet (pages, tables) are optional.
 
 - The dashboard counts down to the next test.
 - Each test shows a **Ready** bar (from the level reached and the last score on each chapter) and each chapter's New / Practising / Strong.
 - **Practise for this test** mixes questions from just those chapters, starting at the lowest level among them. A chapter only moves up when it's answered right at the new level.
 - Chapters marked "no questions yet" need a parent to make them (step 6 of "updating the school books" above).
-- **Timed mock test (optional, off by default).** Practice is the normal way to prepare. If the child or a parent wants a final dress rehearsal, tap **Want a timed mock test? Add one** on the test and choose the number of questions (10–30) and the minutes. The test then shows **Timed mock test**: a clock, a question map to jump back and change answers, no hints until it's handed in, and it hands itself in when time runs out. The end screen shows the score, time used, each chapter's result, and every wrong answer with its explanation and page. It doesn't change chapter levels (practice does that); the result appears on the Family page as "Mock test: <name>". If the page reloads mid-test, it carries on with the same questions and clock on that device.
+- **Timed mock test (optional, off by default).** Practice is the normal way to prepare. If the child or a parent wants a final dress rehearsal, tap **Want a timed mock test? Add one** on the test and choose the number of questions (10–30) and the minutes. The start screen lets the child change the size (10, 15, 20 or 30 questions) each time, to match the real paper. Questions come from all the test's chapters, mostly Core with some Warm-up and Challenge. **Retries** get questions not used in earlier attempts (until the chapters run out) with the options in a new order, and every attempt is kept: the test card shows "N attempts: review them". The test then shows **Timed mock test**: a clock, a question map to jump back and change answers, no hints until it's handed in, and it hands itself in when time runs out. The end screen shows the score, time used, each chapter's result, and every wrong answer with its explanation and page. It doesn't change chapter levels (practice does that); the result appears on the Family page as "Mock test: <name>". If the page reloads mid-test, it carries on with the same questions and clock on that device.
+
+## My history
+
+Tap the clock icon in the dashboard header. Every practice round and mock test from the school books is listed, newest first; filter by **Mock tests** or **Practice**, or open it from a test card to see just that test's attempts. Tap one to review it question by question: the answer given, the right answer, the explanation and the page to read again. Rounds from before 2026-12-06 show right or wrong only (the answer given wasn't saved then).
 
 ## The dashboard
 
@@ -111,7 +115,8 @@ Ready-made test accounts are on the Help page (dev machines only): the parent `p
 1. **Parent:** sign in, choose **I'm a parent**, and note the family code on the Family page (heart icon).
 2. **Kid:** sign out, tap **Create an account**, pick a username and password, choose **I'm a student**, Grade 3, and enter the family code.
 3. **My school books:** every subject's chapters are there. Pick a chapter and finish a round of 10 questions. Check that wrong answers show the explanation and the page to read again, and that two right in a row moves the level up.
-4. **My tests:** add a test (name, date, subject, tick 3–4 chapters), then **Practise for this test**. The countdown and readiness bars change as chapters are practised.
+4. **My tests:** add a test (paste the portions and tap **Find the chapters**, or tick 3–4 chapters), then **Practise for this test**. The countdown and readiness bars change as chapters are practised. Optionally add a timed mock, take it twice and check that the second attempt has different questions.
+4b. **History:** the clock icon lists every round; open one and check each answer, the right one and the page.
 5. **Parent again:** sign in as the parent; the Family page shows the kid's rounds, XP, streak and weak topics.
 6. **Next day:** practise again. The chapter starts at the level where it ended, avoids recently seen questions, and the streak goes up.
 7. **Restart check:** quit Docker Desktop (or `cm stop`), start it again (`cm up fun-learning`), sign in as the kid: everything is still there.

@@ -2,17 +2,29 @@
 
 Where Fun Learning goes from the current MVP. `CHANGELOG.md` records what is done; this file records what comes next and in what order. When an item ships, move it to the changelog and tick it off here.
 
-_Last reviewed: 2026-12-06._
+_Last reviewed: 2026-12-06 (Release 0 closed)._
 
 ## Goal for the next few months
 
 The two kids use the app for real schoolwork, from a phone or a laptop browser. They sign up themselves, and their progress persists from one session to the next. Every grade's curriculum is already loaded, so they can practise any chapter without uploading anything. Uploads, typed topics and photos are only for going deeper on a topic. Before they move up a grade (around March 2027), the next grade's content is ready and their history carries over.
 
+## Releases
+
+Phases group the work; releases are what the family (and later others) get. MVP is Release 1.
+
+| Release | What it means | Phases and items | Status |
+|---|---|---|---|
+| **Release 0: pilot on the Mac** | Both kids practise their own school books, add tests, take opt-in timed mocks and look back at every attempt, on the Mac | B; P (P1–P7, P9a–d); C4 in part; tour, architecture, health checks | **Done 2026-12-06** |
+| **Release 1: MVP at home** | The app runs on the home computer for every phone, tablet and laptop on the Wi-Fi, with real data, backups, books from Google Drive and an Android app | A2c, A3b, A5, A6; P8a; M1, M3 | Next |
+| **Release 2: learning beyond the book, next school year** | Spaced review, retry only wrong answers, portions from a photo, deep dives; move up a grade before about March 2027 | C (C1–C3, C4 rest, C5–C7); P9e; D; P3b; P8b; B5 | Planned |
+| **Release 3: other families** | Hosted, secure and observable; own books and own AI; billing; store apps | O; F; M2, M4 | Planned, gated |
+| Later | Play together | E | Unscheduled |
+
 ## Where things stand (2026-12-06)
 
-- **Built:** kids' own accounts linked to a parent by family code (Phase B); practice from the student's own school books at three adaptive levels, tests with portions and readiness (Phase P); the original MVP (upload and OCR, AI quizzes and flashcards via Ollama, revision hub, dark mode).
-- **Grade 3 content is complete:** 1,950 questions across 65 chapters in 6 subjects (Maths, Science, English, Hindi, Technology, Global Perspectives), checked and imported on the Mac. Art, SEL and AI Literacy books have no text to build from.
-- **First real try-out (2026-12-06):** the Grade 3 kid practised on the Mac. The right/wrong feedback, the explanations and the pages to re-read work well, and 10-question rounds are the right length. Request: timed tests for final practice (P7).
+- **Built (Release 0):** kids' own accounts linked to a parent by family code (Phase B); practice from the student's own school books at three adaptive levels, tests from pasted portions with readiness, opt-in timed mock tests with fresh questions on every retry, and a history of every round and mock answer by answer (Phase P); the original MVP (upload and OCR, AI quizzes and flashcards via Ollama, revision hub, dark mode).
+- **Content:** Grade 3 has 1,950 questions across 65 chapters in 6 subjects; Grade 6 has 1,260 questions across 42 chapters in 7 subjects (Maths, English, Geography, Global Perspectives, Physics, Biology, History). Books with no text yet (Art, SEL, AI Literacy, Grade 6 Chemistry, Computing, French and a few chapters) are waiting on the school.
+- **Try-outs (2026-12-06):** the Grade 3 kid: right/wrong feedback, explanations, pages to re-read and 10-question rounds work well; asked for timed tests (P7, done). The Grade 6 kid: all good; asked for a history to review later, retries kept with new questions, several chapters from the portions and a choice of 10/20/30 questions (P9a–d, done; portions from a photo is P9e).
 - **Product tour and feedback** (`/demo`, `docs/demo.md`): a public walk-through with sample data and a feedback form. Each phase ends with an updated tour (see "How a phase ends" below). `/architecture` shows the high-level design and answers customers' usual questions.
 - **Test accounts (dev machines only, listed on `/help`):** parent `parent1@example.com`, Grade 3 kid `e2ekid1795917279`, Grade 6 kid `e2ekid21795917664`, all in one family. To be replaced by the family's real accounts on the home host.
 - **Where it runs:** the Mac (development, the Grade 3 kid's first try-out, local emulator). The Windows home host (real Firestore, phones on home Wi-Fi) is configured on paper (`docs/home-host.md`) but not brought up yet (A2c, A3b).
@@ -50,10 +62,11 @@ Every phase finishes with the same three steps, so progress stays visible and fe
 | Who writes questions (2026-12-05) | **Gemini builds a leveled bank per chapter, once**; quizzes are served from the bank | Questions match the book's level and are checked by a second pass. No AI wait during a quiz. |
 | Where the Grade 3 kid practises before the test | **The Mac, for now** | A2c/A3b (home host) are no longer blocking. |
 | Who writes the family's banks (2026-12-06) | **Claude in Claude Code**, under the parent's own subscription | Done for all of Grade 3. Only for this family; other families need Phase F. |
-| Where book content lives (2026-12-06) | **A local folder per machine for now**, copied to the home host when banks change (`docs/home-host.md`) | Moving it to the parent's Google Drive (synced to both machines) is an option, not planned work: set `CURRICULUM_DIR` to the synced folder if copying becomes a chore. For other families, see F0. |
+| Where book content lives (2026-12-06, revised) | **The family's Google Drive, synced to each machine** (P8a), with a local folder of the same layout as the default | No copying between the Mac and the laptop. An in-app "Connect Google Drive" for any family is P8b; see also F0. |
+| Releases (2026-12-06) | **Release 0 closed; Release 1 is the MVP** (see "Releases" above) | The tour and its video are refreshed per release or phase end, not per commit (`docs/demo.md`). |
 | Showing progress to others (2026-12-06) | **A public product tour in the app (`/demo`)** with sample data, a recorded video in `docs/demo/`, and a feedback form | Every phase ends with an updated tour and a feedback triage. Feedback may hold names/contacts, so it stays in Firestore, never in git. |
 | Phone apps (2026-12-06) | **Android first, after the home host is up** (Phase M). **iPhone later**, once there's an Apple Developer account | The Android APK installs directly (sideload) and loads the home host over the LAN, so it needs A3b first. Until then, Add to Home Screen works on both. |
-| Timed tests (2026-12-06, from the first try-out) | **Build timed mock tests next** (P7) | A parent schedules a test from the portions with a time limit; the review comes at the end. Family use grades in the browser; a server-graded version comes with hosting. |
+| Timed tests (2026-12-06, from the first try-out) | **Timed mock tests, opt-in** (P7, done) | Off by default; the student or a parent adds one to a test. Practice stays the main way to prepare. Graded in the browser for family use; a server-graded version comes with hosting (Phase O). |
 | Architecture baseline (2026-12-06) | **One image, four deployment tiers; pluggable identity, AI, observability and content source** (`docs/solution-architecture.md`) | Growing to other families, regions and schools is configuration and operations work (Phase O, F), not a rewrite. Data residency is decided per regional stack. |
 | Observability (2026-12-06) | **Open standards, optional overlay** (`docker-compose.obs.yml`, OpenTelemetry later) | Uses the shared `observability-platform` on a host when it runs; a customer can point it at their own tools or leave it out. |
 
@@ -102,6 +115,13 @@ Pulled ahead of Phase C on 2026-12-05 for an upcoming Grade 3 school assessment.
   - **Scope and security:** prefer `drive.file` with the Google Picker (only what the parent picks), which avoids Google's restricted-scope security review; confirm in a spike that picking the folder grants its contents, else fall back to `drive.readonly` and plan for verification before public launch. Refresh tokens encrypted at rest per family (Secret Manager or KMS, Phase O), never sent to the browser. Only `index.json` and banks are read; PDFs and page text are never copied into the app. Rate-limited, logged, and per-family like other server routes.
   - **Later:** OneDrive or Dropbox behind the same "content source" interface; a Drive-backed writer so the skills on the Mac write straight to Drive without the desktop app.
 
+- [x] **P9. From the Grade 6 try-out (2026-12-06).** For both grades. _P9a–d shipped 2026-12-06._
+  - [x] **P9a. History to review later.** `/dashboard/history` (header icon) lists every practice round and mock test, newest first, filterable by mock or practice and by test. Each opens question by question: the answer given, the right answer, the explanation and the page. Answers given are stored with each attempt (`quiz_results.answers[].given`) from now on; older rounds show right/wrong only.
+  - [x] **P9b. Retries keep history and don't repeat.** Every attempt stays in the history, and a test card shows "N attempts: review them". A mock retry picks questions not used in earlier attempts of that test until they run out, and shuffles each question's options per attempt (`lib/mock.ts`, unit tested). Practice already avoids recently seen questions.
+  - [x] **P9c. Several chapters from the portions.** In Add a test, paste the portions (school message or sheet text) and **Find the chapters** ticks every chapter it names, by title or number ("Ch 2", "Units 3-5"), and picks the subject (`lib/portions.ts`, 5 unit tests). Ticking by hand still works.
+  - [x] **P9d. Flexible size.** The mock's start screen offers 10, 15, 20 or 30 questions (up to what the chapters have) with a suggested time, so it can match the real paper.
+  - [ ] **P9e. Portions from a photo or PDF** (Release 2): read the sheet's text (through the AI gateway, P3b) and match chapters the same way; a parent can already ask Claude with a photo.
+
 **Done when** the Grade 3 kid can open the upcoming test, practise its chapters at rising difficulty with questions from their own books, the parent can see readiness per chapter, and a timed mock test (opt-in, off by default) works end to end.
 
 ## Phase C: Curriculum-first learning (2–3 weekends)
@@ -111,7 +131,7 @@ This is the core of what the kids will use day to day. _Phase P now covers most 
 - [ ] **C1. A data-driven grade catalog.** Turn `lib/curriculum.ts` into a catalog of board → grade → subject → chapter → subtopics, with stable IDs. Derive `Grade` and `DEFAULT_SUBJECTS` from it instead of a hardcoded union, so adding a grade means adding data, not changing code.
 - [ ] **C2. Pre-extracted chapter content.** A one-off script (`scripts/build-curriculum-content.ts`) generates a short study summary, flashcards and a question bank of about 20 questions for every chapter. It stores them in a shared, read-only `curriculum_content` collection, marked `reviewed: false` until a parent spot-checks them. Kids open a chapter and can learn or quiz immediately, with no upload and no wait for the AI.
 - [ ] **C3. Deep dive (optional).** From any chapter, a kid can go deeper in three ways: pick a subtopic, type a topic name, or upload a photo of a book page or worksheet. The result is a study material attached to that chapter, so it shows up next time. This reuses the existing `/api/ocr` and `/api/generate-*` routes, now scoped by chapter.
-- [ ] **C4. History and redo.** Store every attempt with the answer to each question, not just a score. A history page lists attempts by subject and chapter. Three ways to repeat: **redo the same quiz**, **retry only the wrong answers**, or **new questions on the same chapter**. Each chapter gets a mastery level (new → practising → strong) on its card.
+- [ ] **C4. History and redo.** _Mostly done in P9a–b and P4: every attempt is stored with each answer, the history page lists and opens them, retries get new questions, and chapter cards show New / Practising / Strong. Still to do: **retry only the wrong answers** of an attempt, and redoing the exact same quiz._ Store every attempt with the answer to each question, not just a score. A history page lists attempts by subject and chapter. Three ways to repeat: **redo the same quiz**, **retry only the wrong answers**, or **new questions on the same chapter**. Each chapter gets a mastery level (new → practising → strong) on its card.
 - [ ] **C5. Weak-topic practice.** Bring missed questions back after 1, 3 and 7 days in a daily "Practice" card.
 - [ ] **C6. Installable on phones.** Check the manifest and iOS home-screen meta tags so Add to Home Screen gives a proper full-screen app. (Offline review needs a service worker, which needs HTTPS, so it waits for the Phase E Tailscale item.) Write Add to Home Screen instructions on `/help` for iOS Safari and Android Chrome.
 - [ ] **C7. Per-account daily limits** on the AI routes, to protect the home host's Ollama.
@@ -200,6 +220,9 @@ Points from tour feedback (`docs/demo.md`), without names or contacts. For each,
 | 2026-12-06 | Family try-out (Grade 3): explanations, page references and 10-question rounds work well; wants **timed tests** for final practice before exams (1) | Include | P7, next; shown in the tour's "You asked, we planned" |
 | 2026-12-06 | Developer: iPhone app needs an Apple Developer account first | Not now | M2 deferred; Android (M1) first |
 | 2026-12-06 | Family: timed tests only when the student or parent asks; mostly practice mode | Include | P7 shipped opt-in (off by default; student or parent can add one) |
+| 2026-12-06 | Grade 6 try-out: all good; keep finished tests to review later, not just at the end (1) | Include | P9a, done |
+| 2026-12-06 | Grade 6 try-out: retries keep their history and shuffle questions instead of repeating (1) | Include | P9b, done |
+| 2026-12-06 | Grade 6 try-out: a test spans several chapters; give the portions (or upload them) and choose 10/20/30 questions (1) | Include | P9c, P9d done; P9e (photo or PDF) in Release 2 |
 | 2026-12-06 | Family: load the books from Google Drive instead of copying between machines; a sign-in at setup, usable by other families too | Include | P8: Drive for desktop now (P8a), in-app Google Drive connection later (P8b); local folder stays the default |
 
 ## Related cleanup in sibling repos

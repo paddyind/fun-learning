@@ -71,7 +71,15 @@ const BOOK_NOTES: { q: string; a: string }[] = [
   },
   {
     q: "Timed mock tests (only if you want one)",
-    a: "Practice is the normal way to get ready, so tests have no timer unless you ask for one. On a test in My tests, tap \"Want a timed mock test? Add one\" and pick how many questions and minutes. Your child then sees \"Timed mock test\" on that test: a clock, no hints until it's handed in, answers can be changed, and it hands itself in when time runs out. The score, each chapter's result and the pages to re-read come at the end, and the result shows on the Family page. \"Change\" or \"Remove mock\" turns it off again.",
+    a: "Practice is the normal way to get ready, so tests have no timer unless you ask for one. On a test in My tests, tap \"Want a timed mock test? Add one\" and pick how many questions and minutes. Your child then sees \"Timed mock test\" on that test: a clock, no hints until it's handed in, answers can be changed, and it hands itself in when time runs out. The score, each chapter's result and the pages to re-read come at the end, and the result shows on the Family page. \"Change\" or \"Remove mock\" turns it off again. A retry gets new questions where the chapters have them, and the start screen lets your child pick 10, 15, 20 or 30 questions.",
+  },
+  {
+    q: "Where can my child look back at earlier rounds and tests?",
+    a: "Tap the clock icon at the top of the dashboard (My history). Every practice round and mock test is there, newest first; open one to see each question, the answer given, the right answer and the page to read again. A test's card also links to just that test's attempts.",
+  },
+  {
+    q: "A test covers several chapters. Do I tick them one by one?",
+    a: "You can, or paste the portions (the school's message or the sheet's text) into \"Paste the portions\" in Add a test and tap \"Find the chapters\". It picks the subject and ticks every chapter it names, by title or number. Check the ticks before saving.",
   },
   {
     q: "Where are the books?",

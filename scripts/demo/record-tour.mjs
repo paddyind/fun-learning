@@ -23,7 +23,7 @@ const { values: args } = parseArgs({
   },
 });
 
-const SCENES = 7; // DEMO_SCENES.length in lib/demo.ts
+const SCENES = 9; // DEMO_SCENES.length in lib/demo.ts
 const SCENE_MS = 7000; // SCENE_MS in components/demo/DemoTour.tsx
 
 const tmp = join(args.dir, ".recording");
