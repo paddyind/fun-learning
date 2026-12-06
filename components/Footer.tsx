@@ -7,6 +7,9 @@ export default function Footer() {
         <Link href="/demo" className="hover:text-brand">
           About &amp; tour
         </Link>
+        <Link href="/architecture" className="hover:text-brand">
+          How it&apos;s built
+        </Link>
         <Link href="/demo#feedback" className="hover:text-brand">
           Feedback
         </Link>

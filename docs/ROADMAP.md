@@ -12,18 +12,22 @@ The two kids use the app for real schoolwork, from a phone or a laptop browser. 
 
 - **Built:** kids' own accounts linked to a parent by family code (Phase B); practice from the student's own school books at three adaptive levels, tests with portions and readiness (Phase P); the original MVP (upload and OCR, AI quizzes and flashcards via Ollama, revision hub, dark mode).
 - **Grade 3 content is complete:** 1,950 questions across 65 chapters in 6 subjects (Maths, Science, English, Hindi, Technology, Global Perspectives), checked and imported on the Mac. Art, SEL and AI Literacy books have no text to build from.
-- **Product tour and feedback** (`/demo`, `docs/demo.md`): a public walk-through with sample data and a feedback form. Each phase ends with an updated tour (see "How a phase ends" below).
+- **First real try-out (2026-12-06):** the Grade 3 kid practised on the Mac. The right/wrong feedback, the explanations and the pages to re-read work well, and 10-question rounds are the right length. Request: timed tests for final practice (P7).
+- **Product tour and feedback** (`/demo`, `docs/demo.md`): a public walk-through with sample data and a feedback form. Each phase ends with an updated tour (see "How a phase ends" below). `/architecture` shows the high-level design and answers customers' usual questions.
+- **Test accounts (dev machines only, listed on `/help`):** parent `parent1@example.com`, Grade 3 kid `e2ekid1795917279`, Grade 6 kid `e2ekid21795917664`, all in one family. To be replaced by the family's real accounts on the home host.
 - **Where it runs:** the Mac (development, the Grade 3 kid's first try-out, local emulator). The Windows home host (real Firestore, phones on home Wi-Fi) is configured on paper (`docs/home-host.md`) but not brought up yet (A2c, A3b).
 - **Tests:** unit tests for the level logic and feedback validation (`npm test`); no end-to-end test yet (A5).
 
 ## Architecture at a glance
 
-Details in `docs/architecture.md` ("Overview").
+Full high-level design with the diagram, deployment tiers, security, data residency, availability, observability, operations and cost: `docs/solution-architecture.md`. Low-level design: `docs/architecture.md`.
 
 - **App:** one Next.js container (pages, API routes, the public tour) per host. Keycloak (`identity-platform`) and Ollama (`llm-platform`) are sibling services on the same host.
 - **Data:** Firestore holds accounts, families, profiles, progress, tests, the imported chapters and question banks, and demo feedback. The Mac uses the emulator; the home host uses real Firestore (`fun-learning-dev`, free Spark plan).
 - **Book content:** stays outside git in the parent's content pack (`CURRICULUM_DIR`, today `~/Documents/Lighthouse Curriculum` on the Mac). Banks are written there, checked, then imported into Firestore per family.
-- **Clients:** any browser on the home Wi-Fi, installable to the home screen; native Android/iPhone wrappers are Phase M.
+- **Clients:** any browser on the home Wi-Fi, installable to the home screen; an Android app is Phase M, iPhone later.
+- **Observability:** pluggable. `/api/health` plus an optional compose overlay that joins the shared `observability-platform` (logs, probe); metrics, traces and alerts in Phase O.
+- **Growth path:** one image, four tiers (family home → hosted → regional → dedicated for schools); see `solution-architecture.md` §7.
 
 ## How a phase ends
 
@@ -48,7 +52,10 @@ Every phase finishes with the same three steps, so progress stays visible and fe
 | Who writes the family's banks (2026-12-06) | **Claude in Claude Code**, under the parent's own subscription | Done for all of Grade 3. Only for this family; other families need Phase F. |
 | Where book content lives (2026-12-06) | **A local folder per machine for now**, copied to the home host when banks change (`docs/home-host.md`) | Moving it to the parent's Google Drive (synced to both machines) is an option, not planned work: set `CURRICULUM_DIR` to the synced folder if copying becomes a chore. For other families, see F0. |
 | Showing progress to others (2026-12-06) | **A public product tour in the app (`/demo`)** with sample data, a recorded video in `docs/demo/`, and a feedback form | Every phase ends with an updated tour and a feedback triage. Feedback may hold names/contacts, so it stays in Firestore, never in git. |
-| Phone apps (2026-12-06) | **Native wrappers after the home host is up** (Phase M) | They load the home host over the LAN, so they need A3b first; until then, Add to Home Screen works. |
+| Phone apps (2026-12-06) | **Android first, after the home host is up** (Phase M). **iPhone later**, once there's an Apple Developer account | The Android APK installs directly (sideload) and loads the home host over the LAN, so it needs A3b first. Until then, Add to Home Screen works on both. |
+| Timed tests (2026-12-06, from the first try-out) | **Build timed mock tests next** (P7) | A parent schedules a test from the portions with a time limit; the review comes at the end. Family use grades in the browser; a server-graded version comes with hosting. |
+| Architecture baseline (2026-12-06) | **One image, four deployment tiers; pluggable identity, AI, observability and content source** (`docs/solution-architecture.md`) | Growing to other families, regions and schools is configuration and operations work (Phase O, F), not a rewrite. Data residency is decided per regional stack. |
+| Observability (2026-12-06) | **Open standards, optional overlay** (`docker-compose.obs.yml`, OpenTelemetry later) | Uses the shared `observability-platform` on a host when it runs; a customer can point it at their own tools or leave it out. |
 
 ## Phase A: Family-ready foundation (about 1 weekend)
 
@@ -88,8 +95,14 @@ Pulled ahead of Phase C on 2026-12-05 for an upcoming Grade 3 school assessment.
 - [x] **P4. Adaptive practice.** _Shipped 2026-12-05 (`/dashboard/practice`, `lib/adaptive.ts` with 10 unit tests). Skill-level stats are stored but only shown as "Read these again" at the end of a round; a per-skill view for parents is still to do._ About 10 questions per session, starting at the chapter's current level. 2 right in a row moves up, 2 wrong moves down and shows the explanation and the page to re-read. Every answer is stored (the core of C4), and mastery is shown per chapter and per skill. The level logic is a pure function with unit tests.
 - [x] **P5. Assessments.** _Shipped 2026-12-05 (`/dashboard/assessments`): portions entered in the app, countdown, readiness, mixed test practice; `npm run tests:pending` hands missing chapters to the question-bank workflow. Not yet: leaning practice towards weak skills (it mixes evenly) and page ranges as structured data (they're free-text notes)._ A parent or kid creates one: name, subject, date, and chapters (with optional page ranges) from the portions sheet. The dashboard shows a countdown and a readiness bar per chapter, and "Practise for this test" mixes those chapters, leaning towards weak skills. Any chapter can also be practised on its own.
 - [ ] **P6. Grade 6:** run the skill for the Grade 6 student, build banks, and check the levels against their books.
+- [ ] **P7. Timed mock tests** (asked for after the first try-out, 2026-12-06). For the last days before an exam:
+  - A parent creates a mock test from an existing test's portions: number of questions (e.g. 20), time limit (e.g. 30 minutes), mix of levels, and when it opens and closes (or "any time" for repeatable final practice).
+  - The kid sees it on the dashboard when it opens. During the test: a visible timer, no hints or explanations, answers can be changed, and it submits itself when time runs out.
+  - At the end: score, time taken, per-chapter breakdown, then the explanations and pages to re-read. Results feed chapter progress and the Family page like a practice round.
+  - Data: `mock_tests` (settings, linked to the assessment) and `mock_attempts` (answers, timings), access following the profile. Only a guardian can create or change a mock test.
+  - Family use grades in the browser (the bank is readable by the family). A server-graded version that never sends answers early comes with hosting (Phase O).
 
-**Done when** the Grade 3 kid can open the upcoming test, practise its chapters at rising difficulty with questions from their own books, and the parent can see readiness per chapter.
+**Done when** the Grade 3 kid can open the upcoming test, practise its chapters at rising difficulty with questions from their own books, the parent can see readiness per chapter, and a parent-scheduled timed mock test works end to end.
 
 ## Phase C: Curriculum-first learning (2–3 weekends)
 
@@ -113,16 +126,33 @@ This is the core of what the kids will use day to day. _Phase P now covers most 
 
 **Done when** both kids switch grades in one tap and their old progress is still there.
 
-## Phase M: Phone apps (after the home host)
+## Phase M: Phone apps (Android after the home host; iPhone later)
 
 The kids switch between a phone, a tablet and a laptop with the same account and progress. That already works in the browser once the home host is up (progress lives in Firestore per account, not per device); native apps make it feel like an app and open straight into it. The Capacitor wrapper and a manual CI workflow exist (`docs/mobile.md`).
 
 - [ ] **M1. Android, sideloaded.** Run **Mobile build (manual)** with `server_url=http://<home-host>:3000`, download the APK and install it (allow "install unknown apps"). The CI APK is signed with a throwaway debug key, so uninstall before installing a newer one; a fixed debug keystore in a repo secret would allow in-place updates. Check that Keycloak's sign-in page (port 3510) opens inside the app: Capacitor sends other hosts to the system browser unless they're in `server.allowNavigation`, so add the Keycloak host there if it does.
-- [ ] **M2. iPhone/iPad for the family.** Needs full Xcode on the Mac. Free route: sign with your own Apple ID and install from Xcode onto the device (the app expires after 7 days and is re-installed from Xcode). Paid route: Apple Developer Program ($99/yr) for TestFlight. Either way, allow the plain-HTTP LAN address (an App Transport Security exception) and check the Keycloak sign-in in the WebView. The CI job today builds only for the simulator.
+- [ ] **M2. iPhone/iPad (later: needs an Apple Developer account first).** Needs full Xcode on the Mac. Free route: sign with your own Apple ID and install from Xcode onto the device (the app expires after 7 days and is re-installed from Xcode). Paid route: Apple Developer Program ($99/yr) for TestFlight. Either way, allow the plain-HTTP LAN address (an App Transport Security exception) and check the Keycloak sign-in in the WebView. The CI job today builds only for the simulator.
 - [ ] **M3. Device-switch test:** same kid account on the laptop browser, the phone app and the tablet; finish a round on one and see it on the others.
 - [ ] **M4. Store-ready builds (later, with F7):** release keystore and Apple signing in CI secrets, HTTPS URL (Phase E's Tailscale or F8's cloud host), Play Console / App Store listings with children's-privacy declarations.
 
-**Done when** the Grade 3 kid installs the app on a phone and a tablet, signs in once on each, and sees the same progress everywhere at home.
+**Done when** the Grade 3 kid installs the Android app on a phone and a tablet, signs in once on each, and sees the same progress everywhere at home (M1 + M3). M2 and M4 follow when the developer account and hosting exist.
+
+## Phase O: Production readiness (before hosting other families)
+
+What an operator or a school will ask about before trusting the app with their children's data. Design and targets in `docs/solution-architecture.md` (§§3, 9–15); this phase makes them real. Gates F8 (cloud hosting).
+
+- [x] **O1. Health and pluggable observability.** `GET /api/health` (liveness, and `?ready=1` for Firestore and Keycloak), `docker-compose.obs.yml` joins the shared `observability-platform` (blackbox probe target `fun-learning`), logs via Promtail. _Done 2026-12-06._
+- [ ] **O2. Telemetry:** structured JSON logs with request ids and no child data; OpenTelemetry traces and RED metrics per route; dashboards.
+- [ ] **O3. SLOs and alerts:** availability 99.5%, practice p95 < 800 ms, AI p95 < 15 s, daily backup success; alert routing.
+- [ ] **O4. Security hardening:** move secrets from Docker build args to runtime env (they're visible in the image history today); security headers (CSP, HSTS, frame-ancestors); Dependabot, image scanning and CodeQL in CI; Firestore rules tests in CI.
+- [ ] **O5. Backup and restore:** A6 for the home host; Firestore PITR and daily backups when hosted; a monthly restore drill.
+- [ ] **O6. Infrastructure as code:** Terraform for a regional stack (app, Keycloak + Postgres HA, Firestore, secrets, edge), staging and production.
+- [ ] **O7. Release safety:** tagged images, staged rollout, automatic rollback on failed health checks, the end-to-end smoke test (A5) as a gate.
+- [ ] **O8. Privacy flows:** verifiable parental consent at family creation, a parent's export and delete for the family, retention limits, privacy notice; DPIA before the first outside family. (India's DPDP Act, COPPA, GDPR/UK Children's Code; get legal advice.)
+- [ ] **O9. Runbooks and support:** incident response, restore, key rotation, account recovery, data requests; a status page.
+- [ ] **O10. Load test** of a practice round at 10× the pilot's expected peak.
+
+**Done when** a reviewer can walk through `solution-architecture.md` and find every "Planned" control for Tier 1 either live or consciously deferred.
 
 ## Phase F: AI options and billing (planned, gated)
 
@@ -146,7 +176,7 @@ Principles:
 - [ ] **F5. Bring your own AI:** "Connect OpenRouter" (one sign-in covers Claude, Gemini, Grok, GPT on the family's own credit), then direct API keys per provider. Keys are encrypted on the server, write-only in the UI (last 4 characters shown), deletable, and only used server-side.
 - [ ] **F6. Usage page for parents:** used vs. remaining per task, monthly estimate, and a link to the provider's billing page for their own key.
 - [ ] **F7. Native in-app purchases** (Apple and Google billing, e.g. via RevenueCat) when native apps ship. Purchases and keys are parent-only; parental consent for children's data (India's data-protection law, COPPA).
-- [ ] **F8. Cloud hosting** for other families (Phase E's cloud VM item, pulled into this phase).
+- [ ] **F8. Cloud hosting** for other families (Phase E's cloud VM item, pulled into this phase): Tier 1 in `solution-architecture.md` §7, after Phase O. Regional stacks (Tier 2) and dedicated school deployments (Tier 3) follow demand.
 
 **Done when** a new family can pick "Included", "Connect OpenRouter" or "Own key", see their usage, and buy more, with question quality checked the same way whatever they choose.
 
@@ -167,7 +197,8 @@ Points from tour feedback (`docs/demo.md`), without names or contacts. For each,
 
 | Date | Point (how many raised it) | Decision | Where it went |
 |---|---|---|---|
-| _No feedback yet: the first round starts with the December 2026 tour._ | | | |
+| 2026-12-06 | Family try-out (Grade 3): explanations, page references and 10-question rounds work well; wants **timed tests** for final practice before exams (1) | Include | P7, next; shown in the tour's "You asked, we planned" |
+| 2026-12-06 | Developer: iPhone app needs an Apple Developer account first | Not now | M2 deferred; Android (M1) first |
 
 ## Related cleanup in sibling repos
 

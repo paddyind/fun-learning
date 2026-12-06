@@ -12,10 +12,12 @@ A one-minute, public walk-through of what Fun Learning does, what's next, and a 
 | Video | `docs/demo/fun-learning-tour.webm` (+ `.png` poster) | About 1 minute, 1280×720. Opens in any browser (drag it in) or VLC. For sharing outside the home Wi-Fi. |
 | Feedback form | `/demo#feedback` | Role, 1–5 usefulness, thumbs up/down per planned item, willingness to pay, likes, gaps, optional name and contact. |
 | Feedback store | Firestore `demo_feedback` | Written by `/api/demo-feedback` (rate-limited, honeypot against bots). Clients can't read it. Names and contacts stay here, **never in git**. |
+| How it's built | `/architecture` (no sign-in) | The high-level diagram (`public/architecture/hld.svg`), the four ways to run it, and customers' usual questions (security, privacy, residency, uptime, monitoring, cost). Linked from the tour and the footer. Full detail: `docs/solution-architecture.md`. |
 | Feedback summary | `npm run -s feedback:list` | Markdown: counts, average rating, votes per planned item (sorted), comments. Names and contacts only with `--contacts`. |
 
 ## Showing the demo
 
+- **For a technical audience,** follow the tour with `/architecture` (or the diagram full screen at `/architecture/hld.svg`).
 - **On the Mac:** open `http://localhost:3000/demo` and press **Play tour**, or open `/demo?play=1`. Feedback goes into the Mac's emulator (kept across restarts).
 - **On the home host** (once it's up): `http://<home-host>:3000/demo` from any phone or laptop on the home Wi-Fi. Feedback goes into real Firestore, so it's there for good. Prefer this for showing other people.
 - **Away from home:** send the video. Anyone can open the `.webm` file in a browser.
@@ -41,7 +43,8 @@ Run `npm run -s feedback:list` on the machine whose app collected the feedback (
    node scripts/demo/record-tour.mjs                               # writes docs/demo/fun-learning-tour.webm + .png
    ```
    To keep earlier videos, pass `--name fun-learning-tour-<edition>`; otherwise the file is replaced and git history keeps the old one. Keep it short: GitHub doesn't play `.webm` inline, and every version stays in the repo history (about 6 MB per minute at 1280×720), so replace the file rather than adding one per phase unless an old one is worth keeping.
-4. Commit, push, and update the home host (`docs/home-host.md` → "Updating the home host").
+4. **Refresh the architecture view:** move statuses in `scripts/architecture/build-hld.py` (live / next / planned) and the badges in `app/architecture/page.tsx`, then `python3 scripts/architecture/build-hld.py public/architecture/hld.svg`. Update `docs/solution-architecture.md` where a "Planned" became real.
+5. Commit, push, and update the home host (`docs/home-host.md` → "Updating the home host").
 
 ## Privacy
 

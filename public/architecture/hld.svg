@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1110" viewBox="0 0 1680 1110" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Fun Learning high-level architecture</title>
+<desc id="d">Channels, edge, application tier, platform services and data, with the offline content pipeline and cross-cutting concerns. Each component is marked live, next or planned.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0f172a" flood-opacity="0.10"/></filter></defs>
+<rect width="1680" height="1110" fill="#ffffff"/>
+<rect x="0" y="0" width="1680" height="6" fill="#6366f1"/>
+<text x="30" y="50" font-size="26" font-weight="700" fill="#0f172a">Fun Learning · High-Level Architecture</text>
+<text x="30" y="76" font-size="14" fill="#475569">Container view (C4 level 2), target state with today's status · December 2026 · details in docs/solution-architecture.md</text>
+<rect x="1170" y="34" width="16" height="16" rx="3" fill="#fff" stroke="#16a34a" stroke-width="2"/><rect x="1170" y="34" width="5" height="16" fill="#16a34a"/>
+<text x="1192" y="47" font-size="12.5" fill="#334155">Live today</text>
+<rect x="1265" y="34" width="16" height="16" rx="3" fill="#fff" stroke="#d97706" stroke-width="2"/><rect x="1265" y="34" width="5" height="16" fill="#d97706"/>
+<text x="1287" y="47" font-size="12.5" fill="#334155">Next</text>
+<rect x="1360" y="34" width="16" height="16" rx="3" fill="#fff" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/><rect x="1360" y="34" width="5" height="16" fill="#64748b"/>
+<text x="1382" y="47" font-size="12.5" fill="#334155">Planned</text>
+<line x1="1460" y1="42" x2="1500" y2="42" stroke="#475569" stroke-width="1.6" marker-end="url(#ar)"/><text x="1506" y="47" font-size="12.5" fill="#334155">request</text>
+<line x1="1460" y1="66" x2="1500" y2="66" stroke="#475569" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="1506" y="71" font-size="12.5" fill="#334155">batch / async</text>
+<rect x="30" y="100" width="240" height="710" rx="14" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<circle cx="52" cy="124" r="11" fill="#c7d2fe"/><text x="52" y="128.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">1</text>
+<text x="70" y="129" font-size="15" font-weight="700" fill="#1e293b">Channels</text>
+<rect x="300" y="100" width="210" height="710" rx="14" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+<circle cx="322" cy="124" r="11" fill="#bae6fd"/><text x="322" y="128.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">2</text>
+<text x="340" y="129" font-size="15" font-weight="700" fill="#1e293b">Edge &amp; access</text>
+<rect x="540" y="100" width="450" height="710" rx="14" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+<circle cx="562" cy="124" r="11" fill="#ddd6fe"/><text x="562" y="128.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">3</text>
+<text x="580" y="129" font-size="15" font-weight="700" fill="#1e293b">Application · Next.js container (stateless)</text>
+<rect x="1020" y="100" width="310" height="710" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+<circle cx="1042" cy="124" r="11" fill="#a7f3d0"/><text x="1042" y="128.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">4</text>
+<text x="1060" y="129" font-size="15" font-weight="700" fill="#1e293b">Platform services</text>
+<rect x="1360" y="100" width="290" height="710" rx="14" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+<circle cx="1382" cy="124" r="11" fill="#fed7aa"/><text x="1382" y="128.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">5</text>
+<text x="1400" y="129" font-size="15" font-weight="700" fill="#1e293b">Data &amp; content</text>
+<g filter="url(#sh)"><rect x="42" y="150" width="216" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="42" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="56" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Student · web / PWA</text>
+<text x="56" y="193" font-size="11.5" fill="#475569">Phones, tablets, laptops</text>
+<rect x="211.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="230.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="42" y="224" width="216" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="42" y="232" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="56" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Parent · web / PWA</text>
+<text x="56" y="267" font-size="11.5" fill="#475569">Family page, tests, books</text>
+<rect x="211.6" y="216" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="230.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="42" y="298" width="216" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
+<rect x="42" y="306" width="4" height="42" rx="2" fill="#d97706"/>
+<text x="56" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Android app</text>
+<text x="56" y="341" font-size="11.5" fill="#475569">Capacitor wrapper, sideloaded APK</text>
+<rect x="211.6" y="290" width="38.4" height="16" rx="8" fill="#d97706"/><text x="230.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
+<g filter="url(#sh)"><rect x="42" y="372" width="216" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="42" y="380" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="56" y="396" font-size="13.5" font-weight="700" fill="#0f172a">iPhone / iPad app</text>
+<text x="56" y="415" font-size="11.5" fill="#475569">After the Apple developer account</text>
+<rect x="191.8" y="364" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="220.9" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="42" y="446" width="216" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="42" y="454" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="56" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Teacher / school admin</text>
+<text x="56" y="489" font-size="11.5" fill="#475569">Class view, roster sync</text>
+<rect x="191.8" y="438" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="220.9" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="42" y="520" width="216" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="42" y="528" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="56" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Visitors</text>
+<text x="56" y="563" font-size="11.5" fill="#475569">Product tour, feedback, how it's built</text>
+<rect x="211.6" y="512" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="230.8" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="42" y="594" width="216" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="42" y="602" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="56" y="618" font-size="13.5" font-weight="700" fill="#0f172a">Mobile + desktop browsers</text>
+<text x="56" y="637" font-size="11.5" fill="#475569">Light and dark, 44px+ tap targets</text>
+<rect x="211.6" y="586" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="230.8" y="597.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="42" y="668" width="216" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="42" y="676" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="56" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Parent's computer</text>
+<text x="56" y="711" font-size="11.5" fill="#475569">Runs the content pipeline (below)</text>
+<rect x="211.6" y="660" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="230.8" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="312" y="150" width="186" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="312" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="326" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Home Wi-Fi (LAN)</text>
+<text x="326" y="193" font-size="11.5" fill="#475569">home-host:3000, today</text>
+<rect x="451.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="470.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="312" y="224" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="312" y="232" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="326" y="248" font-size="13.5" font-weight="700" fill="#0f172a">DNS + managed TLS</text>
+<text x="326" y="267" font-size="11.5" fill="#475569">HTTPS everywhere, HSTS</text>
+<rect x="431.8" y="216" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="312" y="298" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="312" y="306" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="326" y="322" font-size="13.5" font-weight="700" fill="#0f172a">WAF &amp; rate limiting</text>
+<text x="326" y="341" font-size="11.5" fill="#475569">OWASP rules, bots, DDoS</text>
+<rect x="431.8" y="290" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="312" y="372" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="312" y="380" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="326" y="396" font-size="13.5" font-weight="700" fill="#0f172a">CDN</text>
+<text x="326" y="415" font-size="11.5" fill="#475569">Static assets, fonts, video</text>
+<rect x="431.8" y="364" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="312" y="446" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="312" y="454" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="326" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Private access</text>
+<text x="326" y="489" font-size="11.5" fill="#475569">Tailscale, family only</text>
+<rect x="431.8" y="438" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="312" y="520" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="312" y="528" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="326" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Load balancer</text>
+<text x="326" y="563" font-size="11.5" fill="#475569">Multi-zone, health-checked</text>
+<rect x="431.8" y="512" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="312" y="594" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="312" y="602" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="326" y="618" font-size="13.5" font-weight="700" fill="#0f172a">Regional routing</text>
+<text x="326" y="637" font-size="11.5" fill="#475569">Pin tenants to a region</text>
+<rect x="431.8" y="586" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="597.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="312" y="668" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="312" y="676" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="326" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Status page</text>
+<text x="326" y="711" font-size="11.5" fill="#475569">Uptime and incidents</text>
+<rect x="431.8" y="660" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="1032" y="150" width="286" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1032" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1046" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Identity · Keycloak</text>
+<text x="1046" y="193" font-size="11.5" fill="#475569">OIDC, brute-force guard, realm per app</text>
+<rect x="1271.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1290.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1032" y="224" width="286" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="1032" y="232" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="1046" y="248" font-size="13.5" font-weight="700" fill="#0f172a">School / work sign-in</text>
+<text x="1046" y="267" font-size="11.5" fill="#475569">Google, Microsoft federation (SSO)</text>
+<rect x="1251.8" y="216" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1280.9" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="1032" y="298" width="286" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1032" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1046" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Local AI · Ollama</text>
+<text x="1046" y="341" font-size="11.5" fill="#475569">llm-platform, no per-token cost</text>
+<rect x="1271.6" y="290" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1290.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1032" y="372" width="286" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
+<rect x="1032" y="380" width="4" height="42" rx="2" fill="#d97706"/>
+<text x="1046" y="396" font-size="13.5" font-weight="700" fill="#0f172a">Cloud AI providers</text>
+<text x="1046" y="415" font-size="11.5" fill="#475569">Gemini opt-in today; Claude, OpenRouter</text>
+<rect x="1271.6" y="364" width="38.4" height="16" rx="8" fill="#d97706"/><text x="1290.8" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
+<g filter="url(#sh)"><rect x="1032" y="446" width="286" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="1032" y="454" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="1046" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Jobs &amp; scheduler</text>
+<text x="1046" y="489" font-size="11.5" fill="#475569">Bank builds, reminders, exports</text>
+<rect x="1251.8" y="438" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1280.9" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="1032" y="520" width="286" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="1032" y="528" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="1046" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Notifications</text>
+<text x="1046" y="563" font-size="11.5" fill="#475569">Test reminders to parents</text>
+<rect x="1251.8" y="512" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1280.9" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="1032" y="594" width="286" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="1032" y="602" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="1046" y="618" font-size="13.5" font-weight="700" fill="#0f172a">Payments</text>
+<text x="1046" y="637" font-size="11.5" fill="#475569">Stripe on web, app-store billing</text>
+<rect x="1251.8" y="586" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1280.9" y="597.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="1032" y="668" width="286" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1032" y="676" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1046" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Mail (Mailpit / SMTP)</text>
+<text x="1046" y="711" font-size="11.5" fill="#475569">Account mail, via identity-platform</text>
+<rect x="1271.6" y="660" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1290.8" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1372" y="150" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1372" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1386" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Firestore</text>
+<text x="1386" y="193" font-size="11.5" fill="#475569">Per-family documents, rules deny by default</text>
+<rect x="1591.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1372" y="224" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1372" y="232" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1386" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Identity store · Postgres</text>
+<text x="1386" y="267" font-size="11.5" fill="#475569">Keycloak users and sessions</text>
+<rect x="1591.6" y="216" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1372" y="298" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1372" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1386" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Content pack</text>
+<text x="1386" y="341" font-size="11.5" fill="#475569">Books, page text, banks; never in git</text>
+<rect x="1591.6" y="290" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1372" y="372" width="266" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="1372" y="380" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="1386" y="396" font-size="13.5" font-weight="700" fill="#0f172a">Family's Google Drive</text>
+<text x="1386" y="415" font-size="11.5" fill="#475569">drive.file: only files the parent picks</text>
+<rect x="1571.8" y="364" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1600.9" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="1372" y="446" width="266" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
+<rect x="1372" y="454" width="4" height="42" rx="2" fill="#d97706"/>
+<text x="1386" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Backups</text>
+<text x="1386" y="489" font-size="11.5" fill="#475569">JSON export (next), then PITR + daily</text>
+<rect x="1591.6" y="438" width="38.4" height="16" rx="8" fill="#d97706"/><text x="1610.8" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
+<g filter="url(#sh)"><rect x="1372" y="520" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1372" y="528" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1386" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Secrets</text>
+<text x="1386" y="563" font-size="11.5" fill="#475569">One .env per host; Secret Manager later</text>
+<rect x="1591.6" y="512" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1372" y="594" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1372" y="602" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="1386" y="618" font-size="13.5" font-weight="700" fill="#0f172a">Feedback store</text>
+<text x="1386" y="637" font-size="11.5" fill="#475569">demo_feedback, server-only</text>
+<rect x="1591.6" y="586" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="597.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="1372" y="668" width="266" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="1372" y="676" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="1386" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Usage ledger</text>
+<text x="1386" y="711" font-size="11.5" fill="#475569">ai_usage per family, for limits and billing</text>
+<rect x="1571.8" y="660" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1600.9" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="552" y="150" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="552" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="566" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Web UI · App Router</text>
+<text x="566" y="193" font-size="11.5" fill="#475569">SSR pages, design system</text>
+<rect x="712.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="731.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="552" y="224" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="552" y="232" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="566" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Practice engine</text>
+<text x="566" y="267" font-size="11.5" fill="#475569">Adaptive levels, page refs</text>
+<rect x="712.6" y="216" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="731.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="552" y="298" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="552" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="566" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Tests &amp; readiness</text>
+<text x="566" y="341" font-size="11.5" fill="#475569">Portions, countdown, mix</text>
+<rect x="712.6" y="290" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="731.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="552" y="372" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
+<rect x="552" y="380" width="4" height="42" rx="2" fill="#d97706"/>
+<text x="566" y="396" font-size="13.5" font-weight="700" fill="#0f172a">Timed mock tests</text>
+<text x="566" y="415" font-size="11.5" fill="#475569">Scheduled, timer, review</text>
+<rect x="712.6" y="364" width="38.4" height="16" rx="8" fill="#d97706"/><text x="731.8" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
+<g filter="url(#sh)"><rect x="552" y="446" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="552" y="454" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="566" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Family &amp; roles</text>
+<text x="566" y="489" font-size="11.5" fill="#475569">Codes, guardians, learners</text>
+<rect x="712.6" y="438" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="731.8" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="552" y="520" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="552" y="528" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="566" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Revision hub</text>
+<text x="566" y="563" font-size="11.5" fill="#475569">Strong and weak topics</text>
+<rect x="712.6" y="512" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="731.8" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="552" y="594" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="552" y="602" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="566" y="618" font-size="13.5" font-weight="700" fill="#0f172a">Tour &amp; feedback API</text>
+<text x="566" y="637" font-size="11.5" fill="#475569">Rate-limited, honeypot</text>
+<rect x="712.6" y="586" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="731.8" y="597.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="552" y="668" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="552" y="676" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="566" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Grade catalog</text>
+<text x="566" y="711" font-size="11.5" fill="#475569">Boards, grades, move up</text>
+<rect x="692.8" y="660" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="721.9" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="771.0" y="150" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="771.0" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="785.0" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Auth · NextAuth OIDC</text>
+<text x="785.0" y="193" font-size="11.5" fill="#475569">Code flow, session cookie</text>
+<rect x="931.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="950.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="771.0" y="224" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="771.0" y="232" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="785.0" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Token bridge</text>
+<text x="785.0" y="267" font-size="11.5" fill="#475569">Keycloak id → Firebase</text>
+<rect x="931.6" y="216" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="950.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="771.0" y="298" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="771.0" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="785.0" y="322" font-size="13.5" font-weight="700" fill="#0f172a">AI routes</text>
+<text x="785.0" y="341" font-size="11.5" fill="#475569">OCR, quiz, flashcards</text>
+<rect x="931.6" y="290" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="950.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="771.0" y="372" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="771.0" y="380" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="785.0" y="396" font-size="13.5" font-weight="700" fill="#0f172a">AI gateway</text>
+<text x="785.0" y="415" font-size="11.5" fill="#475569">Model registry, metering</text>
+<rect x="911.8" y="364" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="940.9" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="771.0" y="446" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="771.0" y="454" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="785.0" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Access checks</text>
+<text x="785.0" y="489" font-size="11.5" fill="#475569">Ownership on every route</text>
+<rect x="931.6" y="438" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="950.8" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="771.0" y="520" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="771.0" y="528" width="4" height="42" rx="2" fill="#16a34a"/>
+<text x="785.0" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Health &amp; telemetry</text>
+<text x="785.0" y="563" font-size="11.5" fill="#475569">/api/health; OTel next</text>
+<rect x="931.6" y="512" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="950.8" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
+<g filter="url(#sh)"><rect x="771.0" y="594" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="771.0" y="602" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="785.0" y="618" font-size="13.5" font-weight="700" fill="#0f172a">Admin &amp; tenancy</text>
+<text x="785.0" y="637" font-size="11.5" fill="#475569">Schools, plans, quotas</text>
+<rect x="911.8" y="586" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="940.9" y="597.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="771.0" y="668" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="771.0" y="676" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="785.0" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Data rights</text>
+<text x="785.0" y="711" font-size="11.5" fill="#475569">Export and delete a family</text>
+<rect x="911.8" y="660" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="940.9" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<line x1="271" y1="455" x2="297" y2="455" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="511" y1="455" x2="537" y2="455" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="991" y1="455" x2="1017" y2="455" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="1331" y1="455" x2="1357" y2="455" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="42" y1="752" x2="1638" y2="752" stroke="#e2e8f0"/>
+<text x="150" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Browsers &amp; apps over HTTPS (LAN today)</text>
+<text x="405" y="780" font-size="11.5" fill="#475569" text-anchor="middle">TLS, WAF, CDN at the edge</text>
+<text x="765" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Client SDK checked by rules · Admin SDK checked in code</text>
+<text x="1175" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Keycloak OIDC · AI through one gateway</text>
+<text x="1505" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Encrypted at rest · region pinned</text>
+<rect x="30" y="830" width="1620" height="104" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="50" y="857" font-size="15" font-weight="700" fill="#1e293b">Content pipeline</text><text x="190" y="857" font-size="12" fill="#475569">offline, run by the parent per grade; no AI on the quiz path</text>
+<path d="M50 870 h231 l14 22 l-14 22 h-231 l0 -22 z" fill="#ffffff" stroke="#94a3b8"/>
+<text x="62" y="889" font-size="13" font-weight="700" fill="#0f172a">School books</text><text x="62" y="906" font-size="11" fill="#475569">Portal PDFs, own child only</text>
+<path d="M317 870 h231 l14 22 l-14 22 h-231 l14 -22 z" fill="#ffffff" stroke="#94a3b8"/>
+<text x="339" y="889" font-size="13" font-weight="700" fill="#0f172a">Extract &amp; OCR</text><text x="339" y="906" font-size="11" fill="#475569">Page text, Hindi OCR</text>
+<path d="M584 870 h231 l14 22 l-14 22 h-231 l14 -22 z" fill="#ffffff" stroke="#94a3b8"/>
+<text x="606" y="889" font-size="13" font-weight="700" fill="#0f172a">Write leveled bank</text><text x="606" y="906" font-size="11" fill="#475569">3 levels × 10 per chapter</text>
+<path d="M851 870 h231 l14 22 l-14 22 h-231 l14 -22 z" fill="#ffffff" stroke="#94a3b8"/>
+<text x="873" y="889" font-size="13" font-weight="700" fill="#0f172a">bank:check</text><text x="873" y="906" font-size="11" fill="#475569">Options, dupes, wording</text>
+<path d="M1118 870 h231 l14 22 l-14 22 h-231 l14 -22 z" fill="#ffffff" stroke="#94a3b8"/>
+<text x="1140" y="889" font-size="13" font-weight="700" fill="#0f172a">bank:import</text><text x="1140" y="906" font-size="11" fill="#475569">Per family, replace by id</text>
+<path d="M1372 870 h231 l14 22 l-14 22 h-231 l14 -22 z" fill="#ffffff" stroke="#94a3b8"/>
+<text x="1394" y="889" font-size="13" font-weight="700" fill="#0f172a">Firestore</text><text x="1394" y="906" font-size="11" fill="#475569">chapters + banks</text>
+<path d="M1492 870 V812" stroke="#475569" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#ar)"/>
+<text x="30" y="956" font-size="15" font-weight="700" fill="#1e293b">Cross-cutting</text>
+<rect x="30.0" y="970" width="390.0" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#sh)"/><rect x="30.0" y="970" width="390.0" height="5" rx="2" fill="#0ea5e9"/>
+<text x="46.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">Observability · pluggable</text><text x="46.0" y="1022" font-size="12" fill="#475569">OpenTelemetry, Prometheus, Loki, Tempo,</text><text x="46.0" y="1040" font-size="12" fill="#475569">Grafana, or the customer's own stack</text>
+<rect x="440.0" y="970" width="390.0" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#sh)"/><rect x="440.0" y="970" width="390.0" height="5" rx="2" fill="#6366f1"/>
+<text x="456.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">Security &amp; privacy</text><text x="456.0" y="1022" font-size="12" fill="#475569">OIDC, deny-by-default rules, server checks;</text><text x="456.0" y="1040" font-size="12" fill="#475569">no child email, photos never stored</text>
+<rect x="850.0" y="970" width="390.0" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#sh)"/><rect x="850.0" y="970" width="390.0" height="5" rx="2" fill="#22c55e"/>
+<text x="866.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">CI/CD &amp; quality</text><text x="866.0" y="1022" font-size="12" fill="#475569">GitHub Actions: lint, types, tests, build,</text><text x="866.0" y="1040" font-size="12" fill="#475569">image; mobile builds on demand</text>
+<rect x="1260.0" y="970" width="390.0" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#sh)"/><rect x="1260.0" y="970" width="390.0" height="5" rx="2" fill="#f97316"/>
+<text x="1276.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">Environments</text><text x="1276.0" y="1022" font-size="12" fill="#475569">Dev (emulators) · home host ·</text><text x="1276.0" y="1040" font-size="12" fill="#475569">cloud region(s) with the same image</text>
+</svg>

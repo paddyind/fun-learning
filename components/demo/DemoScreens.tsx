@@ -241,8 +241,8 @@ function Family() {
 
 function Roadmap() {
   const next = [
-    { icon: Sparkles, text: "Grade 6 books and moving up a grade" },
-    { icon: Smartphone, text: "Android and iPhone apps" },
+    { icon: Sparkles, text: "Timed mock tests, Grade 6 books" },
+    { icon: Smartphone, text: "An Android app, then iPhone" },
     { icon: TrendingUp, text: "Review reminders and per-skill insights" },
     { icon: Rocket, text: "Other families: own books, own AI, clear costs" },
   ];

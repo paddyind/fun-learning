@@ -87,6 +87,13 @@ const BOOK_NOTES: { q: string; a: string }[] = [
   },
 ];
 
+// The identity-platform realm's test users (dev machines only, see below).
+const TEST_ACCOUNTS = [
+  { who: "Parent (Parent One)", username: "parent1@example.com", password: "parent12345" },
+  { who: "Grade 3 kid (Kiddo)", username: "e2ekid1795917279", password: "kiddo12345" },
+  { who: "Grade 6 kid (Sunny)", username: "e2ekid21795917664", password: "sunny12345" },
+];
+
 export default function HelpPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-6 py-12">
@@ -111,26 +118,32 @@ export default function HelpPage() {
       </Link>
 
       {/* Dev machines only (emulator mode): the identity-platform realm's
-          pre-imported test user. Hidden on the home host, which uses real
-          Firebase and real family accounts. */}
+          test users (realms/fun-learning-realm.json). Hidden on the home host,
+          which uses real Firebase and real family accounts. */}
       {env.useFirebaseEmulators && (
         <div className="mt-6 rounded-3xl border-2 border-dashed border-brand/40 bg-brand-light/10 p-5">
           <div className="flex items-center gap-2 text-brand">
             <KeyRound size={20} />
-            <h2 className="font-heading text-lg font-bold text-foreground">Developer test account</h2>
+            <h2 className="font-heading text-lg font-bold text-foreground">Developer test accounts</h2>
           </div>
-          <dl className="mt-3 space-y-1 rounded-2xl bg-surface p-4 font-mono text-sm ring-1 ring-line">
-            <div className="flex justify-between">
-              <dt className="text-muted">Email</dt>
-              <dd className="font-semibold text-foreground">parent1@example.com</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-muted">Password</dt>
-              <dd className="font-semibold text-foreground">parent12345</dd>
-            </div>
-          </dl>
+          <div className="mt-3 space-y-3">
+            {TEST_ACCOUNTS.map((a) => (
+              <dl key={a.username} className="space-y-1 rounded-2xl bg-surface p-4 text-sm ring-1 ring-line">
+                <p className="font-heading font-bold text-foreground">{a.who}</p>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">{a.username.includes("@") ? "Email" : "Username"}</dt>
+                  <dd className="break-all font-mono font-semibold text-foreground">{a.username}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Password</dt>
+                  <dd className="font-mono font-semibold text-foreground">{a.password}</dd>
+                </div>
+              </dl>
+            ))}
+          </div>
           <p className="mt-2 text-xs text-muted">
-            Needs the sibling <code>identity-platform</code> project running (<code>cm up identity-platform</code>).
+            All three are in the same family (code on the parent&apos;s Family page). Needs the sibling{" "}
+            <code>identity-platform</code> project running (<code>cm up identity-platform</code>). Only on dev machines.
           </p>
         </div>
       )}

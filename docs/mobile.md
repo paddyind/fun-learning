@@ -1,5 +1,7 @@
 # Mobile (Capacitor)
 
+**Plan (ROADMAP Phase M):** Android first, as a sideloaded APK that opens the home host (M1), once the home host is up. iPhone later, after an Apple Developer account (M2).
+
 ## Why "thin wrapper," not a static app
 
 Fun Learning is a server-rendered Next.js app — API routes (`/api/ocr`, `/api/generate-quiz`, ...), middleware-based auth guarding, NextAuth server sessions. That's fundamentally incompatible with Capacitor's usual model of bundling a static `index.html` + JS/CSS into the native shell (`next export` doesn't support any of those features).

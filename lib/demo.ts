@@ -45,17 +45,21 @@ export const DEMO_PHASES: DemoPhase[] = [
   },
   {
     id: "P6-D",
-    name: "Grade 6 and moving up a grade",
+    name: "Timed tests, Grade 6 and moving up",
     status: "now",
-    summary: "The older child's books, then one-tap move to the next grade with history kept.",
-    highlights: ["Grade 6 question banks", "Move up a grade without losing progress", "A yearly routine for new books"],
+    summary: "Timed mock tests for final practice, the older child's books, then one-tap move to the next grade.",
+    highlights: [
+      "Timed mock tests a parent schedules from the portions",
+      "Grade 6 question banks",
+      "Move up a grade without losing progress",
+    ],
   },
   {
     id: "M",
     name: "Phone apps",
     status: "next",
-    summary: "Android and iPhone apps that open the family's app, on top of today's Add to Home Screen.",
-    highlights: ["Android app to install directly", "iPhone app for the family", "Same progress on every device"],
+    summary: "An Android app first, on top of today's Add to Home Screen; iPhone after that.",
+    highlights: ["Android app to install directly", "Same progress on every device", "iPhone app later"],
   },
   {
     id: "C",
@@ -127,13 +131,14 @@ export const DEMO_SCENES: DemoScene[] = [
   {
     screen: "roadmap",
     title: "What's coming",
-    caption: "Grade 6, phone apps, smarter review, and a way for other families to join.",
+    caption: "Timed tests, Grade 6, an Android app, smarter review, and a way for other families to join.",
   },
 ];
 
 /** Planned items viewers vote on. Ids are stored with the feedback; don't rename them. */
 export const DEMO_TOPICS: { id: string; label: string; desc: string }[] = [
   { id: "more-grades", label: "More grades and boards", desc: "Grade 6 now, then every grade each year." },
+  { id: "timed-tests", label: "Timed mock tests", desc: "A parent schedules a timed test from the portions for final practice." },
   { id: "phone-apps", label: "Phone apps", desc: "Android and iPhone apps, not just the browser." },
   { id: "review-reminders", label: "Review reminders", desc: "Missed questions come back after 1, 3 and 7 days." },
   { id: "parent-insights", label: "Parent insights per skill", desc: "Which skills in a chapter need work." },
@@ -157,7 +162,12 @@ export const DEMO_PAY_LABELS: Record<DemoPay, string> = {
 };
 
 /**
- * What earlier feedback changed, shown as "You asked, we planned". Empty until
- * the first round of feedback is triaged (docs/demo.md).
+ * What earlier feedback changed, shown as "You asked, we planned"
+ * (ROADMAP → "Feedback to discuss"). Paraphrased, never identifiable.
  */
-export const FEEDBACK_HIGHLIGHTS: { said: string; plan: string }[] = [];
+export const FEEDBACK_HIGHLIGHTS: { said: string; plan: string }[] = [
+  {
+    said: "I'd like to set timed tests for the last days before an exam.",
+    plan: "Timed mock tests: a parent schedules one from the portions, with a timer and the review at the end (in progress).",
+  },
+];

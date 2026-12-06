@@ -1,4 +1,6 @@
-# Architecture
+# Architecture: low-level design
+
+How the code is put together: the hosts, the identity chain, the two Firestore access paths, request flows and the directory map. The high-level design (diagram, deployment tiers, security, data residency, availability, observability, operations, cost, customer questions) is in [`solution-architecture.md`](./solution-architecture.md); visitors see a summary at `/architecture`.
 
 ## Overview
 
@@ -42,7 +44,7 @@
                            metered per family
 ```
 
-Data placement and cost notes are in `docs/ROADMAP.md` (Phase F, F0). Native phone apps (Phase M) wrap the same hosted URL.
+Data placement and cost notes are in `docs/ROADMAP.md` (Phase F, F0). Native phone apps (Phase M) wrap the same hosted URL. The full target, with deployment tiers and non-functional design, is in `solution-architecture.md` §7.
 
 ## Stack
 
@@ -52,6 +54,7 @@ Data placement and cost notes are in `docs/ROADMAP.md` (Phase F, F0). Native pho
 - **AI:** Provider-switchable via `lib/ai.ts` (`AI_PROVIDER`, default `ollama`) — `lib/ollama.ts` calls the sibling `../llm-platform` repo's local Ollama service by default (no API key, no per-token cost); `lib/gemini.ts` (Google's `@google/genai`) is the alternate provider. Both implement the same three functions: OCR extraction (`extractStudyMaterial`), quiz generation (`generateQuizQuestions`), flashcard generation (`generateFlashcards`) — see "AI provider" below.
 - **PWA:** manual `public/manifest.json` + meta tags, no service worker yet (see Follow-ups in `CLAUDE.md`).
 - **Containerization:** multi-stage `Dockerfile` producing a Next.js `output: "standalone"` image, orchestrated locally via `docker-compose.yml`.
+- **Observability (optional):** `GET /api/health` (liveness; `?ready=1` also checks Firestore and Keycloak). `docker-compose.obs.yml` joins the sibling `observability-platform`'s `obs_net` so its blackbox probe reaches `http://fun-learning:3000/api/health`; Promtail collects the container's logs either way. See `solution-architecture.md` §13.
 
 ## The identity chain (why two auth systems talk to each other)
 
@@ -94,7 +97,7 @@ Using real Firestore (`NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false`) requires deplo
 
 ## Keycloak lives outside this repo (and the dual-hostname problem, solved via endpoint-splitting)
 
-**fun-learning does not run Keycloak.** Identity/auth infrastructure is owned by a sibling project, **`identity-platform`** (`../identity-platform`) — a shared Keycloak deployment meant for multiple apps in this workspace, not fun-learning-specific. `identity-platform/realms/fun-learning-realm.json` defines this app's realm (`fun-learning`), a single client (`fun-learning-app`), and a test user (`parent1@example.com`/`parent12345`). Start it with `cd ../identity-platform && docker compose up -d`; see `docs/setup-guide.md` §3 for the full picture and identity-platform's own `docs/ONBOARDING.md` for the platform's design.
+**fun-learning does not run Keycloak.** Identity/auth infrastructure is owned by a sibling project, **`identity-platform`** (`../identity-platform`) — a shared Keycloak deployment meant for multiple apps in this workspace, not fun-learning-specific. `identity-platform/realms/fun-learning-realm.json` defines this app's realm (`fun-learning`), a single client (`fun-learning-app`), and test users: `parent1@example.com`/`parent12345` (parent), `e2ekid1795917279`/`kiddo12345` (Grade 3 kid) and `e2ekid21795917664`/`sunny12345` (Grade 6 kid). They're listed on `/help` on dev machines only. The realm doesn't allow renaming usernames, hence the generated-looking kid names. Start it with `cd ../identity-platform && docker compose up -d`; see `docs/setup-guide.md` §3 for the full picture and identity-platform's own `docs/ONBOARDING.md` for the platform's design.
 
 fun-learning registers **one confidential client**, not identity-platform's usual `{app}-frontend`/`{app}-backend` pair — because it's a single Next.js server doing the whole OIDC exchange itself via NextAuth (never a client-side SPA + separate bearer-token-verifying backend). See identity-platform's `docs/ONBOARDING.md` § "Server-rendered app pattern (NextAuth-style)" — fun-learning is that pattern's reference example.
 
@@ -188,6 +191,8 @@ app/
     firebase-token/            Keycloak session -> Firebase custom token
     ocr/, generate-quiz/, generate-flashcards/   AI-backed routes (admin SDK)
     demo-feedback/             public, rate-limited; writes demo_feedback (admin SDK)
+    health/                    liveness / readiness for probes (public, no data)
+  architecture/                public "How it's built": HLD diagram + customer questions
 lib/
   env.ts            client-safe env (NEXT_PUBLIC_* only)
   server-env.ts      server secrets, guarded with `import "server-only"`
@@ -208,6 +213,7 @@ scripts/
   curriculum/            content pack → banks → Firestore (docs/curriculum-sources.md)
   feedback/              list-feedback.mjs: tour feedback as Markdown for the roadmap
   demo/                  record-tour.mjs: records the tour video (docs/demo.md)
+  architecture/          build-hld.py: regenerates public/architecture/hld.svg
 ```
 
 ## PWA / theming

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, CircleDot, Clock, MessageSquareHeart, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CircleDot, Clock, Layers, MessageSquareHeart, Sparkles } from "lucide-react";
 import Footer from "@/components/Footer";
 import ThemeToggle from "@/components/ThemeToggle";
 import DemoTour from "@/components/demo/DemoTour";
@@ -92,6 +92,19 @@ export default function DemoPage({ searchParams }: { searchParams: { play?: stri
             </ul>
           )}
         </section>
+
+        <Link
+          href="/architecture"
+          className="mt-8 flex items-center gap-4 rounded-3xl bg-surface p-5 ring-1 ring-line transition hover:ring-brand"
+        >
+          <Layers className="shrink-0 text-brand" size={28} />
+          <div>
+            <p className="font-heading font-bold text-foreground">Under the hood: how it&apos;s built</p>
+            <p className="text-sm text-muted">
+              The architecture at a glance, and answers on security, privacy, where data lives, uptime and cost.
+            </p>
+          </div>
+        </Link>
 
         <section id="feedback" className="mt-16 scroll-mt-8">
           <div className="flex items-center gap-2">

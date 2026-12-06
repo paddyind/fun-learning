@@ -2,7 +2,7 @@
 
 Gamified, cross-platform learning app for kids in Grade 3 (CBSE) and Grade 6 (IGCSE). Kids sign up with their own username (no email) and link to a parent with a family code; parents follow progress on the Family page. Kids upload textbook photos that get OCR'd into study material, take AI-generated grade-tailored quizzes, and review strong/weak topics before exams.
 
-This file is for whoever/whatever edits the code next. For setup steps, architecture deep-dives, the data model, CI/CD, mobile, and end-user docs, see [`docs/`](./docs/README.md) — keep both in sync when either changes.
+This file is for whoever/whatever edits the code next. The high-level design (tiers, security, residency, availability, observability, cost) is `docs/solution-architecture.md`. For setup steps, architecture deep-dives, the data model, CI/CD, mobile, and end-user docs, see [`docs/`](./docs/README.md) — keep both in sync when either changes.
 
 ## Stack
 
@@ -44,7 +44,9 @@ Client-side Firestore calls (`lib/db.ts`, used from components) go through the r
 ## Known follow-ups (intentionally out of MVP scope)
 
 - The phased plan lives in `docs/ROADMAP.md` — check it before starting new work. Current priority is Phase P (assessment prep). Items further below are the older, unscheduled list.
-- **Each phase ends with an updated product tour** (`/demo`, content in `lib/demo.ts`, video in `docs/demo/`) and a feedback triage into ROADMAP's "Feedback to discuss" — see `docs/demo.md`. The tour shows sample data only; feedback (`demo_feedback`) may hold names/contacts and never goes into git.
+- **Health and observability:** `GET /api/health` is public and must never return data or error details (`?ready=1` does one Firestore read and one Keycloak call, so don't probe it often against real Firestore). `docker-compose.obs.yml` is optional; the app must run the same without it.
+- **Dev test accounts** (identity-platform realm, listed on `/help` only when emulating): `parent1@example.com`/`parent12345`, `e2ekid1795917279`/`kiddo12345` (Grade 3), `e2ekid21795917664`/`sunny12345` (Grade 6), one family.
+- **Each phase ends with an updated product tour** (`/demo`, content in `lib/demo.ts`, video in `docs/demo/`), a refreshed architecture diagram (`scripts/architecture/build-hld.py` → `public/architecture/hld.svg`, statuses in step with ROADMAP) and a feedback triage into ROADMAP's "Feedback to discuss" — see `docs/demo.md`. The tour shows sample data only; feedback (`demo_feedback`) may hold names/contacts and never goes into git.
 - **School-book data never enters git.** Content packs, extracted text and question banks live in `CURRICULUM_DIR` outside the repo; source adapters (e.g. the personal `lighthouse-curriculum` skill) and portal sessions aren't part of this repo either. See `docs/curriculum-sources.md`.
 - Offline PWA caching / service worker (manifest-only installability today).
 - Capacitor is scaffolded (`android/`, `ios/`, `capacitor.config.ts`) as a thin WebView wrapper pointed at a deployed URL — not a static export (the app has API routes/middleware/SSR). No code signing configured, mobile builds are manual-trigger-only in CI. See `docs/mobile.md`.

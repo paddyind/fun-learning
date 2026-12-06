@@ -1,0 +1,24 @@
+# Optional overlay: plugs the app into the shared observability-platform
+# stack (../observability-platform, network obs_net). Leave it out and the
+# app runs exactly the same; logs are still collected by Promtail from the
+# Docker socket if that stack is running. See docs/solution-architecture.md
+# → "Observability".
+#
+#   cd ../observability-platform && docker compose up -d      # once
+#   docker compose -f docker-compose.yml -f docker-compose.obs.yml --env-file .env.local up -d --build
+#
+# The blackbox probe target (http://fun-learning:3000/api/health) lives in
+# observability-platform/prometheus/file_sd/blackbox-targets.yml.
+services:
+  web:
+    networks:
+      - default
+      - obs-net
+    labels:
+      app.name: fun-learning
+      app.component: web
+
+networks:
+  obs-net:
+    external: true
+    name: obs_net
