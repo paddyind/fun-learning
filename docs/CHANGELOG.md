@@ -2,6 +2,20 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-06 (product tour, feedback, Grade 3 banks complete, plans)
+
+### Added
+- **Product tour** (`/demo`, public): a one-minute auto-playing walk-through with mock screens and sample data (sign-up, school books, adaptive practice, explanations, tests, Family page, what's next), the phases built and planned, and "You asked, we planned". `?play=1` starts it on load. Linked from the home page, Help, Contact and the footer. Content lives in `lib/demo.ts`.
+- **Feedback form** on the tour: role, usefulness, thumbs up/down on planned items, willingness to pay, comments, optional name and contact. `POST /api/demo-feedback` (no sign-in; per-address limit, honeypot) cleans it with `lib/demoFeedback.ts` (4 unit tests, 15 in all) and stores it in `demo_feedback`, which clients can't read (explicit deny in `firestore.rules`). `npm run -s feedback:list` summarises it as Markdown without names or contacts.
+- **Demo video** `docs/demo/fun-learning-tour.webm` (+ poster), recorded with `scripts/demo/record-tour.mjs`. How each phase updates the tour and triages feedback: `docs/demo.md`.
+- Grade 3 question banks finished: all 65 chapters with text, 30 questions each (written outside git, imported on the Mac). Hindi and Technology are now default subjects, with icons on My school books.
+- `docs/home-host.md` → "Loading school-book questions"; `docs/user-guide.md` → a try-out plan for the Mac, then the laptop.
+
+### Changed
+- ROADMAP: current status, an "Architecture at a glance" summary, "How a phase ends" (tour, feedback, triage), new decisions (where book content lives, the tour, phone apps), **Phase M** (Android sideload, iPhone via Xcode or TestFlight, device-switch test, store builds later), **F0** (books in each family's Google Drive, progress in Firestore, NotebookLM not a data source, cost notes), and a "Feedback to discuss" table.
+- `docs/architecture.md`: an overview diagram of today's two environments and the Phase F target; directory map updated.
+- `docs/mobile.md`: what the manual mobile build really produces (the Android debug APK installs by sideloading; the iOS build is simulator-only).
+
 ## 2026-12-05 (assessments: P5)
 
 ### Added

@@ -2,18 +2,36 @@
 
 Where Fun Learning goes from the current MVP. `CHANGELOG.md` records what is done; this file records what comes next and in what order. When an item ships, move it to the changelog and tick it off here.
 
-_Last reviewed: 2026-12-05._
+_Last reviewed: 2026-12-06._
 
 ## Goal for the next few months
 
 The two kids use the app for real schoolwork, from a phone or a laptop browser. They sign up themselves, and their progress persists from one session to the next. Every grade's curriculum is already loaded, so they can practise any chapter without uploading anything. Uploads, typed topics and photos are only for going deeper on a topic. Before they move up a grade (around March 2027), the next grade's content is ready and their history carries over.
 
-## Where things stand
+## Where things stand (2026-12-06)
 
-- The MVP works locally in Docker Desktop: Keycloak login (via `identity-platform`), kid profiles, upload and OCR, AI quizzes and flashcards (Ollama via `llm-platform`), the revision hub, and dark mode.
-- **The curriculum is only a list of titles** (`lib/curriculum.ts`). Quizzes come only from uploaded material, and grades are a hardcoded union in `lib/db.ts`.
-- **Grade 3 quizzes are far too easy** (tested 2026-12-05): the prompt names no chapter or skill, and the generic NCERT list doesn't match the school's own books (BHIS / Lighthouse Learning).
-- The app has no automated tests yet.
+- **Built:** kids' own accounts linked to a parent by family code (Phase B); practice from the student's own school books at three adaptive levels, tests with portions and readiness (Phase P); the original MVP (upload and OCR, AI quizzes and flashcards via Ollama, revision hub, dark mode).
+- **Grade 3 content is complete:** 1,950 questions across 65 chapters in 6 subjects (Maths, Science, English, Hindi, Technology, Global Perspectives), checked and imported on the Mac. Art, SEL and AI Literacy books have no text to build from.
+- **Product tour and feedback** (`/demo`, `docs/demo.md`): a public walk-through with sample data and a feedback form. Each phase ends with an updated tour (see "How a phase ends" below).
+- **Where it runs:** the Mac (development, the Grade 3 kid's first try-out, local emulator). The Windows home host (real Firestore, phones on home Wi-Fi) is configured on paper (`docs/home-host.md`) but not brought up yet (A2c, A3b).
+- **Tests:** unit tests for the level logic and feedback validation (`npm test`); no end-to-end test yet (A5).
+
+## Architecture at a glance
+
+Details in `docs/architecture.md` ("Overview").
+
+- **App:** one Next.js container (pages, API routes, the public tour) per host. Keycloak (`identity-platform`) and Ollama (`llm-platform`) are sibling services on the same host.
+- **Data:** Firestore holds accounts, families, profiles, progress, tests, the imported chapters and question banks, and demo feedback. The Mac uses the emulator; the home host uses real Firestore (`fun-learning-dev`, free Spark plan).
+- **Book content:** stays outside git in the parent's content pack (`CURRICULUM_DIR`, today `~/Documents/Lighthouse Curriculum` on the Mac). Banks are written there, checked, then imported into Firestore per family.
+- **Clients:** any browser on the home Wi-Fi, installable to the home screen; native Android/iPhone wrappers are Phase M.
+
+## How a phase ends
+
+Every phase finishes with the same three steps, so progress stays visible and feedback steers the next phase:
+
+1. **Update the tour:** `lib/demo.ts` (phases, scenes, "You asked, we planned"), bump `DEMO_EDITION`, and re-record the video in `docs/demo/` (`docs/demo.md`).
+2. **Show it and collect feedback:** open `/demo` on the home host for parents, teachers and the kids; the form stores votes on planned items and comments.
+3. **Triage:** `npm run -s feedback:list` (add `-- --real` on the home host) gives a summary. Copy the points (never names or contacts) into "Feedback to discuss" below, decide include / not now / no for each, and move accepted ones into a phase.
 
 ## Decisions (2026-11-29)
 
@@ -27,6 +45,10 @@ The two kids use the app for real schoolwork, from a phone or a laptop browser. 
 | Curriculum source (2026-12-05) | **The student's own school books**, turned into a content pack on the parent's machine (`docs/curriculum-sources.md`) | The generic list in `lib/curriculum.ts` becomes a fallback. Book data, portal sessions and adapter tools stay out of git. |
 | Who writes questions (2026-12-05) | **Gemini builds a leveled bank per chapter, once**; quizzes are served from the bank | Questions match the book's level and are checked by a second pass. No AI wait during a quiz. |
 | Where the Grade 3 kid practises before the test | **The Mac, for now** | A2c/A3b (home host) are no longer blocking. |
+| Who writes the family's banks (2026-12-06) | **Claude in Claude Code**, under the parent's own subscription | Done for all of Grade 3. Only for this family; other families need Phase F. |
+| Where book content lives (2026-12-06) | **A local folder per machine for now**, copied to the home host when banks change (`docs/home-host.md`) | Moving it to the parent's Google Drive (synced to both machines) is an option, not planned work: set `CURRICULUM_DIR` to the synced folder if copying becomes a chore. For other families, see F0. |
+| Showing progress to others (2026-12-06) | **A public product tour in the app (`/demo`)** with sample data, a recorded video in `docs/demo/`, and a feedback form | Every phase ends with an updated tour and a feedback triage. Feedback may hold names/contacts, so it stays in Firestore, never in git. |
+| Phone apps (2026-12-06) | **Native wrappers after the home host is up** (Phase M) | They load the home host over the LAN, so they need A3b first; until then, Add to Home Screen works. |
 
 ## Phase A: Family-ready foundation (about 1 weekend)
 
@@ -60,7 +82,7 @@ Pulled ahead of Phase C on 2026-12-05 for an upcoming Grade 3 school assessment.
 
 - [x] **P1. Content pack from the school's books.** The personal `lighthouse-curriculum` Claude skill (not in git) downloads the flipbooks and extracts page text into `~/Documents/Lighthouse Curriculum/<Grade N>/`. Contract in `docs/curriculum-sources.md`.
 - [x] **P2a. Bank builder.** `scripts/curriculum/build-bank.mjs`: per chapter, Gemini writes the skills and 10 questions each at Warm-up, Core and Challenge, with page references. Structural checks plus a blind checking pass. Output stays in the content pack.
-- [ ] **P2b. Write the Grade 3 banks.** _Started 2026-12-05: starter set of Maths Addition and Subtraction, Maths Multiplication and Science Forces in Action (30 questions each, imported). Next: the assessment chapters once the portions are known._ For the family's own use, Claude writes them in Claude Code (no API key), in the same file format, and the builder's `--check` mode validates them. A starter set first so practice can begin; the assessment chapters as soon as the portions are known. The Gemini path stays available.
+- [x] **P2b. Write the Grade 3 banks.** _Done 2026-12-06: all 65 chapters with text (Maths 17, Science 17, English 7, Hindi 13, Technology 8, Global Perspectives 3), 30 questions each, checked and imported on the Mac. Hindi and Technology are now default subjects. Still to do: a parent spot-check (`reviewed: true`), and the home host import (A3b, then `docs/home-host.md`)._ For the family's own use, Claude writes them in Claude Code (no API key), in the same file format, and the builder's `--check` mode validates them. A starter set first so practice can begin; the assessment chapters as soon as the portions are known. The Gemini path stays available.
 - [x] **P3a. Import banks into the app.** `scripts/curriculum/import-bank.mjs` stores one document per book chapter per family (`curriculum_chapters`, keyed by family and the book's content id, with the text fingerprint), readable only by that family. A "School books" page lists the student's real chapters by subject.
 - [ ] **P3b. AI gateway seam.** Every AI call (quiz, flashcards, OCR) goes through one server entry point that picks provider and model per task and logs usage (family, profile, task, provider, model, tokens) to `ai_usage`. Only your family uses it today; it's the foundation for Phase F.
 - [x] **P4. Adaptive practice.** _Shipped 2026-12-05 (`/dashboard/practice`, `lib/adaptive.ts` with 10 unit tests). Skill-level stats are stored but only shown as "Read these again" at the end of a round; a per-skill view for parents is still to do._ About 10 questions per session, starting at the chapter's current level. 2 right in a row moves up, 2 wrong moves down and shows the explanation and the page to re-read. Every answer is stored (the core of C4), and mastery is shown per chapter and per skill. The level logic is a pure function with unit tests.
@@ -91,15 +113,32 @@ This is the core of what the kids will use day to day. _Phase P now covers most 
 
 **Done when** both kids switch grades in one tap and their old progress is still there.
 
+## Phase M: Phone apps (after the home host)
+
+The kids switch between a phone, a tablet and a laptop with the same account and progress. That already works in the browser once the home host is up (progress lives in Firestore per account, not per device); native apps make it feel like an app and open straight into it. The Capacitor wrapper and a manual CI workflow exist (`docs/mobile.md`).
+
+- [ ] **M1. Android, sideloaded.** Run **Mobile build (manual)** with `server_url=http://<home-host>:3000`, download the APK and install it (allow "install unknown apps"). The CI APK is signed with a throwaway debug key, so uninstall before installing a newer one; a fixed debug keystore in a repo secret would allow in-place updates. Check that Keycloak's sign-in page (port 3510) opens inside the app: Capacitor sends other hosts to the system browser unless they're in `server.allowNavigation`, so add the Keycloak host there if it does.
+- [ ] **M2. iPhone/iPad for the family.** Needs full Xcode on the Mac. Free route: sign with your own Apple ID and install from Xcode onto the device (the app expires after 7 days and is re-installed from Xcode). Paid route: Apple Developer Program ($99/yr) for TestFlight. Either way, allow the plain-HTTP LAN address (an App Transport Security exception) and check the Keycloak sign-in in the WebView. The CI job today builds only for the simulator.
+- [ ] **M3. Device-switch test:** same kid account on the laptop browser, the phone app and the tablet; finish a round on one and see it on the others.
+- [ ] **M4. Store-ready builds (later, with F7):** release keystore and Apple signing in CI secrets, HTTPS URL (Phase E's Tailscale or F8's cloud host), Play Console / App Store listings with children's-privacy declarations.
+
+**Done when** the Grade 3 kid installs the app on a phone and a tablet, signs in once on each, and sees the same progress everywhere at home.
+
 ## Phase F: AI options and billing (planned, gated)
 
 Lets other families use the app with an AI of their choice. Brainstormed 2026-12-05. **Gate before starting:** (1) content rights settled with the school or publisher, which decides whether question banks can be shared per book across families; (2) a short check with 5–10 parents on what they'd use and pay for.
 
 Principles:
+- **Books stay with the family; progress stays in the app** (F0).
 - **Most use needs no AI.** Book setup is extraction, not AI (apart from reading image-only pages such as Hindi). Question banks are written once per book and shared (if rights allow), so quizzes, levels and progress run without AI calls. AI is on demand: a family's own uploads, deep dives, review cards, extra explanations.
 - **Consumer AI subscriptions can't be used by third-party apps** (Claude Pro, ChatGPT Plus, Gemini, SuperGrok). Families bring an API key or an OpenRouter account instead, and the developer's own Claude subscription never powers other families.
 - **Different models give different results**, so shared banks always use the recommended model, every output passes the same checks, and models are scored on a per-grade test set before being recommended.
 
+- [ ] **F0. Where each kind of data lives (decided in principle 2026-12-06).**
+  - *Book content and question banks:* in each family's own Google Drive (or upload), read through Google's file picker with the `drive.file` permission, which only sees files the parent picks. That avoids hosting school or publisher content without rights, and avoids the security review Google requires for full-Drive access. Banks shared across families only with the school's or publisher's permission (see the gate above).
+  - *Accounts, progress, tests and feedback:* in the app's Firestore, as today. A family's Drive can't be the database: no queries, slow reads, sync conflicts, and the access rules couldn't be enforced.
+  - *NotebookLM:* fine as a parent's private study companion for the PDFs, but not a data source (no API for scripts to read a consumer notebook). Don't share notebooks containing the books.
+  - *Costs to watch:* Firestore's free plan (about 50k reads and 20k writes a day) should cover this family and likely dozens more; beyond that it's a few cents per 100k reads on the pay-as-you-go plan (check current prices before deciding). The real costs are AI for writing banks per family (F4/F5) and hosting (F8).
 - [ ] **F1. AI gateway with a model registry** (builds on P3b): tasks × providers (Anthropic, Google, xAI, OpenAI, OpenRouter, Ollama) × recommended models, with capability flags (structured output, vision, Hindi). Same validation and checking pass for every provider.
 - [ ] **F2. Per-grade test set and model scoring:** about 50 known-good questions per grade; score each provider and model; show "Recommended" or "Works, lower quality" in settings.
 - [ ] **F3. Server-side book setup:** the personal `lighthouse-curriculum` skill becomes the blueprint for a server job (download or upload → text → chapters), not tied to any AI. Cross-platform OCR for image-only pages (open-source OCR, or a vision model through the gateway).
@@ -118,9 +157,17 @@ Not scheduled. Revisit once Phases A–D are in daily use.
 - **Bot challenger.** An AI rival pops up and challenges a kid to a timed head-to-head on a chapter they've studied. Its difficulty adapts to their mastery level, and it can replay their best previous score as a "ghost". Works for one player, so no classmates are needed.
 - **Classmates and competitions.** Invite friends by code into class groups, with leaderboards per chapter and per week, and live head-to-head matches in the style of online console multiplayer (matchmaking, a lobby, real-time scores over Firestore listeners). This needs a safety design before it's built: guardian consent to join, no free-text chat (preset reactions only), and display names only.
 - **Away-from-home access.** Tailscale (`tailscale serve` gives an HTTPS `*.ts.net` name), which also enables a service worker for offline mode.
-- **Native apps.** Android via Capacitor sideload or Play, and iOS once an Apple Developer account ($99/yr) is worth it. Both point at the hosted URL (`docs/mobile.md`).
+- **Native apps:** moved to Phase M.
 - **Cloud hosting.** Move from the home host to a small VM so the app works when the laptop is off (`cm-infra/docs/cloud-vm.md`).
 - **More grades and boards** each year (the D3 routine), and i18n.
+
+## Feedback to discuss
+
+Points from tour feedback (`docs/demo.md`), without names or contacts. For each, decide **include** (move it into a phase), **not now**, or **no**, and say why.
+
+| Date | Point (how many raised it) | Decision | Where it went |
+|---|---|---|---|
+| _No feedback yet: the first round starts with the December 2026 tour._ | | | |
 
 ## Related cleanup in sibling repos
 

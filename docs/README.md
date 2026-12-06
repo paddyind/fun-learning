@@ -3,7 +3,7 @@
 Living documentation, updated alongside the code as the app evolves. If you change something these docs describe, update the doc in the same change — see `docs/CHANGELOG.md` for the running history of what's changed and why.
 
 - **[setup-guide.md](./setup-guide.md)** — what to configure (Firebase, Gemini — Keycloak is included and pre-configured) before the app is actually testable, not just buildable.
-- **[architecture.md](./architecture.md)** — the stack, the Keycloak → Firebase custom-token identity bridge, request flows for upload/OCR and quiz generation, directory map.
+- **[architecture.md](./architecture.md)** — an overview diagram (today and target), the stack, the Keycloak → Firebase custom-token identity bridge, request flows for upload/OCR and quiz generation, directory map.
 - **[data-model.md](./data-model.md)** — Firestore collections, relationships, indexes, security rules summary.
 - **[user-guide.md](./user-guide.md)** — how to actually use the app (sign in, profiles, upload, quizzes, revision hub, dark mode).
 - **[home-host.md](./home-host.md)** — setting up the Windows laptop the family uses: real Firestore, LAN access from phones, Add to Home Screen.
@@ -13,5 +13,6 @@ Living documentation, updated alongside the code as the app evolves. If you chan
 - **[mobile.md](./mobile.md)** — Capacitor scaffolding, why it's a thin-wrapper (not static export), what's built vs. deliberately not.
 - **[CHANGELOG.md](./CHANGELOG.md)** — dated history of what changed and why.
 - **[ROADMAP.md](./ROADMAP.md)** — phased plan for what comes next; items move to the changelog as they ship.
+- **[demo.md](./demo.md)** — the public product tour (`/demo`), the demo video in `demo/`, the feedback form and how each phase updates them.
 
 See also, at the repo root: **`CLAUDE.md`** (stack summary, code standards, child-friendly design system — written for whoever/whatever is editing the code next) and **`README.md`** (quickstart).

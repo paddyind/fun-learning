@@ -1,5 +1,49 @@
 # Architecture
 
+## Overview
+
+### Today (one family)
+
+```
+  Mac (development, first try-outs)              Windows laptop = home host (family use)
+  ────────────────────────────────────           ────────────────────────────────────────
+  Browser ── localhost:3000                       Phones / tablets / laptops on home Wi-Fi
+              │                                               │  http://<home-host>:3000
+  ┌───────────▼─────────────┐                     ┌───────────▼─────────────┐
+  │ fun-learning container  │                     │ fun-learning container  │
+  │ Next.js: pages, API,    │                     │ (same image, pulled     │
+  │ /demo tour + feedback   │                     │  from git)              │
+  └──┬─────────┬────────┬───┘                     └──┬─────────┬────────┬───┘
+     │         │        │                            │         │        │
+  Keycloak   Ollama   Firestore EMULATOR          Keycloak   Ollama   REAL Firestore
+  (identity- (llm-    (emulator-data/,            (identity- (llm-    fun-learning-dev
+  platform)  platform) never real data)            platform)  platform) (Spark, free)
+     ▲                    ▲                                              ▲
+     │  CURRICULUM_DIR ───┘ bank:check / bank:import          bank:import --real
+     │  (~/Documents/Lighthouse Curriculum, outside git;  ── copied over ──┘
+     │   books, page text, question banks)
+```
+
+- **One codebase, two environments.** Code moves by `git push` / `git pull`; machine-specific settings live in each `.env.local`. The Mac can never write to real Firestore (the app and scripts refuse).
+- **Content pipeline.** The parent's machine turns the school's books into a content pack, Claude writes a leveled bank per chapter, `bank:check` validates it and `bank:import` stores chapters and banks per family in Firestore. Quizzes then run with no AI calls (`docs/curriculum-sources.md`).
+- **Identity.** Keycloak signs people in; the app swaps the session for a Firebase custom token so Firestore rules can check family membership ("The identity chain" below).
+- **Public pages:** `/`, `/help`, `/contact` and the product tour `/demo` (sample data only; its feedback form posts to `/api/demo-feedback`, stored in `demo_feedback`, readable only by scripts). Everything under `/dashboard` needs sign-in.
+
+### Target (other families, Phase F)
+
+```
+  Family's devices ──HTTPS──▶ hosted app (cloud VM or similar, F8)
+                                 │
+          ┌──────────────────────┼─────────────────────────┐
+          ▼                      ▼                         ▼
+  Firestore (accounts,     AI gateway (F1): included   Family's own Google Drive
+  progress, tests,         credits or the family's     (books, banks; read via the
+  feedback, per family)    own AI account; usage       file picker, drive.file)
+                           metered per family
+```
+
+Data placement and cost notes are in `docs/ROADMAP.md` (Phase F, F0). Native phone apps (Phase M) wrap the same hosted URL.
+
 ## Stack
 
 - **Framework:** Next.js 14 (App Router, TypeScript, Tailwind CSS). No `src/` directory — `app/`, `lib/`, `components/` sit at repo root.
@@ -135,6 +179,7 @@ app/api/generate-quiz/route.ts (server)
 app/
   page.tsx                    landing (public)
   help/, contact/              public info pages
+  demo/                        public product tour + feedback form (content in lib/demo.ts)
   dashboard/                   auth-guarded (middleware.ts matcher: /dashboard/:path*)
     page.tsx                   subject grid
     upload/, quiz/, revision/  feature pages
@@ -142,6 +187,7 @@ app/
     auth/[...nextauth]/        NextAuth route handler
     firebase-token/            Keycloak session -> Firebase custom token
     ocr/, generate-quiz/, generate-flashcards/   AI-backed routes (admin SDK)
+    demo-feedback/             public, rate-limited; writes demo_feedback (admin SDK)
 lib/
   env.ts            client-safe env (NEXT_PUBLIC_* only)
   server-env.ts      server secrets, guarded with `import "server-only"`
@@ -154,7 +200,14 @@ lib/
   ollama.ts               local llm-platform provider (default)
   gemini.ts                Google Gemini provider (AI_PROVIDER=gemini)
   useActiveProfile.ts    profile context/hook
+  demo.ts                 product-tour content (phases, scenes, planned items); updated each phase
+  demoFeedback.ts          pure validation of tour feedback (unit-tested)
 components/           see CLAUDE.md's design-system section for styling conventions
+  demo/                    tour player, mock screens, feedback form
+scripts/
+  curriculum/            content pack → banks → Firestore (docs/curriculum-sources.md)
+  feedback/              list-feedback.mjs: tour feedback as Markdown for the roadmap
+  demo/                  record-tour.mjs: records the tour video (docs/demo.md)
 ```
 
 ## PWA / theming
@@ -176,4 +229,4 @@ Not built yet: a second guardian joining an existing family, leaving or switchin
 
 ## What's deliberately out of scope (see `CLAUDE.md` for the full list)
 
-Offline PWA caching, real Capacitor native builds (scaffolding only — see `docs/mobile.md`), a parent-facing analytics dashboard, rate limiting on the AI routes, i18n, automated tests, more than one guardian per family.
+Offline PWA caching, real Capacitor native builds (scaffolding only — see `docs/mobile.md` and ROADMAP Phase M), a parent-facing analytics dashboard, rate limiting on the AI routes, i18n, end-to-end tests (only unit tests so far), more than one guardian per family.

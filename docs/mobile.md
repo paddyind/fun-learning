@@ -34,4 +34,11 @@ This machine currently has Xcode Command Line Tools but not full Xcode, and no A
 
 ## Triggering a manual mobile build in CI
 
-Actions tab → **Mobile build (manual)** → Run workflow → pick `android`, `ios`, or `both`, and provide a real `server_url` (not `localhost`). Downloads as a workflow artifact once it finishes — an unsigned APK for Android, an unsigned simulator build for iOS. Neither is installable on a real device without signing, which isn't configured (see above).
+Actions tab → **Mobile build (manual)** → Run workflow → pick `android`, `ios`, or `both`, and provide a real `server_url` (not `localhost`). Downloads as a workflow artifact once it finishes.
+
+What you actually get (checked 2026-12-06):
+
+- **Android:** `assembleDebug` signs the APK with Gradle's debug key, so it **does install** on a phone by sideloading (allow "install unknown apps"). Each CI run creates a new debug key, so uninstall the old app before installing a newer build. Not accepted by the Play Store.
+- **iOS:** a **simulator-only** build; it can't be installed on an iPhone. A device build needs full Xcode and signing (free Apple ID for 7-day installs from Xcode, or the $99/yr developer account for TestFlight).
+
+For the family's own devices, `server_url` is the home host's LAN address (`http://<home-host>:3000`), so the apps only work on the home Wi-Fi. Plain HTTP is already allowed on Android (`cleartext` in `capacitor.config.ts`); iOS needs an App Transport Security exception. The step-by-step plan, including the Keycloak sign-in check inside the WebView, is ROADMAP **Phase M**.

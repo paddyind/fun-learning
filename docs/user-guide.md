@@ -95,6 +95,33 @@ On desktop Chrome/Edge or Android, an install banner appears automatically (or u
 
 Follows your system/browser preference automatically. Override it anytime with the sun/moon icon in the header (landing page, Help, Contact, and the dashboard header all have it) — your choice is remembered.
 
+## Product tour and feedback
+
+**Take the 1-minute tour** on the home page (also under Help, Contact, and "About & tour" in the footer) opens `/demo`: a short walk-through with sample data, where the app is heading, and a feedback form. No sign-in needed, so it's fine to show visitors. Their thumbs up/down on planned features and their comments help decide what gets built next (`docs/demo.md`).
+
+## Trying it out: a test plan for the family
+
+### Round 1: on the Mac (now)
+
+Open `http://localhost:3000` in the Mac's browser. Data here is the Mac's own test copy: it survives restarts but doesn't move to the laptop.
+
+1. **Parent:** sign in, choose **I'm a parent**, and note the family code on the Family page (heart icon).
+2. **Kid:** sign out, tap **Create an account**, pick a username and password, choose **I'm a student**, Grade 3, and enter the family code.
+3. **My school books:** every subject's chapters are there. Pick a chapter and finish a round of 10 questions. Check that wrong answers show the explanation and the page to read again, and that two right in a row moves the level up.
+4. **My tests:** add a test (name, date, subject, tick 3–4 chapters), then **Practise for this test**. The countdown and readiness bars change as chapters are practised.
+5. **Parent again:** sign in as the parent; the Family page shows the kid's rounds, XP, streak and weak topics.
+6. **Next day:** practise again. The chapter starts at the level where it ended, avoids recently seen questions, and the streak goes up.
+7. **Restart check:** quit Docker Desktop (or `cm stop`), start it again (`cm up fun-learning`), sign in as the kid: everything is still there.
+8. Note anything odd (a wrong answer, a confusing question, a slow page): which chapter and what it said. Wrong questions get fixed in the bank and re-imported.
+
+### Round 2: on the Windows laptop (once it's set up)
+
+The laptop is a fresh start with its own accounts, because it uses the real database (`docs/home-host.md`). Practice from the Mac doesn't carry over.
+
+1. Repeat steps 1–5 there (the parent account first, then the kid joins with the laptop's family code).
+2. **Same progress everywhere:** open `http://<home-host>:3000` on a phone, a tablet and the Mac's browser, and sign in as the kid on each. A round finished on one device shows on the others. This is the progress that counts from now on.
+3. Later, the Android/iPhone apps (ROADMAP Phase M) open the same address, so they show the same progress too.
+
 ## Getting help
 
-The `/help` page has an FAQ and sign-in help. `/contact` has a support email.
+The `/help` page has an FAQ and sign-in help. `/contact` has a support email and a link to give feedback.

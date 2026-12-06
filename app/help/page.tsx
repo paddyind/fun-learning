@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpenCheck, KeyRound } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, KeyRound, PlayCircle } from "lucide-react";
 import { env } from "@/lib/env";
 import Footer from "@/components/Footer";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -98,6 +98,17 @@ export default function HelpPage() {
       </div>
 
       <h1 className="mt-6 font-heading text-3xl font-bold text-foreground">Help</h1>
+
+      <Link
+        href="/demo?play=1"
+        className="mt-6 flex items-center gap-3 rounded-3xl bg-brand-light/10 p-5 ring-1 ring-line transition hover:ring-brand"
+      >
+        <PlayCircle className="shrink-0 text-brand" size={28} />
+        <div>
+          <p className="font-heading font-bold text-foreground">New here? Take the 1-minute tour</p>
+          <p className="text-sm text-muted">See what the app does, what&apos;s coming next, and tell us what you think.</p>
+        </div>
+      </Link>
 
       {/* Dev machines only (emulator mode): the identity-platform realm's
           pre-imported test user. Hidden on the home host, which uses real

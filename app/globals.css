@@ -32,3 +32,15 @@ body {
     text-wrap: balance;
   }
 }
+
+/* Product tour (/demo) scene change. Used with motion-safe: so reduced-motion users get no animation. */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

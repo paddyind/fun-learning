@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { Sparkles, Camera, Swords, Trophy, BookOpenCheck } from "lucide-react";
+import Link from "next/link";
+import { Sparkles, Camera, Swords, Trophy, BookOpenCheck, PlayCircle } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import SignInCard from "@/components/SignInCard";
 import Footer from "@/components/Footer";
@@ -45,6 +46,13 @@ export default async function Home({ searchParams }: { searchParams: { error?: s
         <div className="mt-8 flex justify-center">
           <SignInCard error={searchParams?.error} />
         </div>
+
+        <Link
+          href="/demo?play=1"
+          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-surface px-6 font-heading font-bold text-brand shadow-sm ring-1 ring-line transition hover:ring-brand"
+        >
+          <PlayCircle size={22} /> Take the 1-minute tour
+        </Link>
 
         <div className="mt-16 grid w-full gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, desc }) => (

@@ -99,5 +99,13 @@ service cloud.firestore {
       allow create: if canUseProfile(request.resource.data.profile_id) &&
         progressId == request.resource.data.profile_id + '__' + request.resource.data.chapter_id;
     }
+
+    // Feedback from the public product tour (/demo). Written only by
+    // /api/demo-feedback (Admin SDK) and read only by scripts; it may hold a
+    // visitor's name or contact, so clients never see it. (Deny is also the
+    // default; this makes it explicit.)
+    match /demo_feedback/{id} {
+      allow read, write: if false;
+    }
   }
 }

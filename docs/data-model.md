@@ -121,6 +121,16 @@ An upcoming school test and its portions, created in the app (`/dashboard/assess
 
 Written client-side at the end of each practice session; access follows the profile, like `quiz_results`. The level rules live in `lib/adaptive.ts`.
 
+### `demo_feedback`
+
+```ts
+{ edition /* DEMO_EDITION.id, or "unknown" */, role /* parent|teacher|student|other|null */,
+  rating /* 1–5 or null */, votes: {topic_id: "yes" | "no"}, pay /* DEMO_PAY id or null */,
+  liked, missing /* ≤1000 chars */, name, contact /* optional, ≤100 chars */, created_at }
+```
+
+Feedback from the public product tour (`/demo`), written only by `/api/demo-feedback` (Admin SDK, after `lib/demoFeedback.ts` cleans it). Not tied to any family or account. Clients can neither read nor write it (explicit deny in `firestore.rules`); `npm run -s feedback:list` summarises it without names or contacts. Topic and pay ids come from `lib/demo.ts` and must not be renamed once used.
+
 ## Relationships
 
 ```
@@ -149,7 +159,7 @@ If a new query needs a composite index, Firestore's own runtime error gives you 
 
 ## Security rules summary
 
-`firestore.rules`: `profiles` are readable/updatable by anyone in `member_user_ids`; updates may only touch `xp_points`, `streak_days`, `name`, `grade` (never membership); only the owner can delete. Every other app collection is authorized by a `get()` on its `profiles` doc with the same membership check, except `curriculum_chapters` and `curriculum_banks`, which are read-only to members of the owning family (`inFamily`: a `get()` on the requester's `users` doc). `users` (own doc only) and `families` (guardians only) are read-only to clients; `family_codes` is closed. Server routes using the Admin SDK mirror the profile check in `lib/profileAccess.ts`. See `docs/architecture.md` for why `request.auth` is populated at all (the custom-token bridge) — without it these rules are unsatisfiable by design (deny-by-default).
+`firestore.rules`: `profiles` are readable/updatable by anyone in `member_user_ids`; updates may only touch `xp_points`, `streak_days`, `name`, `grade` (never membership); only the owner can delete. Every other app collection is authorized by a `get()` on its `profiles` doc with the same membership check, except `curriculum_chapters` and `curriculum_banks`, which are read-only to members of the owning family (`inFamily`: a `get()` on the requester's `users` doc). `users` (own doc only) and `families` (guardians only) are read-only to clients; `family_codes` and `demo_feedback` are closed. Server routes using the Admin SDK mirror the profile check in `lib/profileAccess.ts`. See `docs/architecture.md` for why `request.auth` is populated at all (the custom-token bridge) — without it these rules are unsatisfiable by design (deny-by-default).
 
 Cloud Storage isn't used (photos are sent straight to `/api/ocr` and discarded), so there are no Storage rules.
 

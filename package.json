@@ -15,7 +15,8 @@
     "cap:sync": "cap sync",
     "cap:open:ios": "cap open ios",
     "cap:open:android": "cap open android",
-    "tests:pending": "node --env-file-if-exists=.env.local scripts/curriculum/list-tests.mjs"
+    "tests:pending": "node --env-file-if-exists=.env.local scripts/curriculum/list-tests.mjs",
+    "feedback:list": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/feedback/list-feedback.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.16.0",

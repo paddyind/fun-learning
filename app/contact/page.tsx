@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft, Mail, MessageCircle, MessageSquareHeart } from "lucide-react";
 import Footer from "@/components/Footer";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -37,6 +37,16 @@ export default function ContactPage() {
           <div>
             <p className="font-heading font-bold text-foreground">Help Center</p>
             <p className="text-sm text-muted">Common questions & sign-in help</p>
+          </div>
+        </Link>
+        <Link
+          href="/demo#feedback"
+          className="flex items-center gap-3 rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-line transition hover:ring-brand sm:col-span-2"
+        >
+          <MessageSquareHeart className="text-encourage" size={24} />
+          <div>
+            <p className="font-heading font-bold text-foreground">Give feedback</p>
+            <p className="text-sm text-muted">Take the tour and vote on what we build next</p>
           </div>
         </Link>
       </div>
