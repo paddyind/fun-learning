@@ -70,6 +70,10 @@ const BOOK_NOTES: { q: string; a: string }[] = [
     a: "Your child or you can do this in the app: My tests › Add a test. Give it a name and date, pick the subject, and tick the chapters in the portions. The dashboard counts down to it, shows how ready your child is, and \"Practise for this test\" mixes questions from just those chapters. Chapters marked \"no questions yet\" need step 6.",
   },
   {
+    q: "Timed mock tests (only if you want one)",
+    a: "Practice is the normal way to get ready, so tests have no timer unless you ask for one. On a test in My tests, tap \"Want a timed mock test? Add one\" and pick how many questions and minutes. Your child then sees \"Timed mock test\" on that test: a clock, no hints until it's handed in, answers can be changed, and it hands itself in when time runs out. The score, each chapter's result and the pages to re-read come at the end, and the result shows on the Family page. \"Change\" or \"Remove mock\" turns it off again.",
+  },
+  {
     q: "Where are the books?",
     a: "On the Mac, in Documents › Lighthouse Curriculum › Grade N › Subject. Open any PDF to read along with your child.",
   },

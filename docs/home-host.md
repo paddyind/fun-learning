@@ -98,7 +98,7 @@ If `firestore.rules` changed, also redeploy them (step 1.2).
 
 The question banks are written on the Mac and checked against the Mac's emulator first. To put them in the family's real Firestore:
 
-1. **Copy the books folder over.** It's personal and kept outside git, so `git pull` doesn't bring it. Copy `~/Documents/Lighthouse Curriculum/<Grade N>/` from the Mac to the same path in WSL (`~/Documents/Lighthouse Curriculum/<Grade N>/`), by USB stick or a private cloud folder. The import needs `index.json` and `_bank/`; bring `_rag/` and the PDFs too if you want to rebuild banks on the laptop. To keep it elsewhere, set `CURRICULUM_DIR` to the folder that holds the grade folders.
+1. **Get the books folder.** It's personal and kept outside git, so `git pull` doesn't bring it. **Easiest: Google Drive.** Keep the folder in the family's Google Drive and set `CURRICULUM_DIR` to the synced copy (`docs/curriculum-sources.md` → "Keeping the content pack in Google Drive"); nothing to copy after that. **Or copy it.** Copy `~/Documents/Lighthouse Curriculum/<Grade N>/` from the Mac to the same path in WSL (`~/Documents/Lighthouse Curriculum/<Grade N>/`), by USB stick or a private cloud folder. The import needs `index.json` and `_bank/`; bring `_rag/` and the PDFs too if you want to rebuild banks on the laptop. To keep it elsewhere, set `CURRICULUM_DIR` to the folder that holds the grade folders.
 2. **Once:** run `npm ci` in `fun-learning` in WSL, so the scripts can run outside Docker.
 3. **Check, then import:**
    ```bash

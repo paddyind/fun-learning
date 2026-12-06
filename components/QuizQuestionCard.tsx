@@ -4,6 +4,7 @@ import { useState } from "react";
 import confetti from "canvas-confetti";
 import { CheckCircle2, XCircle } from "lucide-react";
 import type { QuizQuestion } from "@/lib/gemini";
+import { isAnswerCorrect } from "@/lib/mock";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 
@@ -19,13 +20,7 @@ function fireConfetti() {
 }
 
 function isCorrect(question: QuizQuestion, answer: string): boolean {
-  if (question.type === "mcq") {
-    return answer.trim().toLowerCase() === question.correctAnswer.trim().toLowerCase();
-  }
-  const normalized = answer.trim().toLowerCase();
-  if (!normalized) return false;
-  if (normalized === question.correctAnswer.trim().toLowerCase()) return true;
-  return question.acceptableKeywords.some((kw) => normalized.includes(kw.trim().toLowerCase()));
+  return isAnswerCorrect(question, answer);
 }
 
 export default function QuizQuestionCard({

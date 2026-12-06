@@ -2,6 +2,16 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-06 (timed mock tests, Google Drive plan)
+
+### Added
+- **Timed mock tests, opt-in** (ROADMAP P7). Off by default; on a test in My tests, the student or a parent can add one (10–30 questions, a time limit). `/dashboard/mock`: timer, question map, no hints, changeable answers, hands itself in at zero, resumes after a reload on the same device; the end screen shows score, time, per-chapter results and each wrong answer with its explanation and page. `lib/mock.ts` holds the picking, grading and clock logic (7 unit tests, 22 in all). Stored on `assessments.mock` and as a `quiz_results` entry with `mode: "mock"`; no rules change.
+- ROADMAP **P8**: content packs from Google Drive. Now via Google Drive for desktop and `CURRICULUM_DIR` (steps in `docs/curriculum-sources.md`); later an in-app "Connect Google Drive" for any family. The local folder stays the default.
+
+### Changed
+- Short-answer and multiple-choice grading now lives in one place (`isAnswerCorrect` in `lib/mock.ts`), used by practice and mock tests.
+- Help, user guide and `docs/home-host.md` describe mock tests and the Drive option.
+
 ## 2026-12-06 (Grade 6 question banks)
 
 ### Added

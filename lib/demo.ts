@@ -49,7 +49,7 @@ export const DEMO_PHASES: DemoPhase[] = [
     status: "now",
     summary: "Timed mock tests for final practice, the older child's books, then one-tap move to the next grade.",
     highlights: [
-      "Timed mock tests a parent schedules from the portions",
+      "Timed mock tests, when a student or parent asks for one",
       "Grade 6 question banks",
       "Move up a grade without losing progress",
     ],

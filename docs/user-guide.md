@@ -55,6 +55,7 @@ From the dashboard's **My tests** card (or the link on My school books), tap **A
 - Each test shows a **Ready** bar (from the level reached and the last score on each chapter) and each chapter's New / Practising / Strong.
 - **Practise for this test** mixes questions from just those chapters, starting at the lowest level among them. A chapter only moves up when it's answered right at the new level.
 - Chapters marked "no questions yet" need a parent to make them (step 6 of "updating the school books" above).
+- **Timed mock test (optional, off by default).** Practice is the normal way to prepare. If the child or a parent wants a final dress rehearsal, tap **Want a timed mock test? Add one** on the test and choose the number of questions (10–30) and the minutes. The test then shows **Timed mock test**: a clock, a question map to jump back and change answers, no hints until it's handed in, and it hands itself in when time runs out. The end screen shows the score, time used, each chapter's result, and every wrong answer with its explanation and page. It doesn't change chapter levels (practice does that); the result appears on the Family page as "Mock test: <name>". If the page reloads mid-test, it carries on with the same questions and clock on that device.
 
 ## The dashboard
 

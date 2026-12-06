@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarCheck, Plus, Target, Trash2 } from "lucide-react";
+import { CalendarCheck, Plus, Target, Timer, Trash2 } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import {
   createAssessment,
@@ -12,11 +12,14 @@ import {
   listAssessments,
   listChapterProgress,
   listCurriculumChapters,
+  listQuizResults,
+  setAssessmentMock,
   type Assessment,
   type ChapterProgress,
   type CurriculumChapter,
 } from "@/lib/db";
 import { MASTERY_LABELS, masteryOf, readinessOf } from "@/lib/adaptive";
+import { MOCK_MINUTE_CHOICES, MOCK_QUESTION_CHOICES, suggestedMinutes, type MockSettings } from "@/lib/mock";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -35,6 +38,8 @@ export default function AssessmentsPage() {
   const [chapters, setChapters] = useState<CurriculumChapter[]>([]);
   const [progress, setProgress] = useState<Record<string, ChapterProgress>>({});
   const [tests, setTests] = useState<Assessment[] | null>(null);
+  /** Latest mock result per test: "12/20". */
+  const [lastMock, setLastMock] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
@@ -59,6 +64,15 @@ export default function AssessmentsPage() {
       setChapters(list);
       setProgress(Object.fromEntries(prog.map((p) => [p.chapter_id, p])));
       setTests(mine);
+      // Mock results are only looked up when a test has a mock; practice-only families never query them.
+      if (mine.some((t) => t.mock)) {
+        const results = await listQuizResults(activeProfile.id);
+        const latest: Record<string, string> = {};
+        for (const r of results) {
+          if (r.mode === "mock" && r.assessment_id && !latest[r.assessment_id]) latest[r.assessment_id] = `${r.score}/${r.total_questions}`;
+        }
+        setLastMock(latest);
+      }
       setSubject((s) => s || list[0]?.subject || "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't load your tests.");
@@ -233,7 +247,18 @@ export default function AssessmentsPage() {
 
       <div className="mt-6 space-y-4">
         {upcoming.map((t) => (
-          <TestCard key={t.id} test={t} byId={byId} progress={progress} onRemove={() => remove(t)} />
+          <TestCard
+            key={t.id}
+            test={t}
+            byId={byId}
+            progress={progress}
+            lastMock={lastMock[t.id]}
+            onRemove={() => remove(t)}
+            onMock={async (mock) => {
+              await setAssessmentMock(t.id, mock);
+              await load();
+            }}
+          />
         ))}
       </div>
 
@@ -255,12 +280,17 @@ function TestCard({
   test,
   byId,
   progress,
+  lastMock,
   onRemove,
+  onMock,
 }: {
   test: Assessment;
   byId: Record<string, CurriculumChapter>;
   progress: Record<string, ChapterProgress>;
+  lastMock?: string;
   onRemove: () => void;
+  /** Absent for past tests. */
+  onMock?: (mock: MockSettings | null) => Promise<void>;
 }) {
   const days = daysUntil(test.date);
   const inTest = test.chapter_ids.map((id) => byId[id]).filter(Boolean);
@@ -338,6 +368,125 @@ function TestCard({
           <Target size={20} /> Practise for this test
         </Link>
       )}
+
+      {practisable.length > 0 && (
+        <MockSection
+          test={test}
+          available={practisable.reduce((sum, c) => sum + c.question_count, 0)}
+          lastMock={lastMock}
+          onMock={onMock}
+        />
+      )}
     </Card>
+  );
+}
+
+/**
+ * Timed mock test: off unless the student or a parent asks for one. Practice
+ * stays the main button; this is a quiet link until a mock is set up.
+ */
+function MockSection({
+  test,
+  available,
+  lastMock,
+  onMock,
+}: {
+  test: Assessment;
+  available: number;
+  lastMock?: string;
+  onMock?: (mock: MockSettings | null) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const choices = MOCK_QUESTION_CHOICES.filter((n) => n <= available);
+  const [questions, setQuestions] = useState(test.mock?.questions ?? choices.at(-1) ?? Math.min(10, available));
+  const [minutes, setMinutes] = useState(test.mock?.minutes ?? suggestedMinutes(questions));
+  const [busy, setBusy] = useState(false);
+
+  const save = async (mock: MockSettings | null) => {
+    if (!onMock) return;
+    setBusy(true);
+    try {
+      await onMock(mock);
+      setEditing(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (editing && onMock) {
+    const pill = (on: boolean) =>
+      clsx("min-h-[44px] rounded-full px-4 text-sm font-semibold transition", on ? "bg-brand text-white" : "bg-surface ring-1 ring-line hover:bg-line");
+    return (
+      <div className="mt-4 rounded-2xl bg-surface-muted p-4">
+        <p className="font-heading font-bold">Timed mock test</p>
+        <p className="text-sm text-muted">For final practice: a timer, no hints, and the answers at the end.</p>
+        <p className="mt-3 text-sm font-semibold">Questions</p>
+        <div className="mt-1 flex flex-wrap gap-2">
+          {(choices.length ? choices : [available]).map((n) => (
+            <button
+              key={n}
+              className={pill(n === questions)}
+              onClick={() => {
+                setQuestions(n);
+                setMinutes(suggestedMinutes(n));
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-sm font-semibold">Time limit (minutes)</p>
+        <div className="mt-1 flex flex-wrap gap-2">
+          {MOCK_MINUTE_CHOICES.map((m) => (
+            <button key={m} className={pill(m === minutes)} onClick={() => setMinutes(m)}>
+              {m}
+            </button>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          {test.mock && (
+            <Button variant="ghost" disabled={busy} onClick={() => save(null)}>
+              Remove mock
+            </Button>
+          )}
+          <Button variant="ghost" disabled={busy} onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+          <Button disabled={busy} onClick={() => save({ questions, minutes })}>
+            {busy ? "Saving..." : "Save"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!test.mock) {
+    return onMock ? (
+      <button
+        onClick={() => setEditing(true)}
+        className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 text-sm font-semibold text-muted transition hover:text-brand"
+      >
+        <Timer size={16} /> Want a timed mock test? Add one
+      </button>
+    ) : null;
+  }
+
+  return (
+    <div className="mt-3">
+      <Link
+        href={`/dashboard/mock?assessment=${encodeURIComponent(test.id)}`}
+        className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border-2 border-brand bg-surface px-6 font-semibold text-brand transition hover:bg-brand-light/10"
+      >
+        <Timer size={20} /> Timed mock test · {test.mock.questions} questions, {test.mock.minutes} min
+      </Link>
+      <div className="mt-1 flex items-center justify-between text-xs text-muted">
+        <span>{lastMock ? `Last mock: ${lastMock}` : "Not tried yet"}</span>
+        {onMock && (
+          <button onClick={() => setEditing(true)} className="min-h-[44px] px-2 font-semibold hover:text-brand">
+            Change
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

@@ -16,6 +16,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { DEFAULT_SUBJECTS } from "@/lib/subjects";
+import type { MockSettings } from "@/lib/mock";
 
 export type Grade = "Grade 3 CBSE" | "Grade 6 IGCSE";
 // "Social Studies" is kept for backward-compat with profiles seeded before
@@ -87,6 +88,13 @@ export interface QuizResult {
   chapter_id?: string;
   /** Per-question detail for school-book practice: question id, level, right/wrong. */
   answers?: { question_id: string; level: number; correct: boolean }[];
+  /** "mock" for a timed mock test (lib/mock.ts); absent for practice. */
+  mode?: "mock";
+  /** The test a mock belongs to. */
+  assessment_id?: string;
+  /** Mock tests: seconds used, and the time limit in seconds. */
+  seconds_used?: number;
+  seconds_allowed?: number;
   created_at: Timestamp;
 }
 
@@ -178,7 +186,13 @@ export interface Assessment {
   /** Free text from the portions sheet, e.g. "pages 40-55, tables 2-9". */
   notes: string;
   created_by: string;
+  /** Timed mock test, only when the student or a parent adds one (off by default). */
+  mock?: MockSettings | null;
   created_at?: Timestamp;
+}
+
+export async function setAssessmentMock(id: string, mock: MockSettings | null): Promise<void> {
+  await updateDoc(doc(db, "assessments", id), { mock });
 }
 
 export async function listAssessments(profileId: string): Promise<Assessment[]> {
@@ -373,6 +387,10 @@ export async function createQuizResult(input: {
   weak_concepts: string[];
   chapter_id?: string;
   answers?: QuizResult["answers"];
+  mode?: QuizResult["mode"];
+  assessment_id?: string;
+  seconds_used?: number;
+  seconds_allowed?: number;
 }): Promise<string> {
   const ref = await addDoc(collection(db, "quiz_results"), {
     ...input,

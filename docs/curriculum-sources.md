@@ -115,9 +115,35 @@ Expect about 20–28 of the 30 questions to survive. A parent can open the JSON,
 }
 ```
 
+## Keeping the content pack in Google Drive
+
+The scripts read whatever folder `CURRICULUM_DIR` points at (default `~/Documents/Lighthouse Curriculum`), with the same `Grade N/` layout. To avoid copying between machines, keep that folder in the family's own Google Drive and let Google Drive for desktop sync it (ROADMAP P8a). The in-app "Connect Google Drive" is planned (P8b).
+
+**On the Mac (where the books are downloaded and banks written):**
+1. Install Google Drive for desktop and sign in with the family's Google account.
+2. Move `~/Documents/Lighthouse Curriculum` into `My Drive`, then link the old path to it so the skills keep working unchanged:
+   ```bash
+   mv ~/Documents/"Lighthouse Curriculum" ~/Library/CloudStorage/GoogleDrive-<account>/"My Drive"/
+   ln -s ~/Library/CloudStorage/GoogleDrive-<account>/"My Drive"/"Lighthouse Curriculum" ~/Documents/"Lighthouse Curriculum"
+   ```
+3. In Drive for desktop, set the folder to **Available offline** (mirror), so the scripts never wait on a download.
+
+**On the Windows home host:**
+1. Install Google Drive for desktop, sign in with the same account, and set the folder to **Available offline**. It appears as a drive letter, usually `G:`.
+2. WSL doesn't mount that virtual drive by itself. Mount it, then point the scripts at it in `fun-learning/.env.local`:
+   ```bash
+   sudo mkdir -p /mnt/g && sudo mount -t drvfs G: /mnt/g
+   # .env.local
+   CURRICULUM_DIR="/mnt/g/My Drive/Lighthouse Curriculum"
+   ```
+   To mount it at every start, add `G: /mnt/g drvfs defaults 0 0` to `/etc/fstab` in WSL.
+3. Then `bank:check` and `bank:import --real` as usual (`docs/home-host.md`).
+
+Keep the folder private: don't share it with anyone outside the family. The books are copyrighted and for your own children's study.
+
 ## Privacy rules
 
-- School books are copyrighted and for the family's personal study only. PDFs, page text, chunks and banks stay in `CURRICULUM_DIR` on the parent's machine and are never committed. `.gitignore` also blocks `_rag/`, `_bank/` and `curriculum-data/` in case someone copies a pack into the repo by mistake.
+- School books are copyrighted and for the family's personal study only. PDFs, page text, chunks and banks stay in `CURRICULUM_DIR` on the parent's machine (or the family's own private Google Drive folder, synced to it) and are never committed. `.gitignore` also blocks `_rag/`, `_bank/` and `curriculum-data/` in case someone copies a pack into the repo by mistake.
 - Portal sign-in sessions stay in the adapter's own private folder (`~/.lighthouse-curriculum/`, mode 700). Neither the app nor this repo reads them.
 - In the app, bank questions are stored per family (`curriculum_chapters` / `curriculum_banks`, readable only by that family), never in a collection shared with other families.
 - Building banks sends chapter text to Google's Gemini API. On the free tier Google may use what you send to improve its products, so prefer a paid-tier key (the cost for a whole grade is cents).
