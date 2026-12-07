@@ -8,8 +8,13 @@ import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { fail } from "./bank-lib.mjs";
 
-export function connect({ real = false } = {}) {
+/**
+ * `database` picks a named database, on the emulator only: a scratch place to
+ * test a restore or a progress move without touching the dev data.
+ */
+export function connect({ real = false, database } = {}) {
   const emulator = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
+  if (database && (real || !emulator)) fail("--database only works against the local emulator");
   const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   if (!projectId) fail("no Firebase project id in .env.local");
 
@@ -18,7 +23,8 @@ export function connect({ real = false } = {}) {
     process.env.GOOGLE_CLOUD_PROJECT ||= projectId;
     process.env.METADATA_SERVER_DETECTION ||= "none"; // no cloud metadata probe (or its warning) on a dev machine
     initializeApp({ projectId });
-    console.error(`Target: local emulator (${process.env.FIRESTORE_EMULATOR_HOST}), project ${projectId}`);
+    console.error(`Target: local emulator (${process.env.FIRESTORE_EMULATOR_HOST}), project ${projectId}${database ? `, database ${database}` : ""}`);
+    if (database) return getFirestore(database);
   } else if (real && !emulator) {
     delete process.env.FIRESTORE_EMULATOR_HOST;
     initializeApp({

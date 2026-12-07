@@ -53,7 +53,7 @@ Targets per deployment tier (section 7). "Today" is the home host.
 | Attribute | Today (Tier 0, home) | Tier 1 (hosted, one region) | Tier 2/3 (regional, dedicated) |
 |---|---|---|---|
 | Availability | Best effort, home hours | 99.5% monthly | 99.9% (dedicated by contract) |
-| RPO (data loss) | 24 h once backups ship (A6) | ≤ 1 min (point-in-time recovery) | ≤ 1 min |
+| RPO (data loss) | Up to a week: `cm backup` (with the Firestore JSON export, A6) run weekly by hand | ≤ 1 min (point-in-time recovery) | ≤ 1 min |
 | RTO (recovery) | Hours (manual) | ≤ 4 h | ≤ 1 h |
 | Practice page latency | p95 < 1 s on home Wi-Fi | p95 < 800 ms | p95 < 800 ms in region |
 | Scale | 1 family | ~1,000 families | 10,000+ families per region |
@@ -263,7 +263,7 @@ _Engineering notes, not legal advice; confirm with counsel before onboarding fam
 | Bad release | Broken pages | Roll back to the previous image (keep the last 3 tags); health checks gate traffic |
 | Data deleted by mistake | Lost | PITR (1-minute granularity, 7 days) + daily backups kept for weeks |
 
-**Backups.** Today: none for real Firestore on the free plan (A6: an Admin-SDK JSON export into `cm backup`). Tier 1: Firestore PITR and scheduled daily backups, plus a monthly restore drill.
+**Backups.** Today: an Admin-SDK JSON export of every collection (A6, `npm run backup:firestore`) inside the encrypted `cm backup` bundle with the Keycloak database; restore only into an empty database, round trip tested on the emulator. Run by hand for now. Tier 1: Firestore PITR and scheduled daily backups, plus a monthly restore drill.
 
 ## 12. Scalability and performance
 
@@ -299,7 +299,7 @@ _Engineering notes, not legal advice; confirm with counsel before onboarding fam
 | Config | `.env.local` per host | Secret manager; config per environment in IaC |
 | Runbooks | `home-host.md` (bring-up, updates), `backup.md` | Incident response, restore, key rotation, account recovery, data-subject requests |
 | On-call | The developer | Alert routing, escalation, status page |
-| Testing | Unit tests (level logic, feedback); manual family test plan | + end-to-end smoke (A5), rules tests in CI, load test, restore drill |
+| Testing | Unit tests (levels, mocks, portions, AI-answer clean-up, access checks) in CI; end-to-end smoke (sign up → practise → history) after each Mac deploy; manual family test plan | + smoke in hosted CI, rules tests in CI, load test, restore drill |
 | Support | Help page, contact page, product tour | Support inbox, FAQ, parent consent flows |
 
 ## 15. Cost model
@@ -344,9 +344,9 @@ Recorded with date and consequence in `ROADMAP.md` → "Decisions". The ones tha
 | Risk / debt | Impact | Mitigation | Roadmap |
 |---|---|---|---|
 | Single home host | Family can't practise when the laptop is off | Tier 1 hosting | F8 |
-| No backups of real Firestore yet | Data loss | Admin-SDK export into `cm backup` | A6 |
+| Backups are manual (weekly `cm backup`) | Up to a week of loss | Scheduled job, then PITR at Tier 1 | O |
 | Secrets in Docker build args | Leak via image history | Runtime-only env, secret manager | O4 |
-| No end-to-end test | Regressions reach the family | Playwright smoke in CI | A5 |
+| The smoke test runs only on the Mac | A broken build could still reach the laptop if the Mac runner is off | Run it in hosted CI with Keycloak and the emulator | O |
 | Content rights | Can't share banks across families | Permission from school or publisher before sharing | Phase F gate |
 | Answers readable by the family | Not suitable for proctored tests | Server-side grading for timed tests | Phase O |
 | AI provider terms | Children's data used for training on free tiers | Paid tiers only, gateway allow-list | F1 |

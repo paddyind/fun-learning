@@ -62,7 +62,7 @@ for x,w,n,t,f,s in Z: zone(x,ZY,w,ZH,n,t,f,s)
 cols={
 0:[("Student · web / PWA","Phones, tablets, laptops","live"),
    ("Parent · web / PWA","Family page, tests, books","live"),
-   ("Android app","Capacitor wrapper, sideloaded APK","next"),
+   ("Android app","Sideloaded APK, in-app sign-in","next"),
    ("iPhone / iPad app","After the Apple developer account","planned"),
    ("Teacher / school admin","Class view, roster sync","planned"),
    ("Visitors","Product tour, feedback, how it's built","live"),
@@ -88,7 +88,7 @@ cols={
    ("Identity store · Postgres","Keycloak users and sessions","live"),
    ("Content pack","Books, page text, banks; never in git","live"),
    ("Family's Google Drive","Desktop sync now; in-app connect next","next"),
-   ("Backups","JSON export (next), then PITR + daily","next"),
+   ("Backups","JSON export in cm backup; PITR later","live"),
    ("Secrets","One .env per host; Secret Manager later","live"),
    ("Feedback store","demo_feedback, server-only","live"),
    ("Usage ledger","ai_usage per family, for limits and billing","planned")],
@@ -152,7 +152,7 @@ cy=956
 A(f'<text x="30" y="{cy}" font-size="15" font-weight="700" fill="#1e293b">Cross-cutting</text>')
 cc=[("Observability · pluggable","OpenTelemetry, Prometheus, Loki, Tempo,","Grafana, or the customer's own stack","#0ea5e9"),
     ("Security & privacy","OIDC, deny-by-default rules, server checks;","no child email, photos never stored","#6366f1"),
-    ("CI/CD & quality","GitHub Actions: lint, types, tests, build,","image; mobile builds on demand","#22c55e"),
+    ("CI/CD & quality","GitHub Actions: lint, types, unit tests, build;","E2E smoke after each Mac deploy","#22c55e"),
     ("Environments","Dev (emulators) · home host ·","cloud region(s) with the same image","#f97316")]
 cwid=(1620-3*20)/4
 for i,(t,a,b,c) in enumerate(cc):

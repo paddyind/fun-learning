@@ -52,6 +52,9 @@ jobs:
       - name: TypeScript
         run: npx tsc --noEmit
 
+      - name: Unit tests
+        run: npm test
+
       - name: Next.js build
         run: npm run build
 

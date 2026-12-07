@@ -2,6 +2,20 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-07 (Release 1: Claude's part)
+
+### Added
+- **A5:** `npm run test:smoke`, a Playwright end-to-end check (sign up → join the family → finish a Grade 3 round → My history; removes what it created), run after each deploy on the Mac. Unit tests for the AI-answer clean-up (now `lib/quizNormalize.ts`) and `canAccessProfile`; hosted CI now runs `npm test` (33 tests).
+- **A6:** `npm run backup:firestore` and `restore:firestore` (Admin-SDK JSON, Spark plan; restore only into an empty database). cm-infra's `cm backup` includes it via a new `cmd` backup kind (self-tested).
+- **A7:** `npm run progress:move` exports the kids' progress from the Mac and imports it onto their new laptop accounts, remapping profile, family, chapter, subject and test ids; dry run by default, refuses to run twice.
+- **M1 prep:** `capacitor.config.ts` allows the Keycloak host so sign-in stays in the app; the Android workflow uses a fixed debug key from the `ANDROID_DEBUG_KEYSTORE_B64` secret so updates install in place; install steps in `docs/mobile.md`.
+- ROADMAP "Resume here": the remaining Release 1 steps for the family, in order.
+
+### Changed
+- `scripts/curriculum/firestore.mjs`: `--database <name>` targets a scratch emulator database for tests.
+- Tour edition "Release 1 under way", video re-recorded; architecture diagram: backups live, CI with smoke test.
+- Home-host, backup, mobile and solution-architecture docs.
+
 ## 2026-12-07 (Release 1 plan)
 
 ### Changed

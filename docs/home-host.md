@@ -114,10 +114,23 @@ The question banks are written on the Mac and checked against the Mac's emulator
 
 Re-running replaces what's there, so repeat step 3 whenever new or corrected banks arrive from the Mac. `--real` only works on this machine: on the Mac (emulator) the script refuses it.
 
+## Bringing the kids' Mac progress over (once, ROADMAP A7)
+
+The Mac pilot's XP, streaks, practice rounds, mock tests, tests and history move onto the kids' new accounts here. Do it after the parent and both kids have signed up on this host and linked with the family code, and after **both grades' banks are imported** (progress on a chapter that isn't here yet is dropped).
+
+1. **On the Mac:** `cd fun-learning && npm run -s progress:move -- --export ~/fl-progress.json`. It lists each profile and what it holds.
+2. Copy `~/fl-progress.json` to the laptop's WSL home (USB stick or the family's private Drive; it's family data, don't share it).
+3. **On the laptop, dry run:** `npm run -s progress:move -- --import ~/fl-progress.json --real`. It shows, per kid, the XP before and after and how many rounds, chapters and tests move. Profiles are matched by name; if a kid used a different name here, add `--map "Kiddo=<new name>"`. Profiles with no match (e.g. old test profiles) are skipped.
+4. **Apply:** the same command with `--apply`. It refuses to run a second time for the same kid, so nothing doubles.
+5. Delete `~/fl-progress.json` on both machines. Sign in as each kid: My history shows the Mac rounds.
+
+XP is added to whatever the kid earned here so far, and the streak keeps the higher value.
+
 ## Backups
 
 - **Keycloak accounts:** `cm backup` dumps identity-platform's Postgres. Run it before reinstalling the laptop.
-- **Firestore data:** see `docs/backup.md`. Firestore data isn't on the laptop, so a laptop failure loses no kid data. Losing the Keycloak database, though, means the kids' accounts need re-creating and re-linking to their data.
+- **Firestore data:** `cm backup` also saves a full JSON copy of Firestore (`npm run backup:firestore`, ROADMAP A6) in the same encrypted bundle. Firestore itself is in Google's cloud, so a laptop failure loses no kid data, but the copy protects against mistakes (a bad import, a deleted profile). Run `cm backup` weekly, and always before reinstalling the laptop; keep the bundle off the laptop (the family's private Drive is fine, it's encrypted). Details and restore: `docs/backup.md`.
+- Losing the Keycloak database means the kids' accounts need re-creating and re-linking to their data, so the bundle matters most for that.
 
 ## Limits of this setup
 

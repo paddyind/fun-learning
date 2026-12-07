@@ -13,6 +13,22 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // HTTPS URL before building for a device/store release.
 const serverUrl = process.env.CAPACITOR_SERVER_URL ?? "http://localhost:3000";
 
+// Sign-in goes to Keycloak, which on the home host is the same machine on
+// another port (http://<home-host>:3510). Hosts not listed here open in the
+// system browser instead of the app, which breaks the sign-in round trip, so
+// allow the app's own host and Keycloak's (CAPACITOR_KEYCLOAK_URL if it runs
+// elsewhere). ROADMAP M1.
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+};
+const allowNavigation = Array.from(
+  new Set([hostOf(serverUrl), hostOf(process.env.CAPACITOR_KEYCLOAK_URL ?? "")].filter(Boolean)),
+);
+
 const config: CapacitorConfig = {
   appId: "app.funlearning.mobile",
   appName: "Fun Learning",
@@ -20,6 +36,7 @@ const config: CapacitorConfig = {
   server: {
     url: serverUrl,
     cleartext: serverUrl.startsWith("http://"),
+    allowNavigation,
   },
 };
 

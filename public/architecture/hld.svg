@@ -42,7 +42,7 @@
 <g filter="url(#sh)"><rect x="42" y="298" width="216" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
 <rect x="42" y="306" width="4" height="42" rx="2" fill="#d97706"/>
 <text x="56" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Android app</text>
-<text x="56" y="341" font-size="11.5" fill="#475569">Capacitor wrapper, sideloaded APK</text>
+<text x="56" y="341" font-size="11.5" fill="#475569">Sideloaded APK, in-app sign-in</text>
 <rect x="211.6" y="290" width="38.4" height="16" rx="8" fill="#d97706"/><text x="230.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
 <g filter="url(#sh)"><rect x="42" y="372" width="216" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
 <rect x="42" y="380" width="4" height="42" rx="2" fill="#64748b"/>
@@ -169,11 +169,11 @@
 <text x="1386" y="396" font-size="13.5" font-weight="700" fill="#0f172a">Family's Google Drive</text>
 <text x="1386" y="415" font-size="11.5" fill="#475569">Desktop sync now; in-app connect next</text>
 <rect x="1591.6" y="364" width="38.4" height="16" rx="8" fill="#d97706"/><text x="1610.8" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
-<g filter="url(#sh)"><rect x="1372" y="446" width="266" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
-<rect x="1372" y="454" width="4" height="42" rx="2" fill="#d97706"/>
+<g filter="url(#sh)"><rect x="1372" y="446" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
+<rect x="1372" y="454" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="1386" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Backups</text>
-<text x="1386" y="489" font-size="11.5" fill="#475569">JSON export (next), then PITR + daily</text>
-<rect x="1591.6" y="438" width="38.4" height="16" rx="8" fill="#d97706"/><text x="1610.8" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
+<text x="1386" y="489" font-size="11.5" fill="#475569">JSON export in cm backup; PITR later</text>
+<rect x="1591.6" y="438" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="520" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="528" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="1386" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Secrets</text>
@@ -300,7 +300,7 @@
 <rect x="440.0" y="970" width="390.0" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#sh)"/><rect x="440.0" y="970" width="390.0" height="5" rx="2" fill="#6366f1"/>
 <text x="456.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">Security &amp; privacy</text><text x="456.0" y="1022" font-size="12" fill="#475569">OIDC, deny-by-default rules, server checks;</text><text x="456.0" y="1040" font-size="12" fill="#475569">no child email, photos never stored</text>
 <rect x="850.0" y="970" width="390.0" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#sh)"/><rect x="850.0" y="970" width="390.0" height="5" rx="2" fill="#22c55e"/>
-<text x="866.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">CI/CD &amp; quality</text><text x="866.0" y="1022" font-size="12" fill="#475569">GitHub Actions: lint, types, tests, build,</text><text x="866.0" y="1040" font-size="12" fill="#475569">image; mobile builds on demand</text>
+<text x="866.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">CI/CD &amp; quality</text><text x="866.0" y="1022" font-size="12" fill="#475569">GitHub Actions: lint, types, unit tests, build;</text><text x="866.0" y="1040" font-size="12" fill="#475569">E2E smoke after each Mac deploy</text>
 <rect x="1260.0" y="970" width="390.0" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#sh)"/><rect x="1260.0" y="970" width="390.0" height="5" rx="2" fill="#f97316"/>
 <text x="1276.0" y="1000" font-size="14" font-weight="700" fill="#0f172a">Environments</text><text x="1276.0" y="1022" font-size="12" fill="#475569">Dev (emulators) · home host ·</text><text x="1276.0" y="1040" font-size="12" fill="#475569">cloud region(s) with the same image</text>
 </svg>

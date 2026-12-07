@@ -4,7 +4,7 @@ name: Mobile build (manual)
 # builds are opt-in, not part of the default pipeline, until there's an
 # actual need for a device/store build. See docs/mobile.md.
 #
-# This produces an unsigned debug APK (Android) and an unsigned Xcode
+# This produces a debug-signed APK (Android) and an unsigned Xcode
 # archive (iOS) — enough to sideload onto a test device or run in a
 # simulator, NOT a store-ready signed artifact. Signing requires secrets
 # (a keystore for Android, a certificate/provisioning profile for iOS) that
@@ -22,6 +22,10 @@ on:
       server_url:
         description: "URL the native WebView should load (a real deployed instance, not localhost)"
         required: true
+        type: string
+      keycloak_url:
+        description: "Keycloak address if it isn't on the same host as server_url (usually leave empty)"
+        required: false
         type: string
 
 jobs:
@@ -46,9 +50,25 @@ jobs:
       - name: Sync Capacitor
         env:
           CAPACITOR_SERVER_URL: ${{ inputs.server_url }}
+          CAPACITOR_KEYCLOAK_URL: ${{ inputs.keycloak_url }}
         run: npx cap sync android
 
-      - name: Build unsigned debug APK
+      # A fixed debug key (repo secret ANDROID_DEBUG_KEYSTORE_B64, see
+      # docs/mobile.md) lets a newer APK install over the old one, keeping the
+      # app's sign-in. Without it each run gets a throwaway key and the old app
+      # must be uninstalled first. Not a release key: never use it for a store.
+      - name: Use the fixed debug key, if set
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p ~/.android && echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Using the fixed debug key"
+          else
+            echo "No ANDROID_DEBUG_KEYSTORE_B64 secret: throwaway key (uninstall the old app before installing)"
+          fi
+
+      - name: Build debug APK
         run: cd android && ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
@@ -72,6 +92,7 @@ jobs:
       - name: Sync Capacitor
         env:
           CAPACITOR_SERVER_URL: ${{ inputs.server_url }}
+          CAPACITOR_KEYCLOAK_URL: ${{ inputs.keycloak_url }}
         run: npx cap sync ios
 
       - name: Install CocoaPods dependencies

@@ -8,8 +8,8 @@
  */
 
 export const DEMO_EDITION = {
-  id: "2026-12-release-0",
-  label: "December 2026: Release 0 (Grades 3 and 6, timed tests, history)",
+  id: "2026-12-release-1-prep",
+  label: "December 2026: Release 1 under way (home computer, backups, Android)",
 };
 
 export type PhaseStatus = "done" | "now" | "next" | "later";
@@ -70,8 +70,10 @@ export const DEMO_PHASES: DemoPhase[] = [
       "The app moves to the family's home computer, the books come from Google Drive, and an Android app joins.",
     highlights: [
       "Runs on the home computer for phones and tablets",
+      "Progress from the pilot carries over",
       "Books from the family's Google Drive",
-      "Daily backups",
+      "Encrypted backups, restore tested",
+      "Checked end to end after every update",
     ],
   },
   {
@@ -81,7 +83,8 @@ export const DEMO_PHASES: DemoPhase[] = [
     summary:
       "An Android app first, on top of today's Add to Home Screen; iPhone after that.",
     highlights: [
-      "Android app to install directly",
+      "Android app to install directly, updates in place",
+      "Sign-in stays inside the app",
       "Same progress on every device",
       "iPhone app later",
     ],
@@ -201,7 +204,7 @@ export const DEMO_SCENES: DemoScene[] = [
     screen: "roadmap",
     title: "What's coming",
     caption:
-      "Home computer and Android app, books from Google Drive, smarter review, then other families.",
+      "Moving home with progress kept, backups and an Android app; then smarter review and other families.",
   },
 ];
 

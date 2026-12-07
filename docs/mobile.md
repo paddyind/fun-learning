@@ -40,7 +40,20 @@ Actions tab → **Mobile build (manual)** → Run workflow → pick `android`, `
 
 What you actually get (checked 2026-12-06):
 
-- **Android:** `assembleDebug` signs the APK with Gradle's debug key, so it **does install** on a phone by sideloading (allow "install unknown apps"). Each CI run creates a new debug key, so uninstall the old app before installing a newer build. Not accepted by the Play Store.
+- **Android:** `assembleDebug` signs the APK with a debug key, so it **does install** on a phone by sideloading (allow "install unknown apps"). Since 2026-12-07 the workflow uses a **fixed debug key** from the repo secret `ANDROID_DEBUG_KEYSTORE_B64`, so a newer APK installs over the old one and keeps the sign-in. (Without the secret each run gets a throwaway key and the old app must be uninstalled first.) Not accepted by the Play Store, which needs a release key (ROADMAP M4).
 - **iOS:** a **simulator-only** build; it can't be installed on an iPhone. A device build needs full Xcode and signing (free Apple ID for 7-day installs from Xcode, or the $99/yr developer account for TestFlight).
 
-For the family's own devices, `server_url` is the home host's LAN address (`http://<home-host>:3000`), so the apps only work on the home Wi-Fi. Plain HTTP is already allowed on Android (`cleartext` in `capacitor.config.ts`); iOS needs an App Transport Security exception. The step-by-step plan, including the Keycloak sign-in check inside the WebView, is ROADMAP **Phase M**.
+For the family's own devices, `server_url` is the home host's LAN address (`http://<home-host>:3000`), so the apps only work on the home Wi-Fi. Plain HTTP is already allowed on Android (`cleartext` in `capacitor.config.ts`); iOS needs an App Transport Security exception. Sign-in stays inside the app because `server.allowNavigation` lists the app's host, which is also Keycloak's (port 3510); if Keycloak ever runs elsewhere, fill the workflow's `keycloak_url`.
+
+## Installing on the family's Android devices (ROADMAP M1, M3)
+
+Do this after the home host is running (`docs/home-host.md`) and a phone's browser can open `http://<home-host>:3000`.
+
+1. **Build:** GitHub → fun-learning → Actions → **Mobile build (manual)** → Run workflow: platform `android`, server_url `http://<home-host>:3000` (the laptop's reserved IP, e.g. `http://192.168.1.50:3000`), keycloak_url empty. About 10 minutes.
+2. **Download:** open the finished run → Artifacts → `fun-learning-debug.apk` (a zip; unzip it to get `app-debug.apk`).
+3. **Copy to the phone or tablet:** Google Drive, a USB cable, or email it to yourself, then tap the APK on the device. Allow "Install unknown apps" for the app you opened it from when Android asks.
+4. **Sign in:** open Fun Learning, tap Sign in. The Keycloak page must open **inside** the app (no browser bar). Sign in as the kid; the dashboard appears.
+5. **Device switch (M3):** finish a round on the phone, then open My history on the tablet and on the laptop's browser: the same round is there.
+6. **Later builds** (same server_url): install over the old app; the kid stays signed in.
+
+If the sign-in opens Chrome instead of staying in the app, the address in server_url differs from the one Keycloak uses (e.g. an IP vs a `.local` name): use the same form in both, and rebuild.

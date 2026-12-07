@@ -440,8 +440,8 @@ function Family() {
 
 function Roadmap() {
   const next = [
-    { icon: Smartphone, text: "On the home computer and an Android app" },
-    { icon: Sparkles, text: "Books from your Google Drive" },
+    { icon: Smartphone, text: "Home computer and Android app, progress kept" },
+    { icon: Sparkles, text: "Books from your Google Drive, encrypted backups" },
     { icon: TrendingUp, text: "Review reminders and per-skill insights" },
     { icon: Rocket, text: "Other families: own books, own AI, clear costs" },
   ];

@@ -4,7 +4,22 @@ There's no automated backup job configured yet (out of scope for the MVP) — th
 
 ## Firestore
 
-> **Spark plan caveat (2026-11-29):** the project now runs on the free Spark plan, and `gcloud firestore export` needs billing enabled (it writes to a Cloud Storage bucket). Until a JSON-dump script exists (`ROADMAP.md` A6), the commands below only work after upgrading to Blaze. Dev machines' emulator data is backed up separately by `cm backup` (`emulator-data/`).
+## Firestore on the free Spark plan (what we use, 2026-12-07)
+
+`gcloud firestore export` needs billing (Blaze), so the project dumps Firestore itself with the Admin SDK (ROADMAP A6):
+
+```bash
+npm run -s backup:firestore -- --real --out ~/fl-firestore-$(date +%F).json   # home host
+npm run -s backup:firestore -- --out ~/fl-emulator.json                       # dev machine (emulator)
+```
+
+- **Automatic with `cm backup`:** cm-infra's stack entry runs `backup:firestore -- --auto --stdout` (real Firestore on the home host, the emulator on the Mac) and puts the JSON in the encrypted bundle with the Keycloak database.
+- **Restore** only goes into an **empty** database and stops if any collection already has documents: `npm run -s restore:firestore -- <file> --real`. `cm restore` puts the JSON next to the bundle and prints this command; it never loads it on its own.
+- **Testing a restore on the Mac:** `--database scratch1` writes to a separate emulator database; clear it afterwards with `curl -X DELETE "localhost:8080/emulator/v1/projects/fun-learning-dev/databases/scratch1/documents"`.
+- A full backup reads every document once (about 300 today). Spark allows 50,000 reads a day, so daily or weekly is fine.
+- The JSON holds family data: keep it outside the repo (the script refuses a path inside it) and off shared folders.
+
+## Firestore with billing (Blaze, later)
 
 Firestore export/import uses Google Cloud Storage as the intermediate location.
 

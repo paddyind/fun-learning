@@ -46,3 +46,12 @@ jobs:
         run: |
           sleep 3
           curl -sf -o /dev/null http://localhost:3000 && echo "OK: landing page responded"
+
+      # ROADMAP A5: sign up -> join the family -> practise -> My history, on the
+      # real local stack. Cleans up its own Firestore data; needs Chrome on the Mac.
+      - name: Smoke test (end to end)
+        run: |
+          cd "$DEPLOY_PATH"
+          for i in $(seq 1 40); do curl -sf "http://localhost:3000/api/health?ready=1" >/dev/null && break; sleep 3; done
+          node -e "require.resolve('playwright')" 2>/dev/null || npm i --no-save playwright
+          npm run -s test:smoke

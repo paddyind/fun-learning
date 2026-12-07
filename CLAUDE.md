@@ -31,7 +31,7 @@ Client-side Firestore calls (`lib/db.ts`, used from components) go through the r
 - Client components are marked `"use client"` at the top; keep them as thin as reasonable — data fetching/mutation logic belongs in `lib/db.ts` or a route handler, not scattered inline.
 - Any page using `useSearchParams` must wrap its content in a `<Suspense>` boundary (see `app/dashboard/upload/page.tsx`, `app/dashboard/quiz/page.tsx`, `app/dashboard/revision/page.tsx` for the pattern) or `next build` fails.
 - Firestore collections and their shapes are defined once in `lib/db.ts` (`Profile`, `Subject`, `StudyMaterial`, `QuizResult`, `CurriculumChapter`, `CurriculumBank`, `ChapterProgress`) — reuse those types rather than inlining Firestore doc shapes elsewhere.
-- Run `npx tsc --noEmit` after non-trivial changes, and `npm test` (Node's built-in runner, `tests/*.test.mjs`). Only `lib/adaptive.ts` and `lib/demoFeedback.ts` have tests so far; keep them import-free so Node can run them directly.
+- Run `npx tsc --noEmit` after non-trivial changes, and `npm test` (Node's built-in runner, `tests/*.test.mjs`). Unit tests cover `lib/adaptive.ts`, `lib/demoFeedback.ts`, `lib/mock.ts`, `lib/portions.ts`, `lib/quizNormalize.ts` and `lib/profileAccess.ts`; keep tested modules free of runtime imports (type imports are fine) so Node can run them directly. `npm run test:smoke` is the end-to-end check against the running dev stack (sign up → practise → My history; cleans up after itself); the Mac's deploy workflow runs it after each rebuild.
 
 ## Child-friendly design system
 
@@ -52,7 +52,7 @@ Client-side Firestore calls (`lib/db.ts`, used from components) go through the r
 - Capacitor is scaffolded (`android/`, `ios/`, `capacitor.config.ts`) as a thin WebView wrapper pointed at a deployed URL — not a static export (the app has API routes/middleware/SSR). No code signing configured, mobile builds are manual-trigger-only in CI. See `docs/mobile.md`.
 - Rate-limiting on the AI-backed routes (`/api/ocr`, `/api/generate-quiz`, `/api/generate-flashcards`) — currently uncapped per profile per day.
 - Parent-facing analytics dashboard (the revision hub is kid/topic-facing only).
-- i18n, broader automated tests (only the adaptive level logic and tour-feedback validation are covered).
+- i18n, broader automated tests (page-level UI tests beyond the one smoke test).
 
 ## Local setup
 
