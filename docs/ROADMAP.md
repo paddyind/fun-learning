@@ -15,10 +15,32 @@ Phases group the work; releases are what the family (and later others) get. MVP 
 | Release | What it means | Phases and items | Status |
 |---|---|---|---|
 | **Release 0: pilot on the Mac** | Both kids practise their own school books, add tests, take opt-in timed mocks and look back at every attempt, on the Mac | B; P (P1–P7, P9a–d); C4 in part; tour, architecture, health checks | **Done 2026-12-06** |
-| **Release 1: MVP at home** | The app runs on the home computer for every phone, tablet and laptop on the Wi-Fi, with real data, backups, books from Google Drive and an Android app | A2c, A3b, A5, A6; P8a; M1, M3 | Next |
+| **Release 1: MVP at home** | The app runs on the home computer for every phone, tablet and laptop on the Wi-Fi, with real data, backups, books from Google Drive and an Android app | A2c, A3b, A5, A6, A7; P8a; M1, M3 | **Planned 2026-12-07** (plan below) |
 | **Release 2: learning beyond the book, next school year** | Spaced review, retry only wrong answers, portions from a photo, deep dives; move up a grade before about March 2027 | C (C1–C3, C4 rest, C5–C7); P9e; D; P3b; P8b; B5 | Planned |
 | **Release 3: other families** | Hosted, secure and observable; own books and own AI; billing; store apps | O; F; M2, M4 | Planned, gated |
 | Later | Play together | E | Unscheduled |
+
+### Release 1 plan (agreed 2026-12-07)
+
+**Done when** both kids open the app on the laptop, an Android phone and a tablet on the home Wi-Fi, sign in once on each, find **their Mac progress already there** (XP, streaks, rounds, tests, history), and a round finished on one device shows on the others after the containers restart. Backups run, the books come from Google Drive, and CI catches a broken sign-up or quiz before it reaches the laptop.
+
+Work runs in two tracks. Track 1 is code that Claude builds and checks on the Mac first; Track 2 needs a parent at a console or a device. Order matters only where noted.
+
+| # | Item | Track | Depends on | What "done" looks like |
+|---|---|---|---|---|
+| 1 | **A5. Safety net** | Claude | – | Playwright smoke in `ci.yml` (sign up → join family → practise a chapter → finish → appears in My history), unit tests for `lib/ollama.ts` normalising and the route ownership checks (`canAccessProfile`). Runs on every push. |
+| 2 | **A6. Firestore backup on Spark** | Claude | – | `npm run backup:firestore` dumps every collection to dated JSON with the Admin SDK (`--real` on the home host, the emulator otherwise), and `restore:firestore` loads it into an empty project. `cm backup fun-learning` runs it through a new `cmd` backup kind in cm-infra, so the dump lands in the same encrypted bundle as Keycloak. Round trip tested on the emulator. |
+| 3 | **A7. Carry the Mac progress over** (new) | Claude, then parent | 2; on the laptop also 7 | `npm run progress:move` exports the family's profile fields (XP, streak, grade), `quiz_results`, `chapter_progress` and `assessments` from the Mac, and imports them on the laptop onto the profiles the kids create there, matched by kid username (the laptop's Keycloak issues new ids, so ids are remapped, never copied). Dry run first; refuses to run twice. |
+| 4 | **M1 prep** | Claude | – | `server.allowNavigation` includes the Keycloak host (`CAPACITOR_KEYCLOAK_HOST`), a fixed debug keystore in a repo secret so a newer APK installs over the old one, and the **Mobile build (manual)** run written up step by step in `docs/mobile.md`. |
+| 5 | **A2c. Real Firestore** | Parent (Claude guides) | – | Authentication initialised in the Firebase console, rules and indexes deployed (`firebase login` in the parent's own terminal), service-account values in the laptop's `.env.local`. About 20 minutes. |
+| 6 | **P8a. Books in Google Drive** | Parent (Claude guides) | – | Google Drive for desktop on the Mac and the laptop; the `Lighthouse Curriculum` folder moved into the family's own Drive (private, never shared); `CURRICULUM_DIR` points at the synced folder on both. Claude re-runs `bank:check` from the new place. |
+| 7 | **A3b. Bring up the laptop** | Parent at the laptop, Claude in WSL | 1–6 | `docs/home-host.md` end to end: reserved IP, firewall rule, env, `cm up fun-learning`, register script, Grade 3 and Grade 6 banks imported from Drive with `--real`, parent and both kids signed up and linked, A7 import, first `cm backup`. One evening. |
+| 8 | **M1. Android app** | Parent | 4, 7 | APK from the manual workflow installed on a phone and a tablet; Keycloak sign-in works inside the app. |
+| 9 | **M3. Device-switch test** | Kids | 8 | Each kid finishes a round on one device and sees it on the other two. Their verdict goes into "Feedback to discuss". |
+
+**Then:** the tour and video get a Release 1 edition, the architecture diagram moves A2c, A6 and M1 to live, and the Mac goes back to being only the dev machine (its emulator data stays as a test copy).
+
+**Risks to watch:** the laptop's Keycloak holds the kids' logins and isn't in Firestore, so `cm backup` must run before any laptop rebuild (item 7 starts that habit). Spark's free limit (50k reads a day) is far above two kids' use, but a backup reads everything, so run it daily, not hourly. Plain `http` on the LAN means no offline mode (Phases E and O).
 
 ## Where things stand (2026-12-06)
 
@@ -83,8 +105,9 @@ Nothing here is visible to the kids, but every later phase depends on it.
 - [x] **A4. Demo login removed.** The landing page has "Sign in" and "Create an account" (Keycloak's registration form).
 - [ ] **A5. A minimal safety net:** one Playwright smoke test (sign up → choose a chapter → finish a quiz → see it in history) in `ci.yml`, plus unit tests for `lib/ollama.ts` normalization and the route ownership checks.
 - [ ] **A6. Firestore backup on Spark:** a script that dumps every collection to JSON with the Admin SDK, because `gcloud firestore export` needs Blaze. Hook it into `cm backup`.
+- [ ] **A7. Carry the Mac progress over** (added 2026-12-07): move the kids' Mac pilot progress (XP, streaks, rounds, tests, history) onto their new laptop accounts, so Release 1 doesn't start from zero. Ids are remapped by kid username, because the laptop's Keycloak issues new ones.
 
-**Done when** a phone on the home Wi-Fi opens the app on the laptop, signs in, and finds its history after every container restarts, and the Mac can keep developing with `git pull` / `git push`.
+**Done when** a phone on the home Wi-Fi opens the app on the laptop, signs in, and finds its history (including the Mac pilot's, A7) after every container restarts, and the Mac can keep developing with `git pull` / `git push`.
 
 ## Phase B: Kids' own accounts (about 1 weekend)
 

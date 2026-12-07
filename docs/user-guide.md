@@ -124,7 +124,7 @@ Ready-made test accounts are on the Help page (dev machines only): the parent `p
 
 ### Round 2: on the Windows laptop (once it's set up)
 
-The laptop is a fresh start with its own accounts, because it uses the real database (`docs/home-host.md`). Practice from the Mac doesn't carry over.
+The laptop has its own accounts, because it uses the real database and its own sign-in (`docs/home-host.md`). Create them again there; the kids' Mac progress is then moved onto the new accounts (ROADMAP A7), so nothing is lost.
 
 1. Repeat steps 1–5 there (the parent account first, then the kid joins with the laptop's family code).
 2. **Same progress everywhere:** open `http://<home-host>:3000` on a phone, a tablet and the Mac's browser, and sign in as the kid on each. A round finished on one device shows on the others. This is the progress that counts from now on.

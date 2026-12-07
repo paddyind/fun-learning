@@ -2,6 +2,12 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+## 2026-12-07 (Release 1 plan)
+
+### Changed
+- ROADMAP: Release 1 (MVP at home) planned item by item in two tracks (Claude on the Mac; a parent at a console or device), with dependencies and a "done when". New item **A7**: carry the kids' Mac progress onto their laptop accounts.
+- User guide: moving to the laptop no longer means starting from zero.
+
 ## 2026-12-06 (Release 0: history, retries, portions; Grade 6 try-out)
 
 ### Added
