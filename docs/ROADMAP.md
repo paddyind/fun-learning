@@ -16,11 +16,30 @@ Phases group the work; releases are what the family (and later others) get. MVP 
 |---|---|---|---|
 | **Release 0: pilot on the Mac** | Both kids practise their own school books, add tests, take opt-in timed mocks and look back at every attempt, on the Mac | B; P (P1–P7, P9a–d); C4 in part; tour, architecture, health checks | **Done 2026-12-06** |
 | **Release 1: MVP at home** | The app runs on the home computer for every phone, tablet and laptop on the Wi-Fi, with real data, backups, books from Google Drive and an Android app | A2c, A3b, A5, A6, A7; P8a; M1, M3 | **In progress:** code, Books (P8a) and Firebase (A2c) done 2026-12-12; the laptop evening is next (see "Resume here") |
+| **Release 1.5: family cloud** (fast-tracked 2026-12-12) | The family's app on the internet: open a link or the Android app anywhere, progress kept; a showcase for other parents. Family only, not yet for other families | Mac home server now; Firebase sign-in (H1), Cloud Run (H2), move the kids (H3), devices (H4), CI/CD and backups (H5) | **In progress:** Mac home server live 2026-12-12; cloud targeted before the Grade 3 exam if possible, else during it |
 | **Release 2: learning beyond the book, next school year** | Spaced review, retry only wrong answers, portions from a photo, deep dives; move up a grade before about March 2027; grades and subjects set up by a parent | C (C1–C3, C4 rest, C5–C7); P9e; D (D1–D4); P3b; P8b; B5 | Planned |
 | **Release 3: other families** | Hosted, secure and observable; own books and own AI; billing; store apps | O; F; M2, M4 | Planned, gated |
 | Later | Play together | E | Unscheduled |
 
-### Resume here (on the Windows laptop, from 2026-12-12)
+### Release 1.5: family cloud (replanned 2026-12-12)
+
+**Why:** the Windows laptop (8 GB) is too slow to host the app, and the Mac is only home in the evenings, while the kids are home from early afternoon. The Grade 3 exams start on 2026-12-14; Grade 6 around 2027-01-02. **Goal:** open a link (or the Android app) on any device with internet and keep all progress. Family only; it doubles as the showcase for other parents. The laptop becomes an editor for Antigravity (no Docker).
+
+| # | Step | Who | Time | Done when |
+|---|---|---|---|---|
+| H0 | **Mac home server** ✅ 2026-12-12 | Claude | done | `http://192.168.1.4:3000` from devices on the home Wi-Fi, existing logins and progress. Bridge until H3. Mac awake and on home Wi-Fi; reserve 192.168.1.4 in the router. |
+| H1 | **Sign-in that needs no server of ours:** Firebase Authentication (free) with username + password, behind `AUTH_PROVIDER=firebase`; the same sign-up (parent or student, family code). The Mac keeps Keycloak and the emulator for development. | Claude | ~1 day | Sign up, sign in, family code and practice work against the emulator with `AUTH_PROVIDER=firebase`; unit and smoke tests pass. |
+| H2 | **Cloud Run:** the project's billing turned on (Blaze, with a $5 budget alert; the free tiers cover a family), `gcloud` on the Mac. Claude deploys with `gcloud run deploy --source` (image in Artifact Registry, secrets in Secret Manager, region asia-south1), scaling to zero. | Parent 15 min, then Claude | ~½ day | An `https://…run.app` address opens the app from a phone on mobile data. |
+| H3 | **Move the kids:** each kid signs up on the cloud with the same name; both grades' banks imported from the Mac into the real Firestore; progress moved from the Mac (`progress:move`, exported fresh that day). | Parent 20 min + Claude | ~1 h | Sunny and Kiddo see their XP and history on the cloud. From then on the Mac is development only. |
+| H4 | **Devices:** the tablet and phones open the address and **Add to Home screen**; the Android app (Capacitor) built by CI with the address. | Parent | 20 min | Each kid finishes a round on the tablet and sees it on another device. |
+| H5 | **Safe updates and backups** (after the Grade 3 exam): GitHub Actions deploy on main after tests and the smoke test; a daily Firestore backup; Antigravity on the laptop edits and pushes, CI deploys. | Claude | ~1 day | A push updates the app without a manual step; a restore drill works. |
+| H6 | **Showcase:** the tour and a short "how it works" for other parents. Real use by other families stays Release 3 (privacy, billing, own books). | Claude | ~½ day | A link to share. |
+
+**Costs:** Cloud Run, Artifact Registry and Secret Manager stay within free tiers at family scale; Firestore's free quotas apply on Blaze too. Expected under $1 a month; the budget alert says otherwise. Photos still aren't stored (Cloud Storage isn't needed).
+
+**Decided 2026-12-12:** Keycloak is not hosted (an always-on server and database, ~$15–30 a month); Firebase sign-in replaces it in the cloud. The laptop's attempted home-host setup (Release 1 steps 4–8) is paused; anything it wrote to the real Firestore is backed up and cleared in H3.
+
+### Resume here (Release 1 on the Windows laptop: paused 2026-12-12, see Release 1.5)
 
 **Done on the Mac (2026-12-12):**
 - ✅ Release 1 code, plus P8a "Books" (dated question folders + Family → Books → Import). Commit 74edf11.
