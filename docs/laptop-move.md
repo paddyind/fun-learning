@@ -87,8 +87,14 @@ If `identity-platform/.env` doesn't exist: `cp identity-platform/.env.example id
 
 ## 5. Start the app
 
+On an 8 GB laptop, start only what the kids need. The AI model server (`llm-platform`) takes several GB and is only used for "upload a photo" and AI quizzes, not for school-book practice:
+
 ```bash
-cm up fun-learning --build                     # several minutes the first time
+grep -q "^COMPOSE_PROFILES=" fun-learning/.env.local && sed -i '/^COMPOSE_PROFILES=/d' fun-learning/.env.local   # the Mac's test database never runs here
+docker rm -f fun-learning-firebase-emulator 2>/dev/null                                                         # in case an earlier start made it
+cm stop llm-platform 2>/dev/null
+cm up identity-platform                        # the login server (and the monitoring it's wired to)
+cm up fun-learning --no-deps --build           # several minutes the first time
 cd fun-learning
 ./scripts/configure-keycloak-realm.sh
 ./scripts/register-home-host.sh "http://$IP:3000"
@@ -96,7 +102,7 @@ curl -s -o /dev/null -w "%{http_code}\n" "http://$IP:3000/api/health"
 cd ..
 ```
 
-The last line prints `200`. If it doesn't: `docker logs fun-learning --tail 50` shows why. A missing setting is named there; fix it in step 4, then `cm up fun-learning --build` again.
+The last line prints `200`. `docker ps` should list `fun-learning` but **not** `fun-learning-firebase-emulator`. If the health check doesn't print `200`: `docker logs fun-learning --tail 50` shows why. A missing setting is named there; fix it in step 4, then `cm up fun-learning --build` again.
 
 ## 6. Accounts (in the browser on the laptop)
 
@@ -143,8 +149,10 @@ On the Mac, new questions end with a dated folder in `Documents/Fun Learning Boo
 ## Updating the app on the laptop
 
 ```bash
-cd ~/dev/personal/fun-learning && git pull && cm up fun-learning --build
+cd ~/dev/personal/fun-learning && git pull && cm up fun-learning --no-deps --build
 ```
+
+Make code changes on the Mac (where they're tested) and pull them here. On the laptop, change only settings (`.env.local`), so the two machines run the same code.
 
 If the update changed `firestore.rules` or `firestore.indexes.json`, also run `npx firebase-tools deploy --only firestore:rules,firestore:indexes --project fun-learning-dev` (after `npx firebase-tools login --no-localhost` once).
 
@@ -158,4 +166,6 @@ If the update changed `firestore.rules` or `firestore.indexes.json`, also run `n
 | Import shows ✗ | `docker logs fun-learning --tail 50`; or run `npm run -s books:import` in `fun-learning` to see the message. |
 | A phone can't open the app | Same Wi-Fi? Network type Private? Step 2's firewall rule? Try `http://<IP>:3000/api/health` on the phone. |
 | The IP changed after a restart | Reserve it in the router (step 0), then repeat steps 4 and 5 with the new IP. |
+| Errors mentioning `localhost:8080`, `firebase-emulator`, "emulator", or a 403 right after sign-in | `git pull` (fixed on 2026-12-12 in `lib/firebase-admin.ts`), check `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false` and no `COMPOSE_PROFILES` line in `.env.local`, then `cm up fun-learning --no-deps --build`. Don't edit `lib/firebase-admin.ts` on the laptop. |
+| The laptop is very slow | `cm stop llm-platform`; check Docker Desktop → Settings → Resources (give WSL about 5 GB); close other apps while setting up. |
 | Kids' pages fail to save ("permission") | `APP_UID`/`APP_GID` in step 4, then `cm up fun-learning --build`. |

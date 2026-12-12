@@ -42,8 +42,8 @@ services:
       OLLAMA_URL: http://host.docker.internal:3610
       # Admin SDK emulator routing (see lib/firebase-admin.ts) — the
       # docker-compose service name, not localhost, since this runs inside
-      # the web container. Only actually used when
-      # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true.
+      # the web container. Only used when NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true;
+      # otherwise lib/firebase-admin.ts clears it so real Firestore is used.
       FIRESTORE_EMULATOR_HOST: firebase-emulator:8080
       # Books (ROADMAP P8a, docs/curriculum-sources.md): this computer's
       # books folder, mounted at /content. The parent page imports the newest
@@ -59,19 +59,24 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - firebase-emulator
+      firebase-emulator:
+        condition: service_started
+        required: false # absent on the home host (no "emulator" profile)
     restart: unless-stopped
 
   # Local-only Auth + Firestore emulator for dev machines — see
   # Dockerfile.emulator. Auth is emulated too because a real Auth ID token
   # isn't trusted by emulated Firestore. Only used by the app when
-  # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true; the home host uses real
-  # Firestore and just leaves this idle.
+  # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true. It only starts with the
+  # "emulator" profile (COMPOSE_PROFILES=emulator in a dev machine's
+  # .env.local); the home host uses real Firestore and doesn't run it,
+  # which saves about 1 GB of memory there.
   #
   # Data survives restarts: it's exported to ./emulator-data (gitignored) on
   # stop and re-imported on start. stop_grace_period gives the export time
   # to finish before Docker kills the container.
   firebase-emulator:
+    profiles: ["emulator"]
     build:
       context: .
       dockerfile: Dockerfile.emulator

@@ -3,6 +3,15 @@
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
 
+## 2026-12-12 (home laptop fixes)
+
+### Fixed
+- **Real Firestore on the home laptop:** `docker-compose.yml` sets `FIRESTORE_EMULATOR_HOST` for every machine, and the Admin SDK obeys it whenever it's set, so with `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false` server routes still tried the emulator. `lib/firebase-admin.ts` now clears the emulator variables when not emulating.
+
+### Changed
+- The Firebase emulator container only starts with the compose profile `emulator` (`COMPOSE_PROFILES=emulator` in the Mac's `.env.local`); the home laptop doesn't run it (about 1 GB less memory). `web` depends on it only when present.
+- `docs/laptop-move.md`: a lighter start for an 8 GB laptop (no `llm-platform`, `--no-deps`), and fixes for emulator errors and slowness. `AGENTS.md`: change only settings on the laptop.
+
 ## 2026-12-12 (Books: question folders and the parent Books page, ROADMAP P8a)
 
 ### Added
