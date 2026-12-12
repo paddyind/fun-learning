@@ -2,9 +2,9 @@
 
 Living documentation, updated alongside the code as the app evolves. If you change something these docs describe, update the doc in the same change — see `docs/CHANGELOG.md` for the running history of what's changed and why.
 
-- **[setup-guide.md](./setup-guide.md)** — what to configure (Firebase, Gemini — Keycloak is included and pre-configured) before the app is actually testable, not just buildable.
+- **[setup-guide.md](./setup-guide.md)** — what to configure (Firebase and sign-in, AI, and the free Vercel deployment in §6) before the app is actually testable, not just buildable.
 - **[solution-architecture.md](./solution-architecture.md)** — the high-level design: architecture diagram (`public/architecture/hld.svg`), principles, quality targets, C4 context and containers, key flows, deployment tiers (home → hosted → regional → dedicated), data classification, security and threat model, privacy and data residency, availability and DR, observability, operational readiness, cost, risks, and the questions customers ask. Summarised for visitors at `/architecture`.
-- **[architecture.md](./architecture.md)** — low-level design: an overview diagram (today and target), the stack, the Keycloak → Firebase custom-token identity bridge, request flows for upload/OCR and quiz generation, directory map.
+- **[architecture.md](./architecture.md)** — low-level design: an overview diagram (today and target), the stack, Firebase sign-in (username, session cookie, recovery by a parent), request flows for upload/OCR and quiz generation, directory map.
 - **[data-model.md](./data-model.md)** — Firestore collections, relationships, indexes, security rules summary.
 - **[user-guide.md](./user-guide.md)** — how to actually use the app (sign in, profiles, upload, quizzes, revision hub, dark mode).
 - **[home-host.md](./home-host.md)** — setting up the Windows laptop the family uses: real Firestore, LAN access from phones, Add to Home Screen.

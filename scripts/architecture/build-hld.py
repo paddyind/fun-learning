@@ -62,34 +62,34 @@ for x,w,n,t,f,s in Z: zone(x,ZY,w,ZH,n,t,f,s)
 cols={
 0:[("Student · web / PWA","Phones, tablets, laptops","live"),
    ("Parent · web / PWA","Family page, tests, books","live"),
-   ("Android app","Opens the cloud site; auto-built APK","next"),
+   ("Android app","Opens the Vercel site; same login","next"),
    ("iPhone / iPad app","After the Apple developer account","planned"),
    ("Teacher / school admin","Class view, roster sync","planned"),
    ("Visitors","Product tour, feedback, how it's built","live"),
    ("Mobile + desktop browsers","Light and dark, 44px+ tap targets","live"),
    ("Parent's computer","Runs the content pipeline (below)","live")],
-1:[("Home Wi-Fi (LAN)","Laptop home host, today","live"),
-   ("Cloud Run HTTPS","Family cloud link, managed TLS","next"),
+1:[("Home Wi-Fi (LAN)","Laptop, until it moves over","live"),
+   ("Vercel HTTPS + CDN","Family link, free plan, Mumbai","next"),
    ("WAF & rate limiting","OWASP rules, bots, DDoS","planned"),
    ("CDN","Static assets, fonts, video","planned"),
    ("Private access","Tailscale, family only","planned"),
    ("Load balancer","Multi-zone, health-checked","planned"),
    ("Regional routing","Pin tenants to a region","planned"),
    ("Status page","Uptime and incidents","planned")],
-3:[("Identity · Keycloak","OIDC, brute-force guard, realm per app","live"),
-   ("Firebase sign-in","Usernames, same ids; family cloud","next"),
+3:[("Firebase Authentication","Usernames, sessions, abuse guard","live"),
+   ("School / work sign-in","Google, Microsoft (Identity Platform)","planned"),
    ("Local AI · Ollama","llm-platform, no per-token cost","live"),
    ("Cloud AI providers","Gemini opt-in today; Claude, OpenRouter","next"),
    ("Jobs & scheduler","Bank builds, reminders, exports","planned"),
    ("Notifications","Test reminders to parents","planned"),
    ("Payments","Stripe on web, app-store billing","planned"),
-   ("Mail (Mailpit / SMTP)","Account mail, via identity-platform","live")],
+   ("Password reset mail","Parents with an email (Firebase)","live")],
 4:[("Firestore","Per-family documents, rules deny by default","live"),
-   ("Identity store · Postgres","Keycloak users and sessions","live"),
+   ("Account store","Managed by Firebase; nothing to run","live"),
    ("Content pack","Books, page text, banks; never in git","live"),
    ("Question folders","Moved by hand now; browser upload next","next"),
    ("Backups","cm backup now; daily cloud backups next","live"),
-   ("Secrets","One .env per host; Secret Manager next","live"),
+   ("Secrets","Vercel settings; .env per host","live"),
    ("Feedback store","demo_feedback, server-only","live"),
    ("Usage ledger","ai_usage per family, for limits and billing","planned")],
 }
@@ -105,8 +105,8 @@ app_l=[("Web UI · App Router","SSR pages, design system","live"),
    ("Revision hub","Strong and weak topics","live"),
    ("Tour & feedback API","Rate-limited, honeypot","live"),
    ("Grade catalog","Boards, grades, move up","planned")]
-app_r=[("Auth · NextAuth OIDC","Code flow, session cookie","live"),
-   ("Token bridge","Keycloak id → Firebase","live"),
+app_r=[("Session · Firebase","ID token → httpOnly cookie","live"),
+   ("Kid logins","Parent sets username and password","live"),
    ("AI routes","OCR, quiz, flashcards","live"),
    ("AI gateway","Model registry, metering","planned"),
    ("Access checks","Ownership on every route","live"),
@@ -130,7 +130,7 @@ for (a,b),l in zip(gy,lbl):
     arrow(a+1,455,b-3,455,l)
 # labels in a strip under the boxes
 A('<line x1="42" y1="752" x2="1638" y2="752" stroke="#e2e8f0"/>')
-notes=[(150,"Browsers & apps over HTTPS (LAN today)"),(405,"TLS, WAF, CDN at the edge"),(765,"Client SDK checked by rules · Admin SDK checked in code"),(1175,"Keycloak OIDC · AI through one gateway"),(1505,"Encrypted at rest · region pinned")]
+notes=[(150,"Browsers & apps over HTTPS (Vercel)"),(405,"TLS, WAF, CDN at the edge"),(765,"Client SDK checked by rules · Admin SDK checked in code"),(1175,"Firebase sign-in · AI through one gateway"),(1505,"Encrypted at rest · region pinned")]
 for cx,t in notes:
     A(f'<text x="{cx}" y="{780}" font-size="11.5" fill="#475569" text-anchor="middle">{e(t)}</text>')
 

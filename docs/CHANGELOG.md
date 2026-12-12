@@ -3,6 +3,21 @@
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
 
+## 2026-12-13 (Firebase sign-in everywhere; the family cloud on Vercel's free plan)
+
+### Changed
+- **Sign-in is Firebase Authentication**, on every host. Kids sign in with a username (it becomes a hidden address, `lib/login.ts`), parents with a username or an email. The browser signs in with Firebase and posts its ID token to `/api/session`, which sets a 14-day httpOnly session cookie (`lib/session.ts`); `middleware.ts` checks for it and API routes verify it. Firestore's rules trust the same sign-in.
+- **Same user ids:** `npm run -s accounts` lists who is in the database and how they sign in, and `--set "<id>=<username>:<password>"` gives an account from the Keycloak era a Firebase login with its old id, so families, profiles and progress are untouched. Tested on the Mac's test accounts: Kiddo's old history shows under the new sign-in.
+- **Family page:** each kid's card shows the username they sign in with; **Password** sets a new password or username, and **Make a login** gives a parent-added profile its own login (`setKidLogin`, `GET /api/family/logins`). Parents with an email can use **Forgot password?**.
+- `AI_PROVIDER=none` switches the AI helpers off with a friendly message (Vercel); practice, tests and mock tests don't need AI.
+- The emulators are reached at the page's own host from the browser, so a tablet on the Mac's Wi-Fi address works in development.
+- `vercel.json` runs the server code in Mumbai. `docs/setup-guide.md` §6: Vercel's free plan, no card.
+- Docs: architecture (overview, sign-in, history of the Keycloak design), solution architecture (v1.1: tiers with the free family tier, identity, security, costs, decisions, risks), setup guide, ROADMAP (Release 1.5 as V1–V9 on Vercel; Cloud Run kept for other families), CI/CD, mobile, user guide, Help, data model, backups, AGENTS.md (the laptop keeps its current version until it moves over), the architecture diagram.
+
+### Removed
+- Keycloak and NextAuth from fun-learning: `lib/auth.ts`, `/api/auth/*`, `/api/firebase-token`, `FirebaseAuthBridge`, `federatedSignOut`, the `next-auth` package, the Keycloak build args and settings, `scripts/register-home-host.sh`, `scripts/configure-keycloak-realm.sh`, and the Keycloak check in `/api/health`.
+- In identity-platform, only fun-learning's realm and login theme (marked retired in its README, architecture and changelog; deleted from the Mac's Keycloak). cm-infra no longer starts identity-platform for fun-learning. Both are local commits until the laptop moves over.
+
 ## 2026-12-12 (Release 1 closed; Release 1.5 restructured)
 
 ### Added

@@ -13,7 +13,7 @@ npm run -s backup:firestore -- --real --out ~/fl-firestore-$(date +%F).json   # 
 npm run -s backup:firestore -- --out ~/fl-emulator.json                       # dev machine (emulator)
 ```
 
-- **Automatic with `cm backup`:** cm-infra's stack entry runs `backup:firestore -- --auto --stdout` (real Firestore on the home host, the emulator on the Mac) and puts the JSON in the encrypted bundle with the Keycloak database.
+- **Automatic with `cm backup`:** cm-infra's stack entry runs `backup:firestore -- --auto --stdout` (real Firestore on the home host, the emulator on the Mac) and puts the JSON in the encrypted bundle. Sign-in accounts live in Firebase Authentication, not in the backup; after a restore, `npm run -s accounts` shows who needs a login.
 - **Restore** only goes into an **empty** database and stops if any collection already has documents: `npm run -s restore:firestore -- <file> --real`. `cm restore` puts the JSON next to the bundle and prints this command; it never loads it on its own.
 - **Testing a restore on the Mac:** `--database scratch1` writes to a separate emulator database; clear it afterwards with `curl -X DELETE "localhost:8080/emulator/v1/projects/fun-learning-dev/databases/scratch1/documents"`.
 - A full backup reads every document once (about 300 today). Spark allows 50,000 reads a day, so daily or weekly is fine.

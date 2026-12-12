@@ -1,7 +1,8 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { FieldValue, type DocumentData, type DocumentReference, type Firestore } from "firebase-admin/firestore";
-import { getAdminDb } from "@/lib/firebase-admin";
+import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
+import { loginEmail, loginName, loginProblem } from "@/lib/login";
 import { DEFAULT_SUBJECTS } from "@/lib/subjects";
 import type { AppUser, Grade, UserRole } from "@/lib/db";
 
@@ -248,7 +249,7 @@ export async function renameKid(user: AppUser, profileId: string, rawName: strin
 /**
  * A parent removes a kid added by mistake: the profile and all its progress
  * go. If the kid had their own login, its user record goes too, so that login
- * can sign up and join the family again later. The login itself (Keycloak)
+ * can sign up and join the family again later. The login itself (Firebase sign-in)
  * stays. Pages saved on disk (Kids pages/) are kept.
  */
 async function profileDocRefs(profileId: string) {
@@ -326,4 +327,54 @@ export async function handOverKid(user: AppUser, fromId: string, toId: string): 
   if (oldLogin) refs.push(oldLogin);
   refs.push(to.ref);
   await deleteAll(refs);
+}
+
+/** How each kid in the family signs in: profile id -> username (null: no login of their own). */
+export async function kidLogins(user: AppUser): Promise<Record<string, string | null>> {
+  if (user.role !== "guardian" || !user.family_id) throw new FamilyError("Only parents can see this.", 403);
+  const profiles = await getAdminDb().collection("profiles").where("family_id", "==", user.family_id).get();
+  const owners = Array.from(new Set(profiles.docs.map((d) => d.data().owner_user_id as string).filter((o) => o && o !== user.id)));
+  const found = owners.length ? (await getAdminAuth().getUsers(owners.map((uid) => ({ uid })))).users : [];
+  const names = new Map(found.filter((u) => u.email).map((u) => [u.uid, loginName(u.email)]));
+  return Object.fromEntries(profiles.docs.map((d) => [d.id, names.get(d.data().owner_user_id) ?? null]));
+}
+
+/**
+ * A parent sets how a kid signs in: a forgotten password, a new username, or
+ * a first login for a profile the parent added. The kid's progress stays on
+ * the same profile either way.
+ */
+export async function setKidLogin(user: AppUser, profileId: string, username: string, password: string): Promise<string> {
+  const email = loginEmail(username);
+  if (!email) throw new FamilyError(loginProblem(username) ?? "That username can't be used.", 400);
+  if (password.length < 6) throw new FamilyError("Passwords need at least 6 characters.", 400);
+  const { ref, data } = await guardianKid(user, profileId);
+  const auth = getAdminAuth();
+  const owner = data.owner_user_id as string;
+  try {
+    if (owner && owner !== user.id) {
+      const existing = await auth.getUser(owner).catch(() => null);
+      if (existing) await auth.updateUser(owner, { email, password });
+      else await auth.createUser({ uid: owner, email, password });
+      return loginName(email);
+    }
+    // A profile the parent added: give it a login of its own.
+    const created = await auth.createUser({ email, password });
+    const db = getAdminDb();
+    const family = await db.collection("families").doc(user.family_id!).get();
+    const guardians: string[] = family.data()?.guardian_user_ids ?? [];
+    const batch = db.batch();
+    batch.create(db.collection("users").doc(created.uid), {
+      role: "learner",
+      display_name: data.name ?? "",
+      family_id: user.family_id,
+      created_at: FieldValue.serverTimestamp(),
+    });
+    batch.update(ref, { owner_user_id: created.uid, member_user_ids: [created.uid, ...guardians.filter((g) => g !== created.uid)] });
+    await batch.commit();
+    return loginName(email);
+  } catch (err) {
+    if ((err as { code?: string }).code === "auth/email-already-exists") throw new FamilyError("That username is taken. Try another.", 409);
+    throw err;
+  }
 }

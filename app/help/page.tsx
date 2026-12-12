@@ -7,7 +7,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 const FAQS = [
   {
     q: "How do I sign in?",
-    a: "Tap \"Sign in\" on the home page. New here? Tap \"Create an account\" and pick a username and password.",
+    a: "Type your username and password on the home page and tap \"Sign in\". New here? Tap \"Create an account\" and pick a username and password (parents can use an email). Forgot it? Kids ask a parent, who sets a new one on the Family page.",
   },
   {
     q: "Do kids need their own login?",
@@ -99,7 +99,8 @@ const BOOK_NOTES: { q: string; a: string }[] = [
   },
 ];
 
-// The identity-platform realm's test users (dev machines only, see below).
+// The Auth emulator's test users (dev machines only, see below).
+// Recreate their logins with `npm run -s accounts -- --set ...` (CLAUDE.md).
 const TEST_ACCOUNTS = [
   { who: "Parent (Parent One)", username: "parent1@example.com", password: "parent12345" },
   { who: "Grade 3 kid (Kiddo)", username: "e2ekid1795917279", password: "kiddo12345" },
@@ -129,9 +130,8 @@ export default function HelpPage() {
         </div>
       </Link>
 
-      {/* Dev machines only (emulator mode): the identity-platform realm's
-          test users (realms/fun-learning-realm.json). Hidden on the home host,
-          which uses real Firebase and real family accounts. */}
+      {/* Dev machines only (emulator mode): the Auth emulator's test users.
+          Hidden wherever real Firebase and real family accounts are used. */}
       {env.useFirebaseEmulators && (
         <div className="mt-6 rounded-3xl border-2 border-dashed border-brand/40 bg-brand-light/10 p-5">
           <div className="flex items-center gap-2 text-brand">
@@ -154,8 +154,8 @@ export default function HelpPage() {
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">
-            All three are in the same family (code on the parent&apos;s Family page). Needs the sibling{" "}
-            <code>identity-platform</code> project running (<code>cm up identity-platform</code>). Only on dev machines.
+            All three are in the same family (code on the parent&apos;s Family page). Only on dev machines, where sign-in
+            uses the Firebase emulator.
           </p>
         </div>
       )}

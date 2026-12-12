@@ -13,30 +13,7 @@ function required(name: string, value: string | undefined): string {
  * instead of silently shipping undefined/leaking secrets to the browser.
  */
 export const serverEnv = (() => {
-  // Public, browser-reachable issuer — also what Keycloak puts in every
-  // token's `iss` claim (see identity-platform's KC_HOSTNAME). Used for
-  // the authorization redirect and for `iss` validation.
-  const keycloakIssuer = required("KEYCLOAK_ISSUER", process.env.KEYCLOAK_ISSUER);
-
   return {
-    keycloak: {
-      clientId: required("KEYCLOAK_CLIENT_ID", process.env.KEYCLOAK_CLIENT_ID),
-      clientSecret: required("KEYCLOAK_CLIENT_SECRET", process.env.KEYCLOAK_CLIENT_SECRET),
-      issuer: keycloakIssuer,
-      // Where THIS app's own server reaches the same Keycloak for
-      // token/userinfo/JWKS calls. Defaults to `issuer` (correct for
-      // `npm run dev`, no Docker boundary); the Docker Compose `web`
-      // service overrides this to `http://host.docker.internal:3510/...`
-      // since `localhost` inside that container means the container
-      // itself. Never used for `iss` validation — see lib/auth.ts and
-      // identity-platform's docs/ONBOARDING.md "public issuer vs Docker
-      // JWKS URL" for why mixing these up breaks token validation.
-      internalIssuer: process.env.KEYCLOAK_INTERNAL_ISSUER || keycloakIssuer,
-    },
-    nextAuth: {
-      url: required("NEXTAUTH_URL", process.env.NEXTAUTH_URL),
-      secret: required("NEXTAUTH_SECRET", process.env.NEXTAUTH_SECRET),
-    },
     firebaseAdmin: {
       projectId: required("FIREBASE_ADMIN_PROJECT_ID", process.env.FIREBASE_ADMIN_PROJECT_ID),
       clientEmail: required("FIREBASE_ADMIN_CLIENT_EMAIL", process.env.FIREBASE_ADMIN_CLIENT_EMAIL),
@@ -49,13 +26,19 @@ export const serverEnv = (() => {
     // lib/firebase-admin.ts. Standard Firebase Admin SDK var name; default
     // is correct for `npm run dev`, docker-compose.yml overrides it to
     // firebase-emulator:8080 for the containerized run (same pattern as
-    // KEYCLOAK_INTERNAL_ISSUER/OLLAMA_URL).
+    // OLLAMA_URL).
     firestoreEmulatorHost: process.env.FIRESTORE_EMULATOR_HOST || "localhost:8080",
+    // Same for the Auth emulator (sign-in and session cookies on dev machines).
+    authEmulatorHost: process.env.FIREBASE_AUTH_EMULATOR_HOST || "localhost:9099",
     // AI_PROVIDER defaults to the local llm-platform (../llm-platform) —
-    // see docs/architecture.md "AI provider". Set to "gemini" to use Google's
-    // API instead, which then requires a real GEMINI_API_KEY.
+    // see docs/architecture.md "AI provider". "gemini" uses Google's API
+    // (needs GEMINI_API_KEY); "none" switches the AI helpers off (a host with
+    // no AI, e.g. the free Vercel deployment: practice and tests don't use AI).
     ai: {
-      provider: (process.env.AI_PROVIDER === "gemini" ? "gemini" : "ollama") as "ollama" | "gemini",
+      provider: (["gemini", "none"].includes(process.env.AI_PROVIDER ?? "") ? process.env.AI_PROVIDER : "ollama") as
+        | "ollama"
+        | "gemini"
+        | "none",
       ollamaUrl: process.env.OLLAMA_URL || "http://localhost:3610",
       ollamaModel: process.env.OLLAMA_MODEL || "gemma3:4b",
     },

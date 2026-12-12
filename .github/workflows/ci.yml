@@ -2,7 +2,7 @@ name: CI
 
 # Cloud validation only — runs on GitHub-hosted runners, never touches any
 # local machine. Uses placeholder env values (not secrets) since this only
-# validates that the app compiles; it never calls Keycloak/Firebase/Gemini.
+# validates that the app compiles; it never calls Firebase or Gemini.
 on:
   push:
     branches: ["**"]
@@ -15,11 +15,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KEYCLOAK_CLIENT_ID: ci-placeholder
-  KEYCLOAK_CLIENT_SECRET: ci-placeholder
-  KEYCLOAK_ISSUER: http://localhost:8080/realms/ci-placeholder
-  NEXTAUTH_URL: http://localhost:3000
-  NEXTAUTH_SECRET: ci-placeholder-secret
   NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ci-placeholder.firebaseapp.com
   NEXT_PUBLIC_FIREBASE_PROJECT_ID: ci-placeholder
@@ -67,11 +62,6 @@ jobs:
       - name: Build Docker image (validation only, not pushed anywhere)
         run: |
           docker build \
-            --build-arg KEYCLOAK_CLIENT_ID="$KEYCLOAK_CLIENT_ID" \
-            --build-arg KEYCLOAK_CLIENT_SECRET="$KEYCLOAK_CLIENT_SECRET" \
-            --build-arg KEYCLOAK_ISSUER="$KEYCLOAK_ISSUER" \
-            --build-arg NEXTAUTH_URL="$NEXTAUTH_URL" \
-            --build-arg NEXTAUTH_SECRET="$NEXTAUTH_SECRET" \
             --build-arg NEXT_PUBLIC_FIREBASE_API_KEY="$NEXT_PUBLIC_FIREBASE_API_KEY" \
             --build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN" \
             --build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID="$NEXT_PUBLIC_FIREBASE_PROJECT_ID" \

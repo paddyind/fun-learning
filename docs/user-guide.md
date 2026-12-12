@@ -2,10 +2,11 @@
 
 ## Signing up and signing in
 
-On the home page, **Create an account** (first time) or **Sign in**.
+Open the family's app address (a `https://….vercel.app` link) in any browser, then **Sign in** with a username and password. First time? Tap **Create an account**.
 
-- **Kids** pick a username and password (no email needed), then choose **I'm a student** and enter their name, grade and the **family code** from a parent. No code yet? Skip it, and enter it later on the Family page (heart icon at the top).
-- **Parents** create an account the same way and choose **I'm a parent**. You get a family code to share with your kids.
+- **Kids** pick a username and password (no email needed; letters and numbers, at least 3), then choose **I'm a student** and enter their name, grade and the **family code** from a parent. No code yet? Skip it, and enter it later on the Family page (heart icon at the top).
+- **Parents** create an account the same way (a username, or your email so you can reset your own password) and choose **I'm a parent**. You get a family code to share with your kids.
+- **Forgot the password?** Kids ask a parent: on the Family page, **Password** sets a new one. Parents who signed up with an email tap **Forgot password?** on the sign-in page.
 
 Everything a kid does is saved to their own account, so they pick up where they left off on any phone, tablet or laptop.
 
@@ -16,7 +17,8 @@ Tap the heart icon in the dashboard header. It shows:
 - your **family code** (copy it, or **Get a new code** if it was shared too widely; kids already linked stay linked);
 - each linked kid's XP and streak, quizzes in the last 7 and 30 days, average score, topics that need practice, and recent quizzes;
 - **Open dashboard** to see the app as that kid;
-- under each kid, whether the profile **has its own login** or was **added by you**, and three fixes for sign-up mistakes:
+- under each kid, the **username they sign in with** (or "no login yet"), and the fixes:
+  - **Password** sets a new password, or a new username, when a kid forgets. For a kid you added yourself it says **Make a login** and gives them their own.
   - **Rename** changes the name the app shows (the kid's username stays).
   - **Remove** deletes a kid added by mistake, with all their progress, after you type the kid's name back. Their login can sign up and join the family again later.
   - **Give to login** hands a profile, with all its progress, to a kid's own login in the same grade (that login's new, empty profile is deleted). Use it when the progress sits on a profile the kid can't sign in to. The kid signs in once with their own username first.

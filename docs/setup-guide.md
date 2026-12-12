@@ -7,11 +7,11 @@ The app builds and boots with the placeholder values already in `.env.local`, bu
 | Feature | Needs | Status |
 |---|---|---|
 | Landing page, PWA install, dashboard shell | nothing | ✅ works |
-| Sign-in | The sibling **identity-platform** repo running (§3) | ✅ once identity-platform is started |
+| Sign-in | Firebase Authentication (the emulator on dev machines; Email/Password enabled for real, §1b) | ✅ with §1 |
 | Kid profiles, subjects, quiz results, uploaded notes | Firebase service account (§1); Firestore + Auth emulated on dev machines | ✅ once §1 is done |
-| Photo → notes (OCR), AI quiz generation, flashcards | **real Gemini API key** | ❌ fails until you complete §2 |
+| Photo → notes (OCR), AI quiz generation, flashcards | Ollama (`../llm-platform`, default) or a Gemini key (§2); `AI_PROVIDER=none` switches them off | ✅ once an AI provider runs |
 
-So: **Firebase first** (unblocks profiles/data), **Gemini second** (unblocks the AI features). Sign-in needs identity-platform running (§3). For the family's home host (real Firestore, phones on the LAN), follow `docs/home-host.md` after this guide.
+So: **Firebase first** (sign-in and data), **AI second** (photo notes and AI quizzes; practice from the school books needs no AI). For the family's free cloud deployment, see §6 (Vercel).
 
 ---
 
@@ -29,7 +29,7 @@ For real Firestore (the home host), see §1f and `docs/home-host.md`.
 
 ### 1b. Enable Authentication
 1. **Build → Authentication → Get started**.
-2. You don't need to enable any specific sign-in provider (Email/Password, Google, etc.) — the app only uses custom-token sign-in, which works once Authentication itself is initialized for the project.
+2. **Sign-in method → Email/Password → Enable** (leave "Email link" off). Kids' usernames become hidden addresses (`lib/login.ts`), so this one provider covers usernames and real emails. Free on the Spark plan.
 
 ### 1c. Register a Web app → get the 6 `NEXT_PUBLIC_FIREBASE_*` values
 1. Project Overview → **⚙ Project settings → General** → scroll to "Your apps" → **Add app → Web** (`</>` icon).
@@ -46,7 +46,7 @@ For real Firestore (the home host), see §1f and `docs/home-host.md`.
    | `appId` | `NEXT_PUBLIC_FIREBASE_APP_ID` |
 
 ### 1d. Generate a service account key → get the 3 `FIREBASE_ADMIN_*` values
-This is what lets the app mint a Firebase custom token from your Keycloak session.
+The server uses it for session cookies, family changes and kids' logins.
 
 1. **⚙ Project settings → Service accounts** tab.
 2. **Generate new private key** → downloads a JSON file. Treat it like a password — it's full admin access to your Firebase project.
@@ -78,40 +78,16 @@ Emulator data **persists**: it's exported to `emulator-data/export` (gitignored,
 
 ---
 
-## 3. Keycloak (external — lives in the sibling `identity-platform` repo)
+## 3. Sign-in accounts
 
-**This repo does not run Keycloak.** Identity/auth infrastructure is intentionally kept out of fun-learning — it lives in a separate, sibling project, **`identity-platform`** (`../identity-platform` next to this repo), which is a shared Keycloak deployment for multiple apps in this workspace, not something fun-learning-specific. See that repo's `docs/ONBOARDING.md` for the full platform design; this section just covers what fun-learning needs from it.
-
-### Start it
+There's no identity server to start. On a dev machine the Auth emulator holds the accounts (saved in `emulator-data/` with the data). Create an account on the home page (**Create an account**), or give the test users a login once:
 
 ```bash
-cd ../identity-platform
-docker compose up -d
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3510/realms/fun-learning
-# expect 200
+npm run -s accounts            # who is in the database and how they sign in
+npm run -s accounts -- --set "<user id>=parent1@example.com:parent12345"
 ```
 
-fun-learning's realm is already defined there (`identity-platform/realms/fun-learning-realm.json`) — nothing to create, just start the platform:
-
-- **Realm:** `fun-learning`
-- **Client:** `fun-learning-app` (a single confidential client — see below for why this differs from identity-platform's usual frontend/backend client pair)
-- **Test user:** `parent1@example.com` / `parent12345`
-- **Admin console:** [http://localhost:3510](http://localhost:3510) (`admin`/`admin`), or the realm-scoped console at `http://localhost:3510/admin/fun-learning/console/`
-
-Click **"Sign in"** on the landing page and log in with those credentials (authorization code + PKCE, server-side token exchange). **"Create an account"** opens Keycloak's registration form (username + password, email optional). If your local realm predates 2026-11-29, run `./scripts/configure-keycloak-realm.sh` once so sign-up doesn't ask to verify an email. If identity-platform isn't running, sign-in fails with a clear "couldn't reach the sign-in server" message (see `components/SignInCard.tsx`) rather than a cryptic error.
-
-### Why fun-learning registers one client, not the usual frontend/backend pair
-
-identity-platform's convention (documented in its `docs/ONBOARDING.md`) is built around apps with a client-side SPA (`keycloak-js`) plus a separate backend verifying bearer tokens — two clients, `{app}-frontend` (public) and `{app}-backend` (confidential, service account). fun-learning is architecturally different: a single Next.js server does the entire OIDC exchange itself via NextAuth, holds the client secret server-side, and only ever hands the browser an httpOnly session cookie — never a Keycloak token. That maps onto **one confidential client** (`fun-learning-app`, `standardFlowEnabled: true`, not service-accounts-only), not two. See identity-platform's `docs/ONBOARDING.md` § "Server-rendered app pattern (NextAuth-style)" for the general version of this pattern — fun-learning is its reference example.
-
-### Why this needed a "dual hostname" fix, same shape as the Firebase emulator's
-
-Keycloak issues tokens with an `iss` (issuer) claim that must exactly match what NextAuth expects — but the **browser** reaches Keycloak via `http://localhost:3510`, while this app's own **server** (inside its Docker container) needs a different hostname to reach that same, externally-run Keycloak. Two different hostnames talking to the same service would normally risk two different `iss` values.
-
-Fixed in `lib/auth.ts`: `issuer` (used for the browser-facing authorization redirect and for `iss` validation) stays pinned to the public `KEYCLOAK_ISSUER` value, while `token`/`userinfo`/`jwks_endpoint` are explicitly pointed at `KEYCLOAK_INTERNAL_ISSUER` — `http://host.docker.internal:3510/...` inside Docker (Docker Desktop provides this hostname natively, no extra config needed), or the same value as `KEYCLOAK_ISSUER` when running via `npm run dev` outside Docker. See `docs/architecture.md` and identity-platform's `docs/ONBOARDING.md` "public issuer vs Docker JWKS URL" for the full explanation — it's the same class of problem the Firebase emulator setup solved, just fixed differently here (endpoint-splitting inside the OIDC client config, rather than remapping `localhost` itself).
-
-### Setting up real Keycloak later (production)
-Not covered here since it's not blocking local testing. Follow identity-platform's `docs/ONBOARDING.md` § "Production cutover" — same realm/client names, different `KEYCLOAK_ISSUER`/`KEYCLOAK_INTERNAL_ISSUER` values pointing at a real Keycloak deployment, and rotate the `fun-learning-app` client secret out of its dev value.
+The `/help` page lists the test accounts on dev machines. Accounts from before 2026-12-13 (Keycloak) keep their user id this way; see `docs/architecture.md` → "Sign-in".
 
 ---
 
@@ -123,7 +99,7 @@ Not covered here since it's not blocking local testing. Follow identity-platform
 docker compose --env-file .env.local up -d --build
 ```
 
-This starts the app plus `firebase-emulator` (Firestore + Auth). It does **not** start Keycloak — that's identity-platform's job (§3); start it separately (or use `cm up fun-learning`, which starts dependencies). Give the emulator a few seconds to finish starting before testing — check `docker compose logs firebase-emulator` if it can't be reached right away.
+This starts the app plus `firebase-emulator` (Firestore + Auth; `COMPOSE_PROFILES=emulator`). Ollama for the AI helpers is the sibling `llm-platform` (`cm up fun-learning` starts it). Give the emulator a few seconds to finish starting before testing — check `docker compose logs firebase-emulator` if it can't be reached right away.
 
 (Running locally with `npm run dev` instead picks up `.env.local` automatically on restart — no rebuild step needed there, but you'd need to run the Firebase emulator yourself outside Docker for uploads/OCR to work.)
 
@@ -134,3 +110,17 @@ This starts the app plus `firebase-emulator` (Firestore + Auth). It does **not**
 1. Open `http://localhost:3000`. **"Sign in"** with `parent1@example.com`/`parent12345` should land you on the profile picker instead of the "Something needs setting up" error card. If you still see that card, read its message — it now tells you specifically whether it's a Firebase config problem or a rules/permission problem (see `components/ProfileProvider.tsx`'s `friendlyFirebaseError`).
 2. Create a profile → pick a subject → **Upload Notes** with a real textbook photo → confirm you get back extracted text (proves the AI provider + Firestore write work). Check `http://localhost:4000` (Emulator UI) to see the data land in real time.
 3. **Take Challenge** on that subject → confirm 5 questions generate and confetti fires on a correct answer.
+
+---
+
+## 6. The family's free cloud: Vercel (no card)
+
+The family uses the app at a `https://<name>.vercel.app` address on Vercel's free Hobby plan (personal, non-commercial use; no card), with the real Firestore and Firebase sign-in. Every push to `main` on GitHub deploys it.
+
+1. **Firebase, once:** Email/Password enabled (§1b); rules and indexes deployed (§1f).
+2. **Vercel account:** [vercel.com/signup](https://vercel.com/signup) → **Continue with GitHub** → Hobby. No card is asked for.
+3. **Import the project:** Add New → Project → `fun-learning` → **Environment Variables**: paste the whole settings file (Vercel splits a pasted `.env` into variables) → **Deploy**. The settings are the six `NEXT_PUBLIC_FIREBASE_*` values, the three `FIREBASE_ADMIN_*` values, `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false` and `AI_PROVIDER=none`. Never commit them.
+4. **Accounts:** people from before 2026-12-13 get a login with their old user id (`npm run -s accounts -- --real --set …`, on a machine with the real service account); new people just sign up.
+5. **Check:** open the address on a phone on mobile data, sign in, and see the progress.
+
+`vercel.json` runs the server code in Mumbai (`bom1`). For other families (commercial use) the paid option is Cloud Run with a card on file (`docs/solution-architecture.md` §7).

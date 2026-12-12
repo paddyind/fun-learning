@@ -2,7 +2,7 @@
 /**
  * Carry the kids' progress from one machine to another (ROADMAP A7): the Mac
  * pilot (emulator) to the home host (real Firestore). The two machines have
- * different Keycloak users and family ids, so nothing is copied as is:
+ * different user and family ids, so nothing is copied as is:
  * profiles are matched by name and every id is remapped.
  *
  * On the Mac:

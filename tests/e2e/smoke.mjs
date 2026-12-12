@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
  * End-to-end smoke test (ROADMAP A5), against the running dev stack on the Mac
- * (app on :3000, Keycloak on :3510, Firestore emulator on :8080):
+ * (app on :3000, Firebase Auth and Firestore emulators on :9099 and :8080):
  * a new kid signs up, joins the family, finishes a Grade 3 practice round and
  * finds it in My history. Everything it created in Firestore is removed at the
- * end, so the family's real test accounts are untouched. (The Keycloak user
- * "smoke-…" stays; it has no data.)
+ * end, sign-in account included, so the family's test accounts are untouched.
  *
  *   npm i --no-save playwright   # once
  *   npm run -s test:smoke        # add -- --headed to watch
@@ -13,10 +12,12 @@
  * The deploy-local workflow runs it after each rebuild on the Mac.
  */
 import { chromium } from "playwright";
+import { getAuth } from "firebase-admin/auth";
 import { connect, resolveFamily } from "../../scripts/curriculum/firestore.mjs";
 
 const APP = process.env.SMOKE_URL ?? "http://localhost:3000";
 const headed = process.argv.includes("--headed");
+process.env.FIREBASE_AUTH_EMULATOR_HOST ||= "localhost:9099";
 const db = connect();
 const familyId = await resolveFamily(db);
 const code = (await db.doc(`families/${familyId}`).get()).data().join_code;
@@ -39,7 +40,6 @@ try {
   await page.fill("#username", user);
   await page.fill("#password", "smoke-pass-123");
   await page.fill("#password-confirm", "smoke-pass-123");
-  for (const id of ["#firstName"]) if (await page.locator(id).count()) await page.fill(id, "Smoke");
   await page.locator("input[type=submit], button[type=submit]").first().click();
 
   step("join the family as a Grade 3 student");
@@ -86,6 +86,7 @@ try {
     const owner = p.data().owner_user_id;
     await p.ref.delete();
     if (owner) await db.doc(`users/${owner}`).delete();
+    if (owner) await getAuth().deleteUser(owner).catch(() => {});
   }
 }
 console.error(ok ? "Smoke test passed" : "Smoke test failed");

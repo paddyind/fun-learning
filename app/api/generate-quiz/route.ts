@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { canAccessProfile } from "@/lib/profileAccess";
 import { generateQuizQuestions } from "@/lib/ai";
@@ -13,7 +12,7 @@ interface GenerateQuizBody {
 }
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

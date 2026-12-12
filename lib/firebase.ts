@@ -17,24 +17,14 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 
-// Local-testing-only: emulated Auth + Firestore instead of real
-// Firebase (see Dockerfile.emulator and docs/setup-guide.md for why).
-// Auth is emulated too — a real production Firebase Auth ID token is not
-// trusted by emulated Firestore/Storage (every authenticated request gets
-// rejected even though sign-in itself appears to succeed), so all three
-// have to be emulated together, not just Firestore/Storage. The
-// custom-token bridge (lib/firebase-admin.ts) still mints tokens with the
-// REAL service account — the Auth emulator is specifically designed to
-// accept those.
-//
-// The emulator container is reachable at a different hostname depending on
-// where this code runs: server-side (inside the app's own Docker
-// container) reaches it via the docker-compose service name, while
-// client-side (the user's browser, outside any container) reaches it via
-// the published localhost port — same split as the Keycloak dual-hostname
-// problem this project solved for auth (see docs/architecture.md).
+// Dev machines: emulated Auth + Firestore instead of real Firebase (see
+// Dockerfile.emulator). Both are emulated together: emulated Firestore
+// doesn't trust real sign-ins. Server-side code (inside the app's container)
+// reaches the emulator by its compose service name; the browser reaches it on
+// the same host it opened the app from (localhost on the Mac, the Mac's IP
+// from a tablet on the home Wi-Fi).
 if (env.useFirebaseEmulators && !globalThis.__firebaseEmulatorsConnected) {
-  const host = typeof window === "undefined" ? "firebase-emulator" : "localhost";
+  const host = typeof window === "undefined" ? "firebase-emulator" : window.location.hostname;
   connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
   connectFirestoreEmulator(db, host, 8080);
   globalThis.__firebaseEmulatorsConnected = true;

@@ -23,6 +23,7 @@ function getAdminApp(): App {
     // (surfaces as a 403 Forbidden, not an obvious "wrong database" error).
     if (env.useFirebaseEmulators) {
       process.env.FIRESTORE_EMULATOR_HOST = serverEnv.firestoreEmulatorHost;
+      process.env.FIREBASE_AUTH_EMULATOR_HOST = serverEnv.authEmulatorHost;
     } else {
       // The reverse matters as much: the SDK obeys these variables whenever
       // they're set, and docker-compose.yml sets FIRESTORE_EMULATOR_HOST for

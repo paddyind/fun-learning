@@ -1,5 +1,7 @@
 # Home host setup (Windows laptop)
 
+> **Status 2026-12-13:** this describes the Windows laptop as it runs today: the older version with Keycloak sign-in, on the same real Firestore. The family is moving to the free cloud address (Vercel, `setup-guide.md` §6) with Firebase sign-in, keeping all progress. Until the laptop moves over (ROADMAP Release 1.5, V5), **don't rebuild it with new code** (`cm up fun-learning --build`): the running app keeps working as is. Moving it over later means either stopping it (the kids use the Vercel address) or pulling and rebuilding with `.env.local` cleaned of the `KEYCLOAK_*` and `NEXTAUTH_*` lines.
+
 The Windows laptop runs the copy of Fun Learning the family actually uses. Development happens elsewhere (the Mac, with the local Firebase emulator). This guide sets up the laptop so that:
 
 - kids' accounts, quizzes and history live in **real Firestore** (project `fun-learning-dev`, free Spark plan), so nothing is lost when containers restart or the laptop is rebuilt;

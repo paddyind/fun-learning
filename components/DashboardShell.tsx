@@ -8,7 +8,7 @@ import XpBadge from "@/components/XpBadge";
 import StreakFlame from "@/components/StreakFlame";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useActiveProfile } from "@/lib/useActiveProfile";
-import { federatedSignOut } from "@/lib/federatedSignOut";
+import { signOutEverywhere } from "@/components/AuthProvider";
 
 function DashboardHeader() {
   const { activeProfile, clearActiveProfile, appUser } = useActiveProfile();
@@ -81,7 +81,7 @@ function DashboardHeader() {
             broken Firebase bridge (see ProfileProvider's error card) leaves
             no way to sign out and start over. */}
         <button
-          onClick={() => federatedSignOut()}
+          onClick={() => signOutEverywhere()}
           title="Sign out"
           className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted ring-1 ring-line transition hover:bg-line active:scale-95"
         >

@@ -4,11 +4,6 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
-        KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
-        KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER}
-        NEXTAUTH_URL: ${NEXTAUTH_URL}
-        NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
         NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY}
         NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
         NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
@@ -26,16 +21,7 @@ services:
     env_file:
       - .env.local
     environment:
-      # Keycloak lives in the sibling identity-platform repo, not here (see
-      # docs/setup-guide.md §3). The browser reaches it at KEYCLOAK_ISSUER
-      # (http://localhost:3510/...); this app's own server, running inside
-      # this container, needs host.docker.internal instead of localhost to
-      # reach that same external Keycloak — Docker Desktop provides this
-      # natively, no extra_hosts entry required. See lib/auth.ts and
-      # identity-platform's docs/ONBOARDING.md "public issuer vs Docker
-      # JWKS URL" for the full explanation.
-      KEYCLOAK_INTERNAL_ISSUER: http://host.docker.internal:3510/realms/fun-learning
-      # Same host.docker.internal pattern, reaching the sibling llm-platform
+      # host.docker.internal reaches the sibling llm-platform
       # repo's Ollama service (../llm-platform, port 3610) — see
       # docs/architecture.md "AI provider". Not started by this compose file;
       # AI features no-op with a connection error until it's running.
@@ -45,6 +31,7 @@ services:
       # the web container. Only used when NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true;
       # otherwise lib/firebase-admin.ts clears it so real Firestore is used.
       FIRESTORE_EMULATOR_HOST: firebase-emulator:8080
+      FIREBASE_AUTH_EMULATOR_HOST: firebase-emulator:9099
       # Books (ROADMAP P8a, docs/curriculum-sources.md): this computer's
       # books folder, mounted at /content. The parent page imports the newest
       # question folders found there and keeps the pages the kids add.
@@ -65,8 +52,8 @@ services:
     restart: unless-stopped
 
   # Local-only Auth + Firestore emulator for dev machines — see
-  # Dockerfile.emulator. Auth is emulated too because a real Auth ID token
-  # isn't trusted by emulated Firestore. Only used by the app when
+  # Dockerfile.emulator. Sign-in (Auth) is emulated too: emulated Firestore
+  # doesn't trust real sign-ins. Only used by the app when
   # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true. It only starts with the
   # "emulator" profile (COMPOSE_PROFILES=emulator in a dev machine's
   # .env.local); the home host uses real Firestore and doesn't run it,

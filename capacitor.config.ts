@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 // Fun Learning is a server-rendered Next.js app (API routes, middleware,
-// NextAuth sessions) — it can't be exported as static files the way a
+// server sessions) — it can't be exported as static files the way a
 // typical Capacitor app is. Instead the native shell points its WebView at
 // a real deployed instance of the app (thin-wrapper mode), configured via
 // CAPACITOR_SERVER_URL. This is what the original spec meant by
@@ -13,11 +13,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // HTTPS URL before building for a device/store release.
 const serverUrl = process.env.CAPACITOR_SERVER_URL ?? "http://localhost:3000";
 
-// Sign-in goes to Keycloak, which on the home host is the same machine on
-// another port (http://<home-host>:3510). Hosts not listed here open in the
-// system browser instead of the app, which breaks the sign-in round trip, so
-// allow the app's own host and Keycloak's (CAPACITOR_KEYCLOAK_URL if it runs
-// elsewhere). ROADMAP M1.
+// Sign-in happens on the app's own page (Firebase), so only the app's host
+// needs to stay inside the app; other links open in the system browser.
 const hostOf = (url: string) => {
   try {
     return new URL(url).hostname;
@@ -25,9 +22,7 @@ const hostOf = (url: string) => {
     return "";
   }
 };
-const allowNavigation = Array.from(
-  new Set([hostOf(serverUrl), hostOf(process.env.CAPACITOR_KEYCLOAK_URL ?? "")].filter(Boolean)),
-);
+const allowNavigation = [hostOf(serverUrl)].filter(Boolean);
 
 const config: CapacitorConfig = {
   appId: "app.funlearning.mobile",

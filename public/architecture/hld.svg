@@ -42,7 +42,7 @@
 <g filter="url(#sh)"><rect x="42" y="298" width="216" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
 <rect x="42" y="306" width="4" height="42" rx="2" fill="#d97706"/>
 <text x="56" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Android app</text>
-<text x="56" y="341" font-size="11.5" fill="#475569">Opens the cloud site; auto-built APK</text>
+<text x="56" y="341" font-size="11.5" fill="#475569">Opens the Vercel site; same login</text>
 <rect x="211.6" y="290" width="38.4" height="16" rx="8" fill="#d97706"/><text x="230.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
 <g filter="url(#sh)"><rect x="42" y="372" width="216" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
 <rect x="42" y="380" width="4" height="42" rx="2" fill="#64748b"/>
@@ -72,12 +72,12 @@
 <g filter="url(#sh)"><rect x="312" y="150" width="186" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="312" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="326" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Home Wi-Fi (LAN)</text>
-<text x="326" y="193" font-size="11.5" fill="#475569">Laptop home host, today</text>
+<text x="326" y="193" font-size="11.5" fill="#475569">Laptop, until it moves over</text>
 <rect x="451.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="470.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="312" y="224" width="186" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
 <rect x="312" y="232" width="4" height="42" rx="2" fill="#d97706"/>
-<text x="326" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Cloud Run HTTPS</text>
-<text x="326" y="267" font-size="11.5" fill="#475569">Family cloud link, managed TLS</text>
+<text x="326" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Vercel HTTPS + CDN</text>
+<text x="326" y="267" font-size="11.5" fill="#475569">Family link, free plan, Mumbai</text>
 <rect x="451.6" y="216" width="38.4" height="16" rx="8" fill="#d97706"/><text x="470.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
 <g filter="url(#sh)"><rect x="312" y="298" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
 <rect x="312" y="306" width="4" height="42" rx="2" fill="#64748b"/>
@@ -111,14 +111,14 @@
 <rect x="431.8" y="660" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
 <g filter="url(#sh)"><rect x="1032" y="150" width="286" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1032" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
-<text x="1046" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Identity · Keycloak</text>
-<text x="1046" y="193" font-size="11.5" fill="#475569">OIDC, brute-force guard, realm per app</text>
+<text x="1046" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Firebase Authentication</text>
+<text x="1046" y="193" font-size="11.5" fill="#475569">Usernames, sessions, abuse guard</text>
 <rect x="1271.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1290.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
-<g filter="url(#sh)"><rect x="1032" y="224" width="286" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
-<rect x="1032" y="232" width="4" height="42" rx="2" fill="#d97706"/>
-<text x="1046" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Firebase sign-in</text>
-<text x="1046" y="267" font-size="11.5" fill="#475569">Usernames, same ids; family cloud</text>
-<rect x="1271.6" y="216" width="38.4" height="16" rx="8" fill="#d97706"/><text x="1290.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
+<g filter="url(#sh)"><rect x="1032" y="224" width="286" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
+<rect x="1032" y="232" width="4" height="42" rx="2" fill="#64748b"/>
+<text x="1046" y="248" font-size="13.5" font-weight="700" fill="#0f172a">School / work sign-in</text>
+<text x="1046" y="267" font-size="11.5" fill="#475569">Google, Microsoft (Identity Platform)</text>
+<rect x="1251.8" y="216" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1280.9" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
 <g filter="url(#sh)"><rect x="1032" y="298" width="286" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1032" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="1046" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Local AI · Ollama</text>
@@ -146,8 +146,8 @@
 <rect x="1251.8" y="586" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1280.9" y="597.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
 <g filter="url(#sh)"><rect x="1032" y="668" width="286" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1032" y="676" width="4" height="42" rx="2" fill="#16a34a"/>
-<text x="1046" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Mail (Mailpit / SMTP)</text>
-<text x="1046" y="711" font-size="11.5" fill="#475569">Account mail, via identity-platform</text>
+<text x="1046" y="692" font-size="13.5" font-weight="700" fill="#0f172a">Password reset mail</text>
+<text x="1046" y="711" font-size="11.5" fill="#475569">Parents with an email (Firebase)</text>
 <rect x="1271.6" y="660" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1290.8" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="150" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
@@ -156,8 +156,8 @@
 <rect x="1591.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="224" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="232" width="4" height="42" rx="2" fill="#16a34a"/>
-<text x="1386" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Identity store · Postgres</text>
-<text x="1386" y="267" font-size="11.5" fill="#475569">Keycloak users and sessions</text>
+<text x="1386" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Account store</text>
+<text x="1386" y="267" font-size="11.5" fill="#475569">Managed by Firebase; nothing to run</text>
 <rect x="1591.6" y="216" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="298" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
@@ -177,7 +177,7 @@
 <g filter="url(#sh)"><rect x="1372" y="520" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="528" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="1386" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Secrets</text>
-<text x="1386" y="563" font-size="11.5" fill="#475569">One .env per host; Secret Manager next</text>
+<text x="1386" y="563" font-size="11.5" fill="#475569">Vercel settings; .env per host</text>
 <rect x="1591.6" y="512" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="594" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="602" width="4" height="42" rx="2" fill="#16a34a"/>
@@ -231,13 +231,13 @@
 <rect x="692.8" y="660" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="721.9" y="671.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
 <g filter="url(#sh)"><rect x="771.0" y="150" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="771.0" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
-<text x="785.0" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Auth · NextAuth OIDC</text>
-<text x="785.0" y="193" font-size="11.5" fill="#475569">Code flow, session cookie</text>
+<text x="785.0" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Session · Firebase</text>
+<text x="785.0" y="193" font-size="11.5" fill="#475569">ID token → httpOnly cookie</text>
 <rect x="931.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="950.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="771.0" y="224" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="771.0" y="232" width="4" height="42" rx="2" fill="#16a34a"/>
-<text x="785.0" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Token bridge</text>
-<text x="785.0" y="267" font-size="11.5" fill="#475569">Keycloak id → Firebase</text>
+<text x="785.0" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Kid logins</text>
+<text x="785.0" y="267" font-size="11.5" fill="#475569">Parent sets username and password</text>
 <rect x="931.6" y="216" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="950.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="771.0" y="298" width="207.0" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="771.0" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
@@ -274,10 +274,10 @@
 <line x1="991" y1="455" x2="1017" y2="455" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
 <line x1="1331" y1="455" x2="1357" y2="455" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
 <line x1="42" y1="752" x2="1638" y2="752" stroke="#e2e8f0"/>
-<text x="150" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Browsers &amp; apps over HTTPS (LAN today)</text>
+<text x="150" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Browsers &amp; apps over HTTPS (Vercel)</text>
 <text x="405" y="780" font-size="11.5" fill="#475569" text-anchor="middle">TLS, WAF, CDN at the edge</text>
 <text x="765" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Client SDK checked by rules · Admin SDK checked in code</text>
-<text x="1175" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Keycloak OIDC · AI through one gateway</text>
+<text x="1175" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Firebase sign-in · AI through one gateway</text>
 <text x="1505" y="780" font-size="11.5" fill="#475569" text-anchor="middle">Encrypted at rest · region pinned</text>
 <rect x="30" y="830" width="1620" height="104" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
 <text x="50" y="857" font-size="15" font-weight="700" fill="#1e293b">Content pipeline</text><text x="190" y="857" font-size="12" fill="#475569">offline, run by the parent per grade; no AI on the quiz path</text>

@@ -4,7 +4,7 @@ Firestore, native mode. All types are defined once in `lib/db.ts` — treat that
 
 ## Collections
 
-All user ids below are the Keycloak `sub` (== NextAuth `session.user.id` == Firebase `request.auth.uid`, via the custom-token bridge).
+All user ids below are the Firebase Authentication user id (== `session.user.id` in API routes == `request.auth.uid` in the rules). Accounts made before 2026-12-13 kept their Keycloak id as their Firebase id (`npm run -s accounts`).
 
 ### `users/{uid}`
 

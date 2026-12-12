@@ -20,7 +20,7 @@ async function check(name: string, fn: () => Promise<unknown>) {
  * → Observability). Public, so it returns no data and no error details.
  *
  *   GET /api/health          liveness: the app is serving (no external calls; probe this)
- *   GET /api/health?ready=1  readiness: also checks Firestore and Keycloak (one read each;
+ *   GET /api/health?ready=1  readiness: also checks Firestore (one read;
  *                            don't probe it every few seconds against real Firestore)
  */
 export async function GET(req: Request) {
@@ -29,11 +29,6 @@ export async function GET(req: Request) {
 
   const checks = await Promise.all([
     check("firestore", () => getAdminDb().collection("_health").doc("probe").get()),
-    check("keycloak", async () => {
-      const issuer = process.env.KEYCLOAK_INTERNAL_ISSUER || process.env.KEYCLOAK_ISSUER;
-      const r = await fetch(`${issuer}/.well-known/openid-configuration`, { cache: "no-store" });
-      if (!r.ok) throw new Error(String(r.status));
-    }),
   ]);
   const ok = checks.every((c) => c.ok);
   return NextResponse.json({ ...base, status: ok ? "ok" : "degraded", checks }, { status: ok ? 200 : 503 });

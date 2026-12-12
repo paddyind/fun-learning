@@ -1,8 +1,7 @@
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Sparkles, Camera, Swords, Trophy, BookOpenCheck, PlayCircle } from "lucide-react";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import SignInCard from "@/components/SignInCard";
 import Footer from "@/components/Footer";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -20,8 +19,8 @@ const STEPS = [
   { title: "Track progress", desc: "Review strong and weak topics before exams." },
 ];
 
-export default async function Home({ searchParams }: { searchParams: { error?: string } }) {
-  const session = await getServerSession(authOptions);
+export default async function Home() {
+  const session = await getSession();
 
   if (session) {
     redirect("/dashboard");
@@ -44,7 +43,7 @@ export default async function Home({ searchParams }: { searchParams: { error?: s
         </p>
 
         <div className="mt-8 flex justify-center">
-          <SignInCard error={searchParams?.error} />
+          <SignInCard />
         </div>
 
         <Link

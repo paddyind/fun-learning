@@ -1,5 +1,7 @@
 # Moving the kids' app to the Windows laptop (Release 1)
 
+> **Status 2026-12-13:** this describes the Windows laptop as it runs today: the older version with Keycloak sign-in, on the same real Firestore. The family is moving to the free cloud address (Vercel, `setup-guide.md` §6) with Firebase sign-in, keeping all progress. Until the laptop moves over (ROADMAP Release 1.5, V5), **don't rebuild it with new code** (`cm up fun-learning --build`): the running app keeps working as is. Moving it over later means either stopping it (the kids use the Vercel address) or pulling and rebuilding with `.env.local` cleaned of the `KEYCLOAK_*` and `NEXTAUTH_*` lines.
+
 A copy-paste checklist for one evening (about 2 hours). It works with any AI assistant or none: every step says what to run, what you should see, and what to do if you don't. Background and reasons: `docs/home-host.md`, ROADMAP → "Resume here".
 
 **Already done on the Mac (2026-12-12):** the code is pushed; Firebase is ready (Authentication on, rules and indexes deployed, checked); both question folders are in the family's Google Drive folder "Lighthouse Curriculum"; the kids' Mac progress is in `fl-progress.json`.

@@ -12,7 +12,12 @@ export type { QuizQuestion, Flashcard } from "@/lib/gemini";
  * signatures — see docs/architecture.md "AI provider" for why this split
  * exists instead of picking one permanently.
  */
-const impl = serverEnv.ai.provider === "gemini" ? gemini : ollama;
+const off = async (): Promise<never> => {
+  throw new Error("The AI helpers aren't switched on for this app yet. Practice, tests and mock tests still work.");
+};
+const none = { extractStudyMaterial: off, generateQuizQuestions: off, generateFlashcards: off };
+
+const impl = serverEnv.ai.provider === "gemini" ? gemini : serverEnv.ai.provider === "none" ? none : ollama;
 
 export const extractStudyMaterial = impl.extractStudyMaterial;
 export const generateQuizQuestions = impl.generateQuizQuestions;

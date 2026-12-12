@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock, Library, ChevronRight, Pencil, Trash2, KeyRound } from "lucide-react";
+import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock, Library, ChevronRight, Pencil, Trash2, KeyRound, Lock } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import { listQuizResults, type Profile, type QuizResult } from "@/lib/db";
 import Card from "@/components/ui/Card";
@@ -36,12 +36,15 @@ function KidCard({
   profile,
   others,
   parentId,
+  username,
   onOpen,
   onChanged,
 }: {
   profile: Profile;
   others: Profile[];
   parentId: string;
+  /** How this kid signs in; null = no login of their own; undefined = still loading. */
+  username: string | null | undefined;
   onOpen: () => void;
   onChanged: () => Promise<void>;
 }) {
@@ -62,6 +65,7 @@ function KidCard({
   const [results, setResults] = useState<QuizResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
 
   const change = async (method: "PATCH" | "DELETE", body?: object) => {
     setBusy(true);
@@ -74,11 +78,27 @@ function KidCard({
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "That didn't work");
       await onChanged();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't work");
+      return false;
     } finally {
       setBusy(false);
     }
+  };
+
+  const setLogin = async () => {
+    const name = window.prompt(
+      username
+        ? `${profile.name} signs in as "${username}". Keep it, or type a new username:`
+        : `Pick a username for ${profile.name} (letters and numbers, at least 3):`,
+      username ?? profile.name.toLowerCase().replace(/[^a-z0-9]/g, "")
+    )?.trim();
+    if (!name) return;
+    const password = window.prompt(`New password for ${profile.name} (at least 6 characters). Tell ${profile.name} what it is:`);
+    if (!password) return;
+    setNote(null);
+    if (await change("PATCH", { login: { username: name, password } })) setNote(`${profile.name} signs in as "${name.toLowerCase()}" with the new password.`);
   };
 
   const rename = () => {
@@ -113,7 +133,16 @@ function KidCard({
         <div>
           <h3 className="font-heading text-xl font-bold text-foreground">{profile.name}</h3>
           <p className="text-sm text-muted">
-            {profile.grade} · {profile.owner_user_id === parentId ? "added by you, no login of its own" : "has its own login"}
+            {profile.grade} ·{" "}
+            {username ? (
+              <>
+                signs in as <strong className="text-foreground">{username}</strong>
+              </>
+            ) : username === null ? (
+              profile.owner_user_id === parentId ? "added by you, no login yet" : "no login yet"
+            ) : (
+              "…"
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2 text-sm font-semibold">
@@ -196,6 +225,9 @@ function KidCard({
             <KeyRound size={14} /> Give to login
           </button>
         )}
+        <button onClick={setLogin} disabled={busy} className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-brand disabled:opacity-50">
+          <Lock size={14} /> {username ? "Password" : "Make a login"}
+        </button>
         <button onClick={rename} disabled={busy} className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-brand disabled:opacity-50">
           <Pencil size={14} /> Rename
         </button>
@@ -203,6 +235,7 @@ function KidCard({
           {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Remove
         </button>
       </div>
+      {note && <p className="mt-2 text-sm font-semibold text-xp">{note}</p>}
       {giving && (
         <div className="mt-2 rounded-2xl bg-surface-muted p-3 text-sm ring-1 ring-line">
           {logins.length === 0 ? (
@@ -262,6 +295,14 @@ function GuardianView() {
   };
 
   const kids = profiles;
+  const [logins, setLogins] = useState<Record<string, string | null>>({});
+  const loadLogins = useCallback(async () => {
+    const res = await fetch("/api/family/logins");
+    if (res.ok) setLogins((await res.json()).logins ?? {});
+  }, []);
+  useEffect(() => {
+    loadLogins();
+  }, [loadLogins, profiles]);
 
   return (
     <>
@@ -324,7 +365,11 @@ function GuardianView() {
               profile={p}
               others={kids.filter((o) => o.id !== p.id)}
               parentId={appUser?.id ?? ""}
-              onChanged={refresh}
+              username={p.id in logins ? logins[p.id] : undefined}
+              onChanged={async () => {
+                await refresh();
+                await loadLogins();
+              }}
               onOpen={() => {
                 selectProfile(p.id);
                 router.push("/dashboard");

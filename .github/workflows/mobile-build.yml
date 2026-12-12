@@ -23,10 +23,6 @@ on:
         description: "URL the native WebView should load (a real deployed instance, not localhost)"
         required: true
         type: string
-      keycloak_url:
-        description: "Keycloak address if it isn't on the same host as server_url (usually leave empty)"
-        required: false
-        type: string
 
 jobs:
   android:
@@ -50,7 +46,6 @@ jobs:
       - name: Sync Capacitor
         env:
           CAPACITOR_SERVER_URL: ${{ inputs.server_url }}
-          CAPACITOR_KEYCLOAK_URL: ${{ inputs.keycloak_url }}
         run: npx cap sync android
 
       # A fixed debug key (repo secret ANDROID_DEBUG_KEYSTORE_B64, see
@@ -92,7 +87,6 @@ jobs:
       - name: Sync Capacitor
         env:
           CAPACITOR_SERVER_URL: ${{ inputs.server_url }}
-          CAPACITOR_KEYCLOAK_URL: ${{ inputs.keycloak_url }}
         run: npx cap sync ios
 
       - name: Install CocoaPods dependencies

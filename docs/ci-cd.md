@@ -9,7 +9,7 @@ Runs on GitHub-hosted `ubuntu-latest` runners, on every push (any branch) and ev
 1. **lint-typecheck-build** — `eslint`, `tsc --noEmit`, `next build`.
 2. **docker-build** — builds the actual `Dockerfile` image (not pushed anywhere), catching Docker-specific breakage the plain `next build` job wouldn't (missing build args, Dockerfile syntax errors, etc).
 
-All env vars are **placeholder strings hardcoded in the workflow**, not GitHub secrets — this job only proves the app *compiles*, it never calls Keycloak, Firebase, or Gemini, so there's nothing real to protect. This mirrors how the app already builds fine locally with placeholder `.env.local` values (see `lib/firebase-admin.ts`'s lazy-init fix — that's specifically what makes this possible).
+All env vars are **placeholder strings hardcoded in the workflow**, not GitHub secrets — this job only proves the app *compiles*, it never calls Firebase or Gemini, so there's nothing real to protect. This mirrors how the app already builds fine locally with placeholder `.env.local` values (see `lib/firebase-admin.ts`'s lazy-init fix — that's specifically what makes this possible).
 
 This job runs on **cloud infrastructure with no access to your Mac** — safe to let anyone's PR trigger it.
 
@@ -73,15 +73,16 @@ docker compose --env-file .env.local up -d --build
 
 Same command the workflow runs — useful for testing local changes before committing.
 
-## Planned: continuous delivery to the family cloud (ROADMAP Release 1.5, C6)
+## Delivery to the family: Vercel (ROADMAP Release 1.5)
 
-- **On push to main:** `ci.yml` (lint, types, unit tests, build, image) → build and push the image to Artifact Registry → deploy a Cloud Run revision with **no traffic** under a tag → run the smoke test against the tagged address → move all traffic to it. A failed smoke test leaves the old revision serving; rollback is `gcloud run services update-traffic --to-revisions=<previous>=100`.
-- **Same run:** deploy `firestore.rules` and `firestore.indexes.json`.
-- **Android:** `mobile-build.yml` also runs on main when the shell changes, with the cloud address, and publishes the APK as the release "Android app (latest)" (`docs/mobile.md`).
-- **No keys in GitHub:** the workflow signs in to Google Cloud with Workload Identity Federation, limited to this repo's main branch; the app's secrets live in Secret Manager, not in the image.
-- The Mac's self-hosted `deploy-local.yml` stays for development; the laptop stops hosting (C7).
+- **Every push to `main` deploys** the family's site on Vercel (free Hobby plan), built by Vercel from GitHub; other branches get preview addresses. Settings (Firebase values, `AI_PROVIDER=none`) live in Vercel's project settings, never in the repo.
+- **Planned (V7):** production waits for the GitHub checks (`ci.yml`), and the smoke test runs against each preview address, so a broken build never reaches the kids. Rollback: Vercel → Deployments → an earlier one → **Promote to Production**.
+- **Android (V4):** the app opens the Vercel address, so web deploys update it at once; `mobile-build.yml` will also run on main when the app shell changes and publish the APK as the release "Android app (latest)" (`docs/mobile.md`).
+- **Firestore rules and indexes** are still deployed by hand when they change (`npx firebase-tools deploy --only firestore:rules,firestore:indexes --project fun-learning-dev`).
+
+**Paid option for other families (Release 3):** Cloud Run instead of Vercel: CI builds the image into Artifact Registry, deploys a revision with no traffic, runs the smoke test against it, then moves traffic (rollback: `gcloud run services update-traffic --to-revisions=<previous>=100`); keyless deploys with Workload Identity Federation; secrets in Secret Manager. Kept from the 2026-12-12 plan.
 
 ## What's not set up
 
-- No deployment to any real hosting target (Vercel, Cloud Run, etc.) — "deployed to local Docker Desktop" was the explicit ask; a real deploy target is a separate decision.
+- No automated gate between CI and Vercel yet (V7).
 - No secrets management for `deploy-local.yml` — it reads the same `.env.local` sitting in the project directory, which is appropriate for a single-machine local setup but wouldn't be the right pattern for a shared/team runner.
