@@ -191,7 +191,7 @@ function KidCard({
         Open {profile.name}&apos;s dashboard
       </Button>
       <div className="mt-3 flex justify-end gap-4 text-sm font-semibold">
-        {logins.length > 0 && (
+        {(logins.length > 0 || profile.owner_user_id === parentId) && (
           <button onClick={() => setGiving((g) => !g)} disabled={busy} className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-brand disabled:opacity-50">
             <KeyRound size={14} /> Give to login
           </button>
@@ -205,7 +205,15 @@ function KidCard({
       </div>
       {giving && (
         <div className="mt-2 rounded-2xl bg-surface-muted p-3 text-sm ring-1 ring-line">
-          <p className="text-muted">Which login should open {profile.name} from now on? The kid signs in once with it first.</p>
+          {logins.length === 0 ? (
+            <p className="text-muted">
+              No kid login in {profile.grade} to give it to yet. Ask {profile.name} to sign in once with their own username
+              (if it asks, choose <strong>I&apos;m a student</strong>, type the family code and pick {profile.grade}), then
+              reload this page.
+            </p>
+          ) : (
+            <p className="text-muted">Which login should open {profile.name} from now on?</p>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
             {logins.map((o) => (
               <Button key={o.id} variant="secondary" onClick={() => giveTo(o)}>

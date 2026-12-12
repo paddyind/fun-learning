@@ -21,6 +21,7 @@
     "feedback:list": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/feedback/list-feedback.mjs",
     "backup:firestore": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/backup-firestore.mjs",
     "restore:firestore": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/restore-firestore.mjs",
+    "family:check": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/family-check.mjs",
     "progress:move": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/move-progress.mjs",
     "test:smoke": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/e2e/smoke.mjs"
   },
