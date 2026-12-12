@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+import { withSession } from "@/lib/apiSession";
+import { FamilyError, getAppUser, removeKid, renameKid } from "@/lib/family-server";
+
+// Parent-only: fix a kid's name (PATCH {name}) or remove a kid added by mistake (DELETE).
+async function guardian(uid: string) {
+  const user = await getAppUser(uid);
+  if (!user) throw new FamilyError("Finish setting up your account first.", 409);
+  return user;
+}
+
+export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+  return withSession(async (session) => {
+    const { name } = (await request.json().catch(() => ({}))) as { name?: unknown };
+    if (typeof name !== "string") throw new FamilyError("Give a name.", 400);
+    await renameKid(await guardian(session.user.id), params.id, name);
+    return NextResponse.json({ ok: true });
+  });
+}
+
+export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+  return withSession(async (session) => {
+    const result = await removeKid(await guardian(session.user.id), params.id);
+    return NextResponse.json(result);
+  });
+}

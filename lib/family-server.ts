@@ -224,3 +224,55 @@ export async function regenerateCode(user: AppUser): Promise<string> {
   if (old) await db.collection("family_codes").doc(old).delete();
   return formatCode(code);
 }
+
+// Everything that belongs to one kid's profile (same list as
+// scripts/data/move-progress.mjs).
+const PER_PROFILE = ["subjects", "study_materials", "quiz_results", "chapter_progress", "assessments"];
+
+async function guardianKid(user: AppUser, profileId: string) {
+  if (user.role !== "guardian" || !user.family_id) throw new FamilyError("Only parents can change kids.", 403);
+  const ref = getAdminDb().collection("profiles").doc(profileId);
+  const snap = await ref.get();
+  if (!snap.exists || snap.data()!.family_id !== user.family_id) throw new FamilyError("That kid isn't in your family.", 404);
+  return { ref, data: snap.data()! };
+}
+
+/** A parent fixes a kid's name (what the app shows; the kid's sign-in name stays). */
+export async function renameKid(user: AppUser, profileId: string, rawName: string): Promise<void> {
+  const name = rawName.trim();
+  if (!name || name.length > 40) throw new FamilyError("Names need 1 to 40 letters.", 400);
+  const { ref } = await guardianKid(user, profileId);
+  await ref.update({ name });
+}
+
+/**
+ * A parent removes a kid added by mistake: the profile and all its progress
+ * go. If the kid had their own login, its user record goes too, so that login
+ * can sign up and join the family again later. The login itself (Keycloak)
+ * stays. Pages saved on disk (Kids pages/) are kept.
+ */
+export async function removeKid(user: AppUser, profileId: string): Promise<{ deleted: number }> {
+  const db = getAdminDb();
+  const { ref, data } = await guardianKid(user, profileId);
+  const refs = [ref];
+  for (const c of PER_PROFILE) {
+    const snap = await db.collection(c).where("profile_id", "==", profileId).get();
+    refs.push(...snap.docs.map((d) => d.ref));
+  }
+  const owner = data.owner_user_id as string | undefined;
+  if (owner && owner !== user.id) {
+    const others = await db.collection("profiles").where("owner_user_id", "==", owner).get();
+    const ownerUser = await getAppUser(owner);
+    if (ownerUser?.role === "learner" && others.docs.every((d) => d.id === profileId)) {
+      refs.push(db.collection("users").doc(owner));
+    }
+  }
+  // Profile last, so a half-finished removal still shows the kid to retry.
+  const ordered = [...refs.slice(1), ref];
+  for (let i = 0; i < ordered.length; i += 400) {
+    const batch = db.batch();
+    for (const r of ordered.slice(i, i + 400)) batch.delete(r);
+    await batch.commit();
+  }
+  return { deleted: ordered.length };
+}

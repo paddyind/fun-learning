@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock, Library, ChevronRight } from "lucide-react";
+import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock, Library, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import { listQuizResults, type Profile, type QuizResult } from "@/lib/db";
 import Card from "@/components/ui/Card";
@@ -32,9 +32,46 @@ function summarize(results: QuizResult[]) {
   };
 }
 
-function KidCard({ profile, onOpen }: { profile: Profile; onOpen: () => void }) {
+function KidCard({ profile, onOpen, onChanged }: { profile: Profile; onOpen: () => void; onChanged: () => Promise<void> }) {
   const [results, setResults] = useState<QuizResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const change = async (method: "PATCH" | "DELETE", body?: object) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/family/kids/${profile.id}`, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "That didn't work");
+      await onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That didn't work");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const rename = () => {
+    const name = window.prompt(`New name for ${profile.name}:`, profile.name)?.trim();
+    if (name && name !== profile.name) change("PATCH", { name });
+  };
+
+  const remove = () => {
+    const typed = window.prompt(
+      `Remove ${profile.name} (${profile.grade})?\n\nThis deletes ${profile.name}'s XP, quizzes, chapter progress and tests from the app. ` +
+        `If ${profile.name} has their own login, it can sign up and join the family again later.\n\nType the name ${profile.name} to confirm:`
+    );
+    if (typed === null) return;
+    if (typed.trim() !== profile.name) {
+      setError("The name didn't match, nothing was removed.");
+      return;
+    }
+    change("DELETE");
+  };
 
   useEffect(() => {
     listQuizResults(profile.id)
@@ -125,6 +162,14 @@ function KidCard({ profile, onOpen }: { profile: Profile; onOpen: () => void }) 
       <Button variant="secondary" className="mt-4 w-full" onClick={onOpen}>
         Open {profile.name}&apos;s dashboard
       </Button>
+      <div className="mt-3 flex justify-end gap-4 text-sm font-semibold">
+        <button onClick={rename} disabled={busy} className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-brand disabled:opacity-50">
+          <Pencil size={14} /> Rename
+        </button>
+        <button onClick={remove} disabled={busy} className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-red-500 disabled:opacity-50">
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Remove
+        </button>
+      </div>
     </Card>
   );
 }
@@ -224,6 +269,7 @@ function GuardianView() {
             <KidCard
               key={p.id}
               profile={p}
+              onChanged={refresh}
               onOpen={() => {
                 selectProfile(p.id);
                 router.push("/dashboard");

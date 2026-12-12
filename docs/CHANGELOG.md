@@ -3,6 +3,11 @@
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
 
+## 2026-12-12 (Family: rename or remove a kid)
+
+### Added
+- **Rename / Remove on each kid's card** (Family page, parents only; `PATCH`/`DELETE /api/family/kids/[id]`, `renameKid`/`removeKid` in `lib/family-server.ts`). Rename changes the name the app shows, not the sign-in name. Remove, for a kid added by mistake, asks for the kid's name typed back, then deletes the profile, its subjects, materials, quiz results, chapter progress and tests, plus the kid's user record when that login owns no other profile, so the login can sign up and join again later. The login itself and pages saved on disk stay. Moving one kid's progress into another stays `npm run progress:move -- --map "Old=New"`.
+
 ## 2026-12-12 (home laptop fixes)
 
 ### Fixed
