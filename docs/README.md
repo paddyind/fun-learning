@@ -17,3 +17,4 @@ Living documentation, updated alongside the code as the app evolves. If you chan
 - **[demo.md](./demo.md)** — the public product tour (`/demo`), the demo video in `demo/`, the feedback form and how each phase updates them.
 
 See also, at the repo root: **`CLAUDE.md`** (stack summary, code standards, child-friendly design system — written for whoever/whatever is editing the code next) and **`README.md`** (quickstart).
+- [`laptop-move.md`](./laptop-move.md): one-evening checklist to move the kids' app onto the Windows laptop (Release 1), copy-paste, for any AI assistant or none.

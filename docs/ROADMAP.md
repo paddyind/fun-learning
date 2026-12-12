@@ -29,22 +29,14 @@ Phases group the work; releases are what the family (and later others) get. MVP 
 - ✅ Kids' Mac progress exported to `~/fl-progress.json` (Sunny 5 rounds, Kiddo 4; two test profiles are skipped on import). **The kids don't practise on the Mac from now on**, or export again before step 7.
 
 **Before leaving the Mac (the parent, ~5 min):**
-- [ ] Push fun-learning (Claude does it when asked).
+- [x] Push fun-learning (294bc94).
 - [ ] Fresh secrets bundle, in the VS Code terminal: `../cm-infra/bin/cm secrets export ~/cm-secrets-fun-learning.enc fun-learning`, then choose a passphrase.
 - [ ] Upload `~/cm-secrets-fun-learning.enc` and `~/fl-progress.json` to the private Drive folder. Download both on the laptop into `Downloads`. Delete them from Drive afterwards.
 
-**On the laptop** (open Ubuntu/WSL, start Claude Code in `~/dev/personal/fun-learning` and say: *"Resume Release 1 on the laptop from ROADMAP Resume here"*). Claude runs the commands; the parent does the clicks.
-1. **Code and secrets:** `git pull` in `cm-infra` and `fun-learning`; `cm secrets import /mnt/c/Users/<you>/Downloads/cm-secrets-fun-learning.enc` (passphrase). A file that differs lands as `.incoming`; Claude merges it.
-2. **Laptop address:** reserve the laptop's IP in the home router (e.g. `192.168.1.50`), Wi-Fi set to **Private** in Windows, firewall rule for ports 3000 and 3510 (`docs/home-host.md` §2).
-3. **Books folder:** make `C:\Users\<you>\Documents\Fun Learning Books`, then download the two `Grade … – 2026-12-12 075903` folders from Drive into it. If Windows gives a zip, extract it so the folder names stay as they are.
-4. **Settings** (Claude edits them): identity-platform `KC_PUBLIC_URL=http://<IP>:3510`; fun-learning `.env.local`: `NEXTAUTH_URL=http://<IP>:3000`, `KEYCLOAK_ISSUER=http://<IP>:3510/realms/fun-learning`, `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false`, `CURRICULUM_DIR` and `CONTENT_HOST_DIR=/mnt/c/Users/<you>/Documents/Fun Learning Books`, `CONTENT_MACHINE=home-laptop`, `APP_UID`/`APP_GID` from `id -u`/`id -g` (`docs/home-host.md` §3–4).
-5. **Start:** `cm up fun-learning --build`, `./scripts/configure-keycloak-realm.sh`, `./scripts/register-home-host.sh http://<IP>:3000`.
-6. **Accounts:** on the laptop open `http://<IP>:3000` → Create an account → **I'm a parent** (note the family code). Then each kid creates their own account with **the same names as on the Mac (Sunny, Kiddo)**, their grade and the family code.
-7. **Questions, then progress:** Family → **Books** → **Import** (both grades show "New"). Then `npm run -s progress:move -- --import /mnt/c/Users/<you>/Downloads/fl-progress.json --real` (dry run), check it, and run it again with `--apply`. Sign in as each kid: XP and My history are there.
-8. **Backup and tidy up:** `cm backup`; delete `fl-progress.json` and the `.enc` from Downloads.
-9. **Android (M1, ~20 min):** GitHub → Actions → Mobile build (manual) with `http://<IP>:3000`; install the APK on the tablet and phone (`docs/mobile.md`).
-10. **Device switch (M3):** each kid finishes a round on one device and checks it on another; their comments go under "Feedback to discuss".
-11. **Close Release 1:** ask Claude to "close Release 1" (tour, architecture diagram, this section).
+**On the laptop:** follow **`docs/laptop-move.md`**, a copy-paste checklist that works with any AI assistant or none (code and secrets, firewall, books folder, settings, start, accounts, Import, progress move, backup, phones). Then:
+- [ ] **Android (M1):** in that checklist, step 9.
+- [ ] **Device switch (M3):** each kid finishes a round on one device and checks it on another; comments go under "Feedback to discuss".
+- [ ] **Close Release 1:** tour, architecture diagram, this section.
 
 After that the Mac is only for writing questions and Release 2. New questions: the skill on the Mac makes a dated folder → upload to Drive → download into the laptop's books folder → Family → Books → **Import**. The parent checks progress at `http://<IP>:3000` from any browser.
 
