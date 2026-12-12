@@ -42,7 +42,7 @@
 <g filter="url(#sh)"><rect x="42" y="298" width="216" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
 <rect x="42" y="306" width="4" height="42" rx="2" fill="#d97706"/>
 <text x="56" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Android app</text>
-<text x="56" y="341" font-size="11.5" fill="#475569">Sideloaded APK, in-app sign-in</text>
+<text x="56" y="341" font-size="11.5" fill="#475569">Opens the cloud site; auto-built APK</text>
 <rect x="211.6" y="290" width="38.4" height="16" rx="8" fill="#d97706"/><text x="230.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
 <g filter="url(#sh)"><rect x="42" y="372" width="216" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
 <rect x="42" y="380" width="4" height="42" rx="2" fill="#64748b"/>
@@ -72,13 +72,13 @@
 <g filter="url(#sh)"><rect x="312" y="150" width="186" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="312" y="158" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="326" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Home Wi-Fi (LAN)</text>
-<text x="326" y="193" font-size="11.5" fill="#475569">home-host:3000, today</text>
+<text x="326" y="193" font-size="11.5" fill="#475569">Laptop home host, today</text>
 <rect x="451.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="470.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
-<g filter="url(#sh)"><rect x="312" y="224" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
-<rect x="312" y="232" width="4" height="42" rx="2" fill="#64748b"/>
-<text x="326" y="248" font-size="13.5" font-weight="700" fill="#0f172a">DNS + managed TLS</text>
-<text x="326" y="267" font-size="11.5" fill="#475569">HTTPS everywhere, HSTS</text>
-<rect x="431.8" y="216" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="460.9" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="312" y="224" width="186" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
+<rect x="312" y="232" width="4" height="42" rx="2" fill="#d97706"/>
+<text x="326" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Cloud Run HTTPS</text>
+<text x="326" y="267" font-size="11.5" fill="#475569">Family cloud link, managed TLS</text>
+<rect x="451.6" y="216" width="38.4" height="16" rx="8" fill="#d97706"/><text x="470.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
 <g filter="url(#sh)"><rect x="312" y="298" width="186" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
 <rect x="312" y="306" width="4" height="42" rx="2" fill="#64748b"/>
 <text x="326" y="322" font-size="13.5" font-weight="700" fill="#0f172a">WAF &amp; rate limiting</text>
@@ -114,11 +114,11 @@
 <text x="1046" y="174" font-size="13.5" font-weight="700" fill="#0f172a">Identity · Keycloak</text>
 <text x="1046" y="193" font-size="11.5" fill="#475569">OIDC, brute-force guard, realm per app</text>
 <rect x="1271.6" y="142" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1290.8" y="153.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
-<g filter="url(#sh)"><rect x="1032" y="224" width="286" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4"/></g>
-<rect x="1032" y="232" width="4" height="42" rx="2" fill="#64748b"/>
-<text x="1046" y="248" font-size="13.5" font-weight="700" fill="#0f172a">School / work sign-in</text>
-<text x="1046" y="267" font-size="11.5" fill="#475569">Google, Microsoft federation (SSO)</text>
-<rect x="1251.8" y="216" width="58.199999999999996" height="16" rx="8" fill="#64748b"/><text x="1280.9" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">PLANNED</text>
+<g filter="url(#sh)"><rect x="1032" y="224" width="286" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
+<rect x="1032" y="232" width="4" height="42" rx="2" fill="#d97706"/>
+<text x="1046" y="248" font-size="13.5" font-weight="700" fill="#0f172a">Firebase sign-in</text>
+<text x="1046" y="267" font-size="11.5" fill="#475569">Usernames, same ids; family cloud</text>
+<rect x="1271.6" y="216" width="38.4" height="16" rx="8" fill="#d97706"/><text x="1290.8" y="227.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
 <g filter="url(#sh)"><rect x="1032" y="298" width="286" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1032" y="306" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="1046" y="322" font-size="13.5" font-weight="700" fill="#0f172a">Local AI · Ollama</text>
@@ -166,18 +166,18 @@
 <rect x="1591.6" y="290" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="301.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="372" width="266" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/></g>
 <rect x="1372" y="380" width="4" height="42" rx="2" fill="#d97706"/>
-<text x="1386" y="396" font-size="13.5" font-weight="700" fill="#0f172a">Family's Google Drive</text>
-<text x="1386" y="415" font-size="11.5" fill="#475569">Desktop sync now; in-app connect next</text>
+<text x="1386" y="396" font-size="13.5" font-weight="700" fill="#0f172a">Question folders</text>
+<text x="1386" y="415" font-size="11.5" fill="#475569">Moved by hand now; browser upload next</text>
 <rect x="1591.6" y="364" width="38.4" height="16" rx="8" fill="#d97706"/><text x="1610.8" y="375.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">NEXT</text>
 <g filter="url(#sh)"><rect x="1372" y="446" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="454" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="1386" y="470" font-size="13.5" font-weight="700" fill="#0f172a">Backups</text>
-<text x="1386" y="489" font-size="11.5" fill="#475569">JSON export in cm backup; PITR later</text>
+<text x="1386" y="489" font-size="11.5" fill="#475569">cm backup now; daily cloud backups next</text>
 <rect x="1591.6" y="438" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="449.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="520" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="528" width="4" height="42" rx="2" fill="#16a34a"/>
 <text x="1386" y="544" font-size="13.5" font-weight="700" fill="#0f172a">Secrets</text>
-<text x="1386" y="563" font-size="11.5" fill="#475569">One .env per host; Secret Manager later</text>
+<text x="1386" y="563" font-size="11.5" fill="#475569">One .env per host; Secret Manager next</text>
 <rect x="1591.6" y="512" width="38.4" height="16" rx="8" fill="#16a34a"/><text x="1610.8" y="523.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.5">LIVE</text>
 <g filter="url(#sh)"><rect x="1372" y="594" width="266" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g>
 <rect x="1372" y="602" width="4" height="42" rx="2" fill="#16a34a"/>

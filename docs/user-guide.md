@@ -15,7 +15,11 @@ Tap the heart icon in the dashboard header. It shows:
 
 - your **family code** (copy it, or **Get a new code** if it was shared too widely; kids already linked stay linked);
 - each linked kid's XP and streak, quizzes in the last 7 and 30 days, average score, topics that need practice, and recent quizzes;
-- **Open dashboard** to see the app as that kid.
+- **Open dashboard** to see the app as that kid;
+- under each kid, whether the profile **has its own login** or was **added by you**, and three fixes for sign-up mistakes:
+  - **Rename** changes the name the app shows (the kid's username stays).
+  - **Remove** deletes a kid added by mistake, with all their progress, after you type the kid's name back. Their login can sign up and join the family again later.
+  - **Give to login** hands a profile, with all its progress, to a kid's own login in the same grade (that login's new, empty profile is deleted). Use it when the progress sits on a profile the kid can't sign in to. The kid signs in once with their own username first.
 
 A kid without their own login can still have a profile under your account: choose **Add a profile** in the profile picker (people icon). Switch between profiles from the same icon.
 

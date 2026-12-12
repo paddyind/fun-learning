@@ -3,6 +3,16 @@
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
 
+## 2026-12-12 (Release 1 closed; Release 1.5 restructured)
+
+### Added
+- `npm run -s family:check` (`-- --real` on the home host): read-only list of each family's profiles, which login opens each, and their XP, quizzes and chapters. **Give to login** now shows on profiles the parent added, with a hint when no kid login exists yet.
+
+### Changed
+- Release 1 closed: live on the Windows laptop with real Firestore, both kids on their own logins with their earlier progress.
+- ROADMAP: Release 1.5 restructured as the family cloud, C1–C8 (Firebase sign-in keeping today's user ids, Cloud Run, accounts, Books upload in the browser, devices, continuous delivery for web and Android, laptop and Mac roles, showcase); "Where things stand" and decisions brought up to date.
+- Docs: user guide (Family page fixes), laptop troubleshooting (a kid sees no progress), mobile (web and app update together), CI/CD (planned Cloud Run delivery), solution architecture (tiers, integration options, decisions, risks).
+
 ## 2026-12-12 (Family: rename or remove a kid)
 
 ### Added

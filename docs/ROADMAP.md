@@ -2,7 +2,7 @@
 
 Where Fun Learning goes from the current MVP. `CHANGELOG.md` records what is done; this file records what comes next and in what order. When an item ships, move it to the changelog and tick it off here.
 
-_Last reviewed: 2026-12-12 (Release 1 resumed: P8a settled as dated question folders moved by hand, imported on a parent Books page)._
+_Last reviewed: 2026-12-12 (Release 1 live on the laptop; Release 1.5 restructured as the family cloud C1–C8, with continuous delivery for web and Android)._
 
 ## Goal for the next few months
 
@@ -15,49 +15,40 @@ Phases group the work; releases are what the family (and later others) get. MVP 
 | Release | What it means | Phases and items | Status |
 |---|---|---|---|
 | **Release 0: pilot on the Mac** | Both kids practise their own school books, add tests, take opt-in timed mocks and look back at every attempt, on the Mac | B; P (P1–P7, P9a–d); C4 in part; tour, architecture, health checks | **Done 2026-12-06** |
-| **Release 1: MVP at home** | The app runs on the home computer for every phone, tablet and laptop on the Wi-Fi, with real data, backups, books from Google Drive and an Android app | A2c, A3b, A5, A6, A7; P8a; M1, M3 | **In progress:** code, Books (P8a) and Firebase (A2c) done 2026-12-12; the laptop evening is next (see "Resume here") |
-| **Release 1.5: family cloud** (fast-tracked 2026-12-12) | The family's app on the internet: open a link or the Android app anywhere, progress kept; a showcase for other parents. Family only, not yet for other families | Mac home server now; Firebase sign-in (H1), Cloud Run (H2), move the kids (H3), devices (H4), CI/CD and backups (H5) | **In progress:** Mac home server live 2026-12-12; cloud targeted before the Grade 3 exam if possible, else during it |
+| **Release 1: MVP at home** | The app runs on the home computer for every device on the Wi-Fi, with real data, books moved by hand and parent tools | A2c, A3b, A5, A6, A7; P8a; M1 prep | **Done 2026-12-12** on the Windows laptop (real Firestore); M1, M3 and scheduled backups moved to Release 1.5 |
+| **Release 1.5: family cloud** | Open a link or the Android app anywhere with internet, progress kept; every push updates web and app together; a showcase for other parents. Family only | C1–C8 below (Firebase sign-in, Cloud Run, accounts, Books in the browser, devices, CD, roles, showcase) | **Next**, after the parent's review: C1 first; cloud live before the Grade 6 exam, ideally during the Grade 3 exam week |
 | **Release 2: learning beyond the book, next school year** | Spaced review, retry only wrong answers, portions from a photo, deep dives; move up a grade before about March 2027; grades and subjects set up by a parent | C (C1–C3, C4 rest, C5–C7); P9e; D (D1–D4); P3b; P8b; B5 | Planned |
 | **Release 3: other families** | Hosted, secure and observable; own books and own AI; billing; store apps | O; F; M2, M4 | Planned, gated |
 | Later | Play together | E | Unscheduled |
 
-### Release 1.5: family cloud (replanned 2026-12-12)
+### Release 1.5: family cloud (restructured 2026-12-12, evening)
 
-**Why:** the Windows laptop (8 GB) is too slow to host the app, and the Mac is only home in the evenings, while the kids are home from early afternoon. The Grade 3 exams start on 2026-12-14; Grade 6 around 2027-01-02. **Goal:** open a link (or the Android app) on any device with internet and keep all progress. Family only; it doubles as the showcase for other parents. The laptop becomes an editor for Antigravity (no Docker).
+**Why:** the family wants to open a link (or the Android app) anywhere with internet and keep every bit of progress, with nothing to start at home. It is also the first step to productizing: the same setup, with more controls, is what other families would use (Release 3).
+
+**Where we are (2026-12-12):** the Windows laptop is the live home host on real Firestore (`fun-learning-dev`). Harsha (Grade 3) and Tanishka (Grade 6) practise on their own logins there; their Mac progress was moved and handed to their logins (Family → **Give to login**). The laptop is slow (8 GB) and home-only. The Mac is for development only: its LAN address works, but it holds emulator data, so kids must not practise there (their progress wouldn't carry).
+
+**The key point:** the real family data already lives in the cloud (Firestore). Moving to the cloud means moving the **app** and the **sign-in**, not the data.
 
 | # | Step | Who | Time | Done when |
 |---|---|---|---|---|
-| H0 | **Mac home server** ✅ 2026-12-12 | Claude | done | `http://192.168.1.4:3000` from devices on the home Wi-Fi, existing logins and progress. Bridge until H3. Mac awake and on home Wi-Fi; reserve 192.168.1.4 in the router. |
-| H1 | **Sign-in that needs no server of ours:** Firebase Authentication (free) with username + password, behind `AUTH_PROVIDER=firebase`; the same sign-up (parent or student, family code). The Mac keeps Keycloak and the emulator for development. | Claude | ~1 day | Sign up, sign in, family code and practice work against the emulator with `AUTH_PROVIDER=firebase`; unit and smoke tests pass. |
-| H2 | **Cloud Run:** the project's billing turned on (Blaze, with a $5 budget alert; the free tiers cover a family), `gcloud` on the Mac. Claude deploys with `gcloud run deploy --source` (image in Artifact Registry, secrets in Secret Manager, region asia-south1), scaling to zero. | Parent 15 min, then Claude | ~½ day | An `https://…run.app` address opens the app from a phone on mobile data. |
-| H3 | **Move the kids:** each kid signs up on the cloud with the same name; both grades' banks imported from the Mac into the real Firestore; progress moved from the Mac (`progress:move`, exported fresh that day). | Parent 20 min + Claude | ~1 h | Sunny and Kiddo see their XP and history on the cloud. From then on the Mac is development only. |
-| H4 | **Devices:** the tablet and phones open the address and **Add to Home screen**; the Android app (Capacitor) built by CI with the address. | Parent | 20 min | Each kid finishes a round on the tablet and sees it on another device. |
-| H5 | **Safe updates and backups** (after the Grade 3 exam): GitHub Actions deploy on main after tests and the smoke test; a daily Firestore backup; Antigravity on the laptop edits and pushes, CI deploys. | Claude | ~1 day | A push updates the app without a manual step; a restore drill works. |
-| H6 | **Showcase:** the tour and a short "how it works" for other parents. Real use by other families stays Release 3 (privacy, billing, own books). | Claude | ~½ day | A link to share. |
+| C1 | **Sign-in with no server of ours:** Firebase Authentication with username + password (the username maps to a hidden address; no email for kids), behind `AUTH_PROVIDER=firebase`; Keycloak stays for the Mac and the laptop. **Same user ids:** each existing login is created in Firebase with the id it has today, so families, profiles and progress need no change. | Claude | ~1 day | Sign-up (parent or student, family code), sign-in, practice and the Family page work against the emulator with `AUTH_PROVIDER=firebase`; unit and smoke tests pass. |
+| C2 | **Cloud project ready:** billing on (Blaze) with a **$5 budget alert**; `gcloud` on the Mac. Claude sets up Cloud Run (asia-south1, scale to zero), Artifact Registry, Secret Manager, keyless GitHub deploys (Workload Identity Federation: no keys in the public repo) and Firestore's own daily backups (7 days kept). | Parent 15 min, then Claude | ~½ day | `https://…run.app` opens the app from a phone on mobile data. |
+| C3 | **Accounts and settings for the cloud:** one command on the laptop creates the Firebase logins from today's accounts (same usernames and ids; each person sets a new password once). AI features (photo upload, AI quizzes) are off in the cloud at first: practice, tests and mocks use the written banks and need no AI. Turning them on later needs a paid AI key (children's data is never sent to a free tier). | Parent 10 min + Claude | ~2 h | Harsha and Tanishka sign in on the cloud and see their XP and history. |
+| C4 | **Books in the browser:** Family → Books → **Add question folder** picks a dated folder from the computer (Chrome's folder picker; no zip) and imports it. The server needs no books folder, so this works in the cloud and for other parents. | Claude | ~½ day | A new Grade 3 folder imported from the parent's browser shows up in practice. |
+| C5 | **Devices:** the tablet and phones open the link and **Add to Home screen**; the Android app installs from a fixed download link (see C6). | Parent | 20 min | Each kid finishes a round on the tablet and sees it on the laptop browser. |
+| C6 | **Continuous delivery, web and app together:** a push to main runs CI (lint, types, unit tests, build), deploys a new Cloud Run revision with **no traffic**, runs the smoke test against it, then moves traffic (rollback = the previous revision, one command). Firestore rules and indexes deploy in the same run. The Android app opens the live site, so **every web deploy updates the app at once**; the APK is rebuilt automatically only when the app shell changes (`android/`, `capacitor.config.ts`, icons) and published as the GitHub release "Android app (latest)", installed over the old one. | Claude | ~1 day | A push reaches the phone with no manual step; a bad build never gets traffic. |
+| C7 | **Laptop and Mac roles:** the laptop stops hosting (Docker off) and becomes an editor (Antigravity: edit, `npm test`, push; CI decides what ships). The Mac stays development with emulators and Keycloak, plus question writing. | Parent 5 min | – | Nothing runs on the laptop; the kids use only the link. |
+| C8 | **Showcase and how-to:** user guide and Help for the cloud (sign in, install, Books upload), the tour and its video re-recorded, the architecture diagram refreshed, a short "how it works" for other parents. | Claude | ~½ day | A link to share and an up-to-date video. |
 
-**Costs:** Cloud Run, Artifact Registry and Secret Manager stay within free tiers at family scale; Firestore's free quotas apply on Blaze too. Expected under $1 a month; the budget alert says otherwise. Photos still aren't stored (Cloud Storage isn't needed).
+**Order and timing:** C1 → C2 → C3 is the critical path (about 2 days of Claude's time plus 25 minutes of the parent's). The laptop keeps working until C3, so the Grade 3 exam (from 2026-12-14) isn't at risk. C4 and C6 follow the same week; the Grade 6 exam (from about 2027-01-02) runs on the cloud.
 
-**Decided 2026-12-12:** Keycloak is not hosted (an always-on server and database, ~$15–30 a month); Firebase sign-in replaces it in the cloud. The laptop's attempted home-host setup (Release 1 steps 4–8) is paused; anything it wrote to the real Firestore is backed up and cleared in H3.
+**Costs:** Cloud Run, Artifact Registry and Secret Manager stay within free tiers at family scale; Firestore's free quotas apply on Blaze too; daily backups cost cents. Expected under $1 a month; the $5 alert catches surprises. Firebase Authentication is free up to 50,000 monthly users.
 
-### Resume here (Release 1 on the Windows laptop: paused 2026-12-12, see Release 1.5)
+**Decided 2026-12-12:** Keycloak isn't hosted in the cloud (an always-on server and database, about $15–30 a month); Firebase sign-in replaces it there, and the identity seam stays OIDC-ready for schools (Release 3). The laptop's home host stays live until C3.
 
-**Done on the Mac (2026-12-12):**
-- ✅ Release 1 code, plus P8a "Books" (dated question folders + Family → Books → Import). Commit 74edf11.
-- ✅ Firebase (A2c): Authentication turned on; rules and indexes deployed; checked end to end with the service account (sign-in tokens accepted, real Firestore reachable, 0 families so far).
-- ✅ Question folders in the family's Drive ("Lighthouse Curriculum"): `Grade 3 – 2026-12-12 075903` (65 chapters with questions), `Grade 6 – 2026-12-12 075903` (42).
-- ✅ Kids' Mac progress exported to `~/fl-progress.json` (Sunny 5 rounds, Kiddo 4; two test profiles are skipped on import). **The kids don't practise on the Mac from now on**, or export again before step 7.
+### Release 1: what happened (closed 2026-12-12)
 
-**Before leaving the Mac (the parent, ~5 min):**
-- [x] Push fun-learning (294bc94).
-- [ ] Fresh secrets bundle, in the VS Code terminal: `../cm-infra/bin/cm secrets export ~/cm-secrets-fun-learning.enc fun-learning`, then choose a passphrase.
-- [ ] Upload `~/cm-secrets-fun-learning.enc` and `~/fl-progress.json` to the private Drive folder. Download both on the laptop into `Downloads`. Delete them from Drive afterwards.
-
-**On the laptop:** follow **`docs/laptop-move.md`**, a copy-paste checklist that works with any AI assistant or none (code and secrets, firewall, books folder, settings, start, accounts, Import, progress move, backup, phones). Then:
-- [ ] **Android (M1):** in that checklist, step 9.
-- [ ] **Device switch (M3):** each kid finishes a round on one device and checks it on another; comments go under "Feedback to discuss".
-- [ ] **Close Release 1:** tour, architecture diagram, this section.
-
-After that the Mac is only for writing questions and Release 2. New questions: the skill on the Mac makes a dated folder → upload to Drive → download into the laptop's books folder → Family → Books → **Import**. The parent checks progress at `http://<IP>:3000` from any browser.
+Built on the Mac: Books (P8a), Firebase (A2c), safety net (A5), backups (A6), progress move (A7), Android prep (M1 prep). Brought up on the Windows laptop with real Firestore (A3b): accounts, Import, progress moved and handed to the kids' own logins (Family → Rename, Remove, **Give to login**; `npm run -s family:check -- --real` shows who opens which profile). Android (M1) and the device-switch test (M3) move to C5; scheduled backups to C2. The laptop checklist is `docs/laptop-move.md`.
 
 ### Release 1 plan (agreed 2026-12-07)
 
@@ -81,15 +72,13 @@ Work runs in two tracks. Track 1 is code that Claude builds and checks on the Ma
 
 **Risks to watch:** the laptop's Keycloak holds the kids' logins and isn't in Firestore, so `cm backup` must run before any laptop rebuild (item 7 starts that habit). Spark's free limit (50k reads a day) is far above two kids' use, but a backup reads everything, so run it daily, not hourly. Plain `http` on the LAN means no offline mode (Phases E and O).
 
-## Where things stand (2026-12-06)
+## Where things stand (2026-12-12)
 
-- **Built (Release 0):** kids' own accounts linked to a parent by family code (Phase B); practice from the student's own school books at three adaptive levels, tests from pasted portions with readiness, opt-in timed mock tests with fresh questions on every retry, and a history of every round and mock answer by answer (Phase P); the original MVP (upload and OCR, AI quizzes and flashcards via Ollama, revision hub, dark mode).
-- **Content:** Grade 3 has 1,950 questions across 65 chapters in 6 subjects; Grade 6 has 1,260 questions across 42 chapters in 7 subjects (Maths, English, Geography, Global Perspectives, Physics, Biology, History). Books with no text yet (Art, SEL, AI Literacy, Grade 6 Chemistry, Computing, French and a few chapters) are waiting on the school.
-- **Try-outs (2026-12-06):** the Grade 3 kid: right/wrong feedback, explanations, pages to re-read and 10-question rounds work well; asked for timed tests (P7, done). The Grade 6 kid: all good; asked for a history to review later, retries kept with new questions, several chapters from the portions and a choice of 10/20/30 questions (P9a–d, done; portions from a photo is P9e).
-- **Product tour and feedback** (`/demo`, `docs/demo.md`): a public walk-through with sample data and a feedback form. Each phase ends with an updated tour (see "How a phase ends" below). `/architecture` shows the high-level design and answers customers' usual questions.
-- **Test accounts (dev machines only, listed on `/help`):** parent `parent1@example.com`, Grade 3 kid `e2ekid1795917279`, Grade 6 kid `e2ekid21795917664`, all in one family. To be replaced by the family's real accounts on the home host.
-- **Where it runs:** the Mac (development, the Grade 3 kid's first try-out, local emulator). The Windows home host (real Firestore, phones on home Wi-Fi) is configured on paper (`docs/home-host.md`) but not brought up yet (A2c, A3b).
-- **Tests:** unit tests for the level logic and feedback validation (`npm test`); no end-to-end test yet (A5).
+- **Live:** the Windows laptop serves the family on home Wi-Fi with real Firestore. Harsha (Grade 3) and Tanishka (Grade 6) practise on their own logins with their earlier progress; the parent follows them on the Family page (rename, remove, give a profile to a login).
+- **Built (Releases 0 and 1):** kids' own accounts linked by family code; practice from their own school books at three adaptive levels; tests from portions with readiness, opt-in timed mocks with fresh questions per retry, and a full history; Books (dated question folders, Import, kids' pages kept with timestamps); backups (`cm backup`), progress move, health checks, a public tour with feedback, the original upload/OCR and AI quizzes.
+- **Content:** Grade 3 has 1,950 questions across 65 chapters in 6 subjects; Grade 6 has 1,260 across 42 chapters in 7 subjects. Books with no text yet (Art, SEL, AI Literacy, Grade 6 Chemistry, Computing, French) wait on the school.
+- **Delivery today:** CI on GitHub (lint, types, build, Docker image) on every push; the Mac redeploys itself on push to main (self-hosted runner) and runs the smoke test; the laptop updates by hand (`git pull && cm up fun-learning --no-deps --build`); the Android build is manual, because there is no stable HTTPS address for the app to open yet. Release 1.5 (C6) fixes all three.
+- **Limits:** home Wi-Fi only, plain HTTP (no offline mode), the laptop must be on, backups are manual, AI features need the Mac's Ollama.
 
 ## Architecture at a glance
 
@@ -130,6 +119,10 @@ Every phase finishes with the same three steps, so progress stays visible and fe
 | Timed tests (2026-12-06, from the first try-out) | **Timed mock tests, opt-in** (P7, done) | Off by default; the student or a parent adds one to a test. Practice stays the main way to prepare. Graded in the browser for family use; a server-graded version comes with hosting (Phase O). |
 | Architecture baseline (2026-12-06) | **One image, four deployment tiers; pluggable identity, AI, observability and content source** (`docs/solution-architecture.md`) | Growing to other families, regions and schools is configuration and operations work (Phase O, F), not a rewrite. Data residency is decided per regional stack. |
 | Observability (2026-12-06) | **Open standards, optional overlay** (`docker-compose.obs.yml`, OpenTelemetry later) | Uses the shared `observability-platform` on a host when it runs; a customer can point it at their own tools or leave it out. |
+| Hosting (2026-12-12) | **Family cloud on Cloud Run** (Release 1.5), not the laptop or the Mac | Open a link anywhere; the laptop (8 GB) is too slow and the Mac is home only in the evenings. Billing on with a $5 alert; expected under $1 a month. |
+| Sign-in in the cloud (2026-12-12) | **Firebase Authentication with usernames, same user ids as today**; Keycloak only on development and home hosts | No server or database of ours for sign-in; no data migration. Schools' own sign-in (OIDC) stays possible later. |
+| Phone app updates (2026-12-12) | **The app opens the live site**; the APK is rebuilt automatically only when its shell changes | Web and app update together on every deploy; the kids reinstall rarely. Store builds stay M4. |
+| Fixing kids' accounts (2026-12-12) | **Parent tools on the Family page** (rename, remove with the name typed back, give a profile to a login) | Mistakes at sign-up are fixed without scripts; `family:check` is the read-only diagnosis. |
 
 ## Phase A: Family-ready foundation (about 1 weekend)
 

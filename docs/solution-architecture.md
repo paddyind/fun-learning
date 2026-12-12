@@ -150,14 +150,14 @@ One image, four tiers. A customer picks a tier; nothing in the code changes.
 
 | | Tier 0: Family home | Tier 1: Hosted, one region | Tier 2: Multi-region | Tier 3: Dedicated |
 |---|---|---|---|---|
-| Who | One family (today) | Families signing up online | Families in several countries | A school, chain or district |
+| Who | One family (today: home host; next: the family cloud of Release 1.5, a Tier 1 stack used by one family, with Firebase sign-in instead of Keycloak and scale to zero) | Families signing up online | Families in several countries | A school, chain or district |
 | Where | Windows laptop on home Wi-Fi; Mac for development | One cloud region (e.g. Mumbai `asia-south1`) | One stack per region (India, EU, US); a family is pinned to one | The customer's own cloud project or region |
 | App | Docker Compose | Cloud Run (or any container platform), multi-zone, autoscaling | Same, per region | Same, isolated |
 | Identity | Keycloak + Postgres on the laptop | Keycloak cluster + managed Postgres (HA) | Per region | Keycloak federated to the school's Google or Microsoft sign-in |
 | Data | Firestore `fun-learning-dev` (free plan) | Firestore regional, PITR, daily backups | Firestore per region (location fixed at creation) | Dedicated Firestore; customer-managed keys option |
 | Edge | LAN HTTP | TLS, WAF, CDN, load balancer | + regional routing | Customer's domain, allow-lists |
 | Observability | Bundled stack (optional overlay) | Cloud-native or bundled; alerts on-call | Per region, global dashboards | Exported to the customer's stack (OTLP) |
-| Status | **Live** (dev), **Next** (home host) | Planned (F8, Phase O) | Planned | Planned |
+| Status | **Live** (dev on the Mac; home host on the Windows laptop since 2026-12-12) | **Next** for one family (Release 1.5); for other families Planned (F8, Phase O) | Planned | Planned |
 
 ```mermaid
 flowchart TB
@@ -319,19 +319,20 @@ Order-of-magnitude estimates in USD, December 2026; check current price calculat
 
 | Module | Standard seam | Options |
 |---|---|---|
-| Identity | OIDC | Keycloak (bundled), federated Google Workspace / Microsoft Entra, any OIDC provider |
+| Identity | OIDC, or Firebase Authentication (`AUTH_PROVIDER`) | Firebase Authentication with usernames (family cloud, no server to run), Keycloak (bundled), federated Google Workspace / Microsoft Entra, any OIDC provider |
 | AI | `lib/ai.ts` facade → gateway | Ollama (local), Gemini, Claude, OpenRouter; per-task model choice |
-| Content source | Content-pack contract (`curriculum-sources.md`) | School portal adapter, family's Drive (`drive.file`), upload, publisher feed |
+| Content source | Content-pack contract (`curriculum-sources.md`) | Dated question folders: moved by hand and imported on Family → Books (today), uploaded from the parent's browser (family cloud, C4); school portal adapter; publisher feed |
 | Observability | OpenTelemetry, Prometheus, stdout logs | Bundled stack, cloud-native, customer's APM |
 | Payments | Provider SDKs | Stripe (web), Apple and Google billing (apps) |
-| Phone apps | Capacitor WebView over the hosted URL | Android, iOS |
+| Phone apps | Capacitor WebView over the hosted URL | Android, iOS; web deploys update the app at once, the APK is rebuilt only when the shell changes |
+| Delivery | GitHub Actions | Self-hosted runner to a home host (today); Cloud Run revisions gated by the smoke test, keyless deploys (family cloud) |
 
 ## 17. Architecture decisions
 
 Recorded with date and consequence in `ROADMAP.md` → "Decisions". The ones that shape this design:
 
 1. Firestore on the free plan, no Cloud Storage (photos are discarded after OCR).
-2. Keycloak for identity, bridged to Firebase with custom tokens so rules can enforce membership.
+2. Keycloak for identity on home and development hosts, bridged to Firebase with custom tokens so rules can enforce membership; Firebase Authentication in the family cloud, keeping the same user ids (2026-12-12).
 3. Children sign up with a username and a family code; roles live in the database, not in Keycloak.
 4. Question banks are written once per chapter and checked; no AI during practice.
 5. Book content stays with the family (local folder or the family's synced Drive now, an in-app Drive connection later).
@@ -343,10 +344,10 @@ Recorded with date and consequence in `ROADMAP.md` → "Decisions". The ones tha
 
 | Risk / debt | Impact | Mitigation | Roadmap |
 |---|---|---|---|
-| Single home host | Family can't practise when the laptop is off | Tier 1 hosting | F8 |
-| Backups are manual (weekly `cm backup`) | Up to a week of loss | Scheduled job, then PITR at Tier 1 | O |
+| Single home host | Family can't practise when the laptop is off, or away from home | Family cloud on Cloud Run | Release 1.5 |
+| Backups are manual (weekly `cm backup`) | Up to a week of loss | Firestore daily scheduled backups with the family cloud, then PITR | Release 1.5 (C2), O |
 | Secrets in Docker build args | Leak via image history | Runtime-only env, secret manager | O4 |
-| The smoke test runs only on the Mac | A broken build could still reach the laptop if the Mac runner is off | Run it in hosted CI with Keycloak and the emulator | O |
+| The smoke test runs only on the Mac | A broken build could still reach the laptop if the Mac runner is off | Smoke test against each new Cloud Run revision before it gets traffic | Release 1.5 (C6) |
 | Content rights | Can't share banks across families | Permission from school or publisher before sharing | Phase F gate |
 | Answers readable by the family | Not suitable for proctored tests | Server-side grading for timed tests | Phase O |
 | AI provider terms | Children's data used for training on free tiers | Paid tiers only, gateway allow-list | F1 |

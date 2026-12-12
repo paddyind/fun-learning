@@ -73,6 +73,14 @@ docker compose --env-file .env.local up -d --build
 
 Same command the workflow runs — useful for testing local changes before committing.
 
+## Planned: continuous delivery to the family cloud (ROADMAP Release 1.5, C6)
+
+- **On push to main:** `ci.yml` (lint, types, unit tests, build, image) → build and push the image to Artifact Registry → deploy a Cloud Run revision with **no traffic** under a tag → run the smoke test against the tagged address → move all traffic to it. A failed smoke test leaves the old revision serving; rollback is `gcloud run services update-traffic --to-revisions=<previous>=100`.
+- **Same run:** deploy `firestore.rules` and `firestore.indexes.json`.
+- **Android:** `mobile-build.yml` also runs on main when the shell changes, with the cloud address, and publishes the APK as the release "Android app (latest)" (`docs/mobile.md`).
+- **No keys in GitHub:** the workflow signs in to Google Cloud with Workload Identity Federation, limited to this repo's main branch; the app's secrets live in Secret Manager, not in the image.
+- The Mac's self-hosted `deploy-local.yml` stays for development; the laptop stops hosting (C7).
+
 ## What's not set up
 
 - No deployment to any real hosting target (Vercel, Cloud Run, etc.) — "deployed to local Docker Desktop" was the explicit ask; a real deploy target is a separate decision.

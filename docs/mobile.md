@@ -34,6 +34,10 @@ npm run cap:open:ios        # open the iOS project in Xcode (must be installed �
 
 This machine currently has Xcode Command Line Tools but not full Xcode, and no Android SDK — `cap add` itself doesn't need those (it just copies template files), but actually building/running does. Install Android Studio and/or full Xcode locally before using `cap:open:*`.
 
+## Updates: web and app together (ROADMAP Release 1.5, C6)
+
+The app is a thin shell that opens the live site, so **every web deploy updates the app's screens at once**; nothing needs reinstalling. An APK is only needed when the shell itself changes (`android/`, `capacitor.config.ts`, icons, the address it opens). The build is manual today because the only addresses were home LAN IPs over plain HTTP, which change and work only at home. Once the family cloud has its fixed `https://…run.app` address (C2), the workflow runs automatically on pushes to main that touch the shell, with that address built in, and publishes the APK as the GitHub release "Android app (latest)": one link to install or update, over the old app. The manual run stays for other addresses.
+
 ## Triggering a manual mobile build in CI
 
 Actions tab → **Mobile build (manual)** → Run workflow → pick `android`, `ios`, or `both`, and provide a real `server_url` (not `localhost`). Downloads as a workflow artifact once it finishes.

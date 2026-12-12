@@ -168,4 +168,5 @@ If the update changed `firestore.rules` or `firestore.indexes.json`, also run `n
 | The IP changed after a restart | Reserve it in the router (step 0), then repeat steps 4 and 5 with the new IP. |
 | Errors mentioning `localhost:8080`, `firebase-emulator`, "emulator", or a 403 right after sign-in | `git pull` (fixed on 2026-12-12 in `lib/firebase-admin.ts`), check `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false` and no `COMPOSE_PROFILES` line in `.env.local`, then `cm up fun-learning --no-deps --build`. Don't edit `lib/firebase-admin.ts` on the laptop. |
 | The laptop is very slow | `cm stop llm-platform`; check Docker Desktop → Settings → Resources (give WSL about 5 GB); close other apps while setting up. |
+| A kid signs in but sees no progress, while the Family page shows it | The progress sits on a profile their login doesn't open. Family → that card → **Give to login** → pick the kid's login (the kid signs in once first). `npm run -s family:check -- --real` shows which login opens which profile. |
 | Kids' pages fail to save ("permission") | `APP_UID`/`APP_GID` in step 4, then `cm up fun-learning --build`. |
