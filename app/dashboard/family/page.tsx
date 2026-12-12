@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock, Library, ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock, Library, ChevronRight, Pencil, Trash2, KeyRound } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import { listQuizResults, type Profile, type QuizResult } from "@/lib/db";
 import Card from "@/components/ui/Card";
@@ -32,7 +32,33 @@ function summarize(results: QuizResult[]) {
   };
 }
 
-function KidCard({ profile, onOpen, onChanged }: { profile: Profile; onOpen: () => void; onChanged: () => Promise<void> }) {
+function KidCard({
+  profile,
+  others,
+  parentId,
+  onOpen,
+  onChanged,
+}: {
+  profile: Profile;
+  others: Profile[];
+  parentId: string;
+  onOpen: () => void;
+  onChanged: () => Promise<void>;
+}) {
+  const [giving, setGiving] = useState(false);
+  // Logins this profile can be given to: other kids' own accounts in the same grade.
+  const logins = others.filter((o) => o.owner_user_id !== parentId && o.grade === profile.grade);
+  const giveTo = (target: Profile) => {
+    if (
+      !window.confirm(
+        `Give ${profile.name}'s progress (${profile.xp_points} XP) to the login that now opens "${target.name}" (${target.xp_points} XP)?\n\n` +
+          `After this, that login opens ${profile.name} with all the progress. The empty "${target.name}" profile is deleted.`
+      )
+    )
+      return;
+    setGiving(false);
+    change("PATCH", { give_to: target.id });
+  };
   const [results, setResults] = useState<QuizResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -86,7 +112,9 @@ function KidCard({ profile, onOpen, onChanged }: { profile: Profile; onOpen: () 
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-heading text-xl font-bold text-foreground">{profile.name}</h3>
-          <p className="text-sm text-muted">{profile.grade}</p>
+          <p className="text-sm text-muted">
+            {profile.grade} · {profile.owner_user_id === parentId ? "added by you, no login of its own" : "has its own login"}
+          </p>
         </div>
         <div className="flex items-center gap-2 text-sm font-semibold">
           <span className="rounded-full bg-xp/10 px-3 py-1 text-xp dark:bg-xp/20">{profile.xp_points} XP</span>
@@ -163,6 +191,11 @@ function KidCard({ profile, onOpen, onChanged }: { profile: Profile; onOpen: () 
         Open {profile.name}&apos;s dashboard
       </Button>
       <div className="mt-3 flex justify-end gap-4 text-sm font-semibold">
+        {logins.length > 0 && (
+          <button onClick={() => setGiving((g) => !g)} disabled={busy} className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-brand disabled:opacity-50">
+            <KeyRound size={14} /> Give to login
+          </button>
+        )}
         <button onClick={rename} disabled={busy} className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-brand disabled:opacity-50">
           <Pencil size={14} /> Rename
         </button>
@@ -170,6 +203,18 @@ function KidCard({ profile, onOpen, onChanged }: { profile: Profile; onOpen: () 
           {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Remove
         </button>
       </div>
+      {giving && (
+        <div className="mt-2 rounded-2xl bg-surface-muted p-3 text-sm ring-1 ring-line">
+          <p className="text-muted">Which login should open {profile.name} from now on? The kid signs in once with it first.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {logins.map((o) => (
+              <Button key={o.id} variant="secondary" onClick={() => giveTo(o)}>
+                {o.name} ({o.xp_points} XP)
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
@@ -269,6 +314,8 @@ function GuardianView() {
             <KidCard
               key={p.id}
               profile={p}
+              others={kids.filter((o) => o.id !== p.id)}
+              parentId={appUser?.id ?? ""}
               onChanged={refresh}
               onOpen={() => {
                 selectProfile(p.id);

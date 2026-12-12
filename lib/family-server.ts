@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { FieldValue, type DocumentData, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, type DocumentData, type DocumentReference, type Firestore } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { DEFAULT_SUBJECTS } from "@/lib/subjects";
 import type { AppUser, Grade, UserRole } from "@/lib/db";
@@ -251,28 +251,79 @@ export async function renameKid(user: AppUser, profileId: string, rawName: strin
  * can sign up and join the family again later. The login itself (Keycloak)
  * stays. Pages saved on disk (Kids pages/) are kept.
  */
-export async function removeKid(user: AppUser, profileId: string): Promise<{ deleted: number }> {
+async function profileDocRefs(profileId: string) {
   const db = getAdminDb();
-  const { ref, data } = await guardianKid(user, profileId);
-  const refs = [ref];
+  const refs: DocumentReference[] = [];
   for (const c of PER_PROFILE) {
     const snap = await db.collection(c).where("profile_id", "==", profileId).get();
     refs.push(...snap.docs.map((d) => d.ref));
   }
-  const owner = data.owner_user_id as string | undefined;
-  if (owner && owner !== user.id) {
-    const others = await db.collection("profiles").where("owner_user_id", "==", owner).get();
-    const ownerUser = await getAppUser(owner);
-    if (ownerUser?.role === "learner" && others.docs.every((d) => d.id === profileId)) {
-      refs.push(db.collection("users").doc(owner));
-    }
-  }
-  // Profile last, so a half-finished removal still shows the kid to retry.
-  const ordered = [...refs.slice(1), ref];
-  for (let i = 0; i < ordered.length; i += 400) {
+  return refs;
+}
+
+/** The kid login's user record, if that login owns no profile but `exceptProfileId`. */
+async function orphanedLoginRef(owner: string | undefined, guardianId: string, exceptProfileId: string) {
+  if (!owner || owner === guardianId) return null;
+  const db = getAdminDb();
+  const others = await db.collection("profiles").where("owner_user_id", "==", owner).get();
+  const ownerUser = await getAppUser(owner);
+  return ownerUser?.role === "learner" && others.docs.every((d) => d.id === exceptProfileId)
+    ? db.collection("users").doc(owner)
+    : null;
+}
+
+async function deleteAll(refs: DocumentReference[]) {
+  const db = getAdminDb();
+  for (let i = 0; i < refs.length; i += 400) {
     const batch = db.batch();
-    for (const r of ordered.slice(i, i + 400)) batch.delete(r);
+    for (const r of refs.slice(i, i + 400)) batch.delete(r);
     await batch.commit();
   }
-  return { deleted: ordered.length };
+}
+
+export async function removeKid(user: AppUser, profileId: string): Promise<{ deleted: number }> {
+  const { ref, data } = await guardianKid(user, profileId);
+  const refs = await profileDocRefs(profileId);
+  const login = await orphanedLoginRef(data.owner_user_id, user.id, profileId);
+  if (login) refs.push(login);
+  // Profile last, so a half-finished removal still shows the kid to retry.
+  refs.push(ref);
+  await deleteAll(refs);
+  return { deleted: refs.length };
+}
+
+/**
+ * Give a kid's profile (with its progress) to another kid's own login: that
+ * login's new, empty profile is deleted and the login opens this one instead.
+ * For "progress is on Kiddo, but the kid signs in with their real login".
+ * Nothing is copied, so every quiz, chapter and test keeps its id.
+ */
+export async function handOverKid(user: AppUser, fromId: string, toId: string): Promise<void> {
+  if (fromId === toId) throw new FamilyError("Pick a different login.", 400);
+  const db = getAdminDb();
+  const from = await guardianKid(user, fromId);
+  const to = await guardianKid(user, toId);
+  const newOwner = to.data.owner_user_id as string;
+  if ((await getAppUser(newOwner))?.role !== "learner") throw new FamilyError("Pick a kid who signs in with their own login.", 400);
+  if (newOwner === from.data.owner_user_id) throw new FamilyError("That login already opens this profile.", 400);
+  if (from.data.grade !== to.data.grade) throw new FamilyError(`Grades differ (${from.data.grade} and ${to.data.grade}).`, 400);
+  for (const c of ["quiz_results", "chapter_progress"]) {
+    const used = await db.collection(c).where("profile_id", "==", toId).limit(1).get();
+    if (!used.empty) throw new FamilyError(`${to.data.name}'s login already has progress of its own. Remove that profile first, or ask for help.`, 409);
+  }
+  const family = await db.collection("families").doc(user.family_id!).get();
+  const guardians: string[] = family.data()?.guardian_user_ids ?? [];
+  const oldLogin = await orphanedLoginRef(from.data.owner_user_id, user.id, fromId);
+
+  // Hand over first: if the cleanup below fails, the kid can already practise.
+  await from.ref.update({
+    owner_user_id: newOwner,
+    member_user_ids: [newOwner, ...guardians.filter((g) => g !== newOwner)],
+    handed_over_from: from.data.owner_user_id ?? null,
+    handed_over_at: FieldValue.serverTimestamp(),
+  });
+  const refs = await profileDocRefs(toId);
+  if (oldLogin) refs.push(oldLogin);
+  refs.push(to.ref);
+  await deleteAll(refs);
 }
