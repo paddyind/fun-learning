@@ -15,24 +15,38 @@ Phases group the work; releases are what the family (and later others) get. MVP 
 | Release | What it means | Phases and items | Status |
 |---|---|---|---|
 | **Release 0: pilot on the Mac** | Both kids practise their own school books, add tests, take opt-in timed mocks and look back at every attempt, on the Mac | B; P (P1–P7, P9a–d); C4 in part; tour, architecture, health checks | **Done 2026-12-06** |
-| **Release 1: MVP at home** | The app runs on the home computer for every phone, tablet and laptop on the Wi-Fi, with real data, backups, books from Google Drive and an Android app | A2c, A3b, A5, A6, A7; P8a; M1, M3 | **In progress:** items 1–4 done 2026-12-07; resumed 2026-12-12 with Books (P8a) (see "Resume here") |
+| **Release 1: MVP at home** | The app runs on the home computer for every phone, tablet and laptop on the Wi-Fi, with real data, backups, books from Google Drive and an Android app | A2c, A3b, A5, A6, A7; P8a; M1, M3 | **In progress:** code, Books (P8a) and Firebase (A2c) done 2026-12-12; the laptop evening is next (see "Resume here") |
 | **Release 2: learning beyond the book, next school year** | Spaced review, retry only wrong answers, portions from a photo, deep dives; move up a grade before about March 2027; grades and subjects set up by a parent | C (C1–C3, C4 rest, C5–C7); P9e; D (D1–D4); P3b; P8b; B5 | Planned |
 | **Release 3: other families** | Hosted, secure and observable; own books and own AI; billing; store apps | O; F; M2, M4 | Planned, gated |
 | Later | Play together | E | Unscheduled |
 
-### Resume here (resumed 2026-12-12)
+### Resume here (on the Windows laptop, from 2026-12-12)
 
-Release 1's code is done and on main (items 1–4 below), and P8a was redesigned on 2026-12-12 (questions moved by hand as dated folders, imported from a parent Books page). The order now:
+**Done on the Mac (2026-12-12):**
+- ✅ Release 1 code, plus P8a "Books" (dated question folders + Family → Books → Import). Commit 74edf11.
+- ✅ Firebase (A2c): Authentication turned on; rules and indexes deployed; checked end to end with the service account (sign-in tokens accepted, real Firestore reachable, 0 families so far).
+- ✅ Question folders in the family's Drive ("Lighthouse Curriculum"): `Grade 3 – 2026-12-12 075903` (65 chapters with questions), `Grade 6 – 2026-12-12 075903` (42).
+- ✅ Kids' Mac progress exported to `~/fl-progress.json` (Sunny 5 rounds, Kiddo 4; two test profiles are skipped on import). **The kids don't practise on the Mac from now on**, or export again before step 7.
 
-1. **Questions folders (P8a):** ✅ built; `Grade 3 – 2026-12-12 075903` and `Grade 6 – 2026-12-12 075903` made in `~/Documents/Fun Learning Books` on the Mac. Upload both to the family's private Google Drive (drive.google.com → New → Folder upload).
-2. **Rebuild the Mac app** and look at Family → Books (everything "In the app").
-3. **Firebase (A2c, ~20 min, any machine):** "Help me with step 5 of the Release 1 plan." Claude walks through the Firebase console (turn on Authentication; download a service-account key) and `firebase login` (typed by you, in your own terminal), then deploys the rules and indexes.
-4. **The laptop evening (A3b + A7):** on the laptop, in WSL: "Bring up the home host" (`docs/home-host.md` top to bottom: download the two question folders from Drive into the books folder, then Family → Books → Import). Then on the Mac: `npm run -s progress:move -- --export ~/fl-progress.json`, copy the file across, and on the laptop the dry run then `--apply`. Finish with `cm backup`.
-5. **Android (M1, ~20 min):** GitHub → Actions → Mobile build (manual) with `http://<laptop IP>:3000`, then install the APK on the tablet and phone (`docs/mobile.md`).
-6. **Device switch (M3):** each kid finishes a round on one device and checks it on the others. Note their comments under "Feedback to discuss".
-7. **Close Release 1:** ask Claude to "close Release 1": tour edition and video, the architecture diagram (A2c, P8a, M1 to live), and this section.
+**Before leaving the Mac (the parent, ~5 min):**
+- [ ] Push fun-learning (Claude does it when asked).
+- [ ] Fresh secrets bundle, in the VS Code terminal: `../cm-infra/bin/cm secrets export ~/cm-secrets-fun-learning.enc fun-learning`, then choose a passphrase.
+- [ ] Upload `~/cm-secrets-fun-learning.enc` and `~/fl-progress.json` to the private Drive folder. Download both on the laptop into `Downloads`. Delete them from Drive afterwards.
 
-After that the Mac is the dev machine for Release 2: the parent checks the kids' progress at `http://<laptop IP>:3000` from any browser, writes banks on the Mac, and **Sync now** + **Import new banks** on the host brings them to the kids.
+**On the laptop** (open Ubuntu/WSL, start Claude Code in `~/dev/personal/fun-learning` and say: *"Resume Release 1 on the laptop from ROADMAP Resume here"*). Claude runs the commands; the parent does the clicks.
+1. **Code and secrets:** `git pull` in `cm-infra` and `fun-learning`; `cm secrets import /mnt/c/Users/<you>/Downloads/cm-secrets-fun-learning.enc` (passphrase). A file that differs lands as `.incoming`; Claude merges it.
+2. **Laptop address:** reserve the laptop's IP in the home router (e.g. `192.168.1.50`), Wi-Fi set to **Private** in Windows, firewall rule for ports 3000 and 3510 (`docs/home-host.md` §2).
+3. **Books folder:** make `C:\Users\<you>\Documents\Fun Learning Books`, then download the two `Grade … – 2026-12-12 075903` folders from Drive into it. If Windows gives a zip, extract it so the folder names stay as they are.
+4. **Settings** (Claude edits them): identity-platform `KC_PUBLIC_URL=http://<IP>:3510`; fun-learning `.env.local`: `NEXTAUTH_URL=http://<IP>:3000`, `KEYCLOAK_ISSUER=http://<IP>:3510/realms/fun-learning`, `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false`, `CURRICULUM_DIR` and `CONTENT_HOST_DIR=/mnt/c/Users/<you>/Documents/Fun Learning Books`, `CONTENT_MACHINE=home-laptop`, `APP_UID`/`APP_GID` from `id -u`/`id -g` (`docs/home-host.md` §3–4).
+5. **Start:** `cm up fun-learning --build`, `./scripts/configure-keycloak-realm.sh`, `./scripts/register-home-host.sh http://<IP>:3000`.
+6. **Accounts:** on the laptop open `http://<IP>:3000` → Create an account → **I'm a parent** (note the family code). Then each kid creates their own account with **the same names as on the Mac (Sunny, Kiddo)**, their grade and the family code.
+7. **Questions, then progress:** Family → **Books** → **Import** (both grades show "New"). Then `npm run -s progress:move -- --import /mnt/c/Users/<you>/Downloads/fl-progress.json --real` (dry run), check it, and run it again with `--apply`. Sign in as each kid: XP and My history are there.
+8. **Backup and tidy up:** `cm backup`; delete `fl-progress.json` and the `.enc` from Downloads.
+9. **Android (M1, ~20 min):** GitHub → Actions → Mobile build (manual) with `http://<IP>:3000`; install the APK on the tablet and phone (`docs/mobile.md`).
+10. **Device switch (M3):** each kid finishes a round on one device and checks it on another; their comments go under "Feedback to discuss".
+11. **Close Release 1:** ask Claude to "close Release 1" (tour, architecture diagram, this section).
+
+After that the Mac is only for writing questions and Release 2. New questions: the skill on the Mac makes a dated folder → upload to Drive → download into the laptop's books folder → Family → Books → **Import**. The parent checks progress at `http://<IP>:3000` from any browser.
 
 ### Release 1 plan (agreed 2026-12-07)
 
@@ -46,7 +60,7 @@ Work runs in two tracks. Track 1 is code that Claude builds and checks on the Ma
 | 2 | **A6. Firestore backup on Spark** ✅ | Claude | – | `npm run backup:firestore` dumps every collection to dated JSON with the Admin SDK (`--real` on the home host, the emulator otherwise), and `restore:firestore` loads it into an empty project. `cm backup fun-learning` runs it through a new `cmd` backup kind in cm-infra, so the dump lands in the same encrypted bundle as Keycloak. Round trip tested on the emulator. |
 | 3 | **A7. Carry the Mac progress over** (new; tool ✅, the move itself waits for item 7) | Claude, then parent | 2; on the laptop also 7 | `npm run progress:move` exports the family's profile fields (XP, streak, grade), `quiz_results`, `chapter_progress` and `assessments` from the Mac, and imports them on the laptop onto the profiles the kids create there, matched by kid username (the laptop's Keycloak issues new ids, so ids are remapped, never copied). Dry run first; refuses to run twice. |
 | 4 | **M1 prep** ✅ | Claude | – | `server.allowNavigation` includes the Keycloak host (`CAPACITOR_KEYCLOAK_HOST`), a fixed debug keystore in a repo secret so a newer APK installs over the old one, and the **Mobile build (manual)** run written up step by step in `docs/mobile.md`. |
-| 5 | **A2c. Real Firestore** | Parent (Claude guides) | – | Authentication initialised in the Firebase console, rules and indexes deployed (`firebase login` in the parent's own terminal), service-account values in the laptop's `.env.local`. About 20 minutes. |
+| 5 | **A2c. Real Firestore** ✅ 2026-12-12 | Parent (Claude guides) | – | Authentication initialised in the Firebase console, rules and indexes deployed (`firebase login` in the parent's own terminal), service-account values in the laptop's `.env.local`. About 20 minutes. |
 | 6 | **P8a. Books** (settled 2026-12-12) | Claude builds; parent moves folders | – | Dated question folders from `books:export` go Mac → family's Drive (browser) → laptop books folder; Family → Books → Import; kids' pages kept with timestamps; history on the page. |
 | 7 | **A3b. Bring up the laptop** | Parent at the laptop, Claude in WSL | 1–6 | `docs/home-host.md` end to end: reserved IP, firewall rule, env, `cm up fun-learning`, register script, Grade 3 and Grade 6 banks imported from Drive with `--real`, parent and both kids signed up and linked, A7 import, first `cm backup`. One evening. |
 | 8 | **M1. Android app** | Parent | 4, 7 | APK from the manual workflow installed on a phone and a tablet; Keycloak sign-in works inside the app. |
