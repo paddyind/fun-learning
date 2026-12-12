@@ -26,6 +26,7 @@ import { chaptersFor, checkBank, fail, gradeDirFor, list } from "./bank-lib.mjs"
 const { values: args } = parseArgs({
   options: {
     grade: { type: "string" },
+    folder: { type: "string" }, // a dated copy, e.g. "Grade 3 – 2026-12-12 0930" (Books, ROADMAP P8a)
     subjects: { type: "string" },
     chapters: { type: "string" },
     "family-code": { type: "string" },
@@ -34,7 +35,7 @@ const { values: args } = parseArgs({
   },
 });
 
-const gradeDir = gradeDirFor(args.grade);
+const gradeDir = gradeDirFor(args.folder ?? args.grade);
 const gradeNumber = Number(args.grade.match(/\d+/)?.[0]);
 if (!gradeNumber) fail(`can't read a grade number from "${args.grade}"`);
 

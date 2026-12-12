@@ -65,3 +65,6 @@ emulator-data/
 curriculum-data/
 _rag/
 _bank/
+
+# Placeholder mount when CONTENT_HOST_DIR is unset (docker-compose.yml)
+.content-unset/

@@ -115,35 +115,26 @@ Expect about 20–28 of the 30 questions to survive. A parent can open the JSON,
 }
 ```
 
-## Keeping the content pack in Google Drive
+## Books: moving questions between computers (ROADMAP P8a)
 
-The scripts read whatever folder `CURRICULUM_DIR` points at (default `~/Documents/Lighthouse Curriculum`), with the same `Grade N/` layout. To avoid copying between machines, keep that folder in the family's own Google Drive and let Google Drive for desktop sync it (ROADMAP P8a). The in-app "Connect Google Drive" is planned (P8b).
+The app reads **one plain folder on its own computer** (`CURRICULUM_DIR`). Nothing connects to a cloud account, and nothing needs setting up for one. Files move between computers **by hand, the way a parent moves any file**: the family's Google Drive in the browser, a USB stick, anything. Phones and tablets never deal with files; they only talk to the home computer.
 
-**On the Mac (where the books are downloaded and banks written):**
-1. Install Google Drive for desktop and sign in with the family's Google account.
-2. Move `~/Documents/Lighthouse Curriculum` into `My Drive`, then link the old path to it so the skills keep working unchanged:
-   ```bash
-   mv ~/Documents/"Lighthouse Curriculum" ~/Library/CloudStorage/GoogleDrive-<account>/"My Drive"/
-   ln -s ~/Library/CloudStorage/GoogleDrive-<account>/"My Drive"/"Lighthouse Curriculum" ~/Documents/"Lighthouse Curriculum"
-   ```
-3. In Drive for desktop, set the folder to **Available offline** (mirror), so the scripts never wait on a download.
+| On the Mac (where questions are written) | On the home computer (the kids' app) |
+|---|---|
+| `npm run -s books:export` (the question-bank skill does it after new banks) makes `~/Documents/Fun Learning Books/Grade 3 – 2026-12-12 093000/`: the chapter list and question banks, about 1 MB, no PDFs. | Download that folder from Google Drive and put it in the books folder (`CONTENT_HOST_DIR`). |
+| drive.google.com → the family's private folder → **New → Folder upload** → pick it. | Family → **Books** → **Import**. The newest dated folder of each grade is used. |
 
-**On the Windows home host:**
-1. Install Google Drive for desktop, sign in with the same account, and set the folder to **Available offline**. It appears as a drive letter, usually `G:`.
-2. WSL doesn't mount that virtual drive by itself. Mount it, then point the scripts at it in `fun-learning/.env.local`:
-   ```bash
-   sudo mkdir -p /mnt/g && sudo mount -t drvfs G: /mnt/g
-   # .env.local
-   CURRICULUM_DIR="/mnt/g/My Drive/Lighthouse Curriculum"
-   ```
-   To mount it at every start, add `G: /mnt/g drvfs defaults 0 0` to `/etc/fstab` in WSL.
-3. Then `bank:check` and `bank:import --real` as usual (`docs/home-host.md`).
+- **Dated names keep it traceable and safe:** a new folder never overwrites an old one, the app always takes the newest per grade, and an older folder can be put back if needed (Import all again). The Mac's full downloads (`Grade 3`, with PDFs, 1.2 GB) stay on the Mac.
+- **History:** every export and import is a line in `<books folder>/_app/log-<YYYY-MM>-<machine>.jsonl`, shown on the Books page; `_app/state-<machine>.json` remembers which folder each grade came from.
+- **Pages the kids add** are kept on the home computer as `Kids pages/<kid>/<YYYY-MM-DD HHMMSS> - <subject> - <title>.md` with the photo. To make questions from them, upload the `Kids pages` folder to Drive and download it on the Mac.
+- **Terminal:** `npm run -s books:export [-- --grade "Grade 3"]` (Mac), `npm run -s books:import [-- --all]` (home computer).
+- **Settings** (`.env.local`, see `.env.example`): `CURRICULUM_DIR` and `CONTENT_HOST_DIR` (the books folder's absolute path), `CONTENT_MACHINE` (`mac`, `home-laptop`), on WSL `APP_UID`/`APP_GID`. On the Windows laptop a good books folder is `C:\Users\<you>\Documents\Fun Learning Books` (WSL: `/mnt/c/Users/<you>/Documents/Fun Learning Books`), easy to reach from Windows' Downloads.
 
-Keep the folder private: don't share it with anyone outside the family. The books are copyrighted and for your own children's study.
+Later, for families with many updates, an automatic way is planned (ROADMAP P8b); the manual way stays the default because it needs no account or setup.
 
 ## Privacy rules
 
-- School books are copyrighted and for the family's personal study only. PDFs, page text, chunks and banks stay in `CURRICULUM_DIR` on the parent's machine (or the family's own private Google Drive folder, synced to it) and are never committed. `.gitignore` also blocks `_rag/`, `_bank/` and `curriculum-data/` in case someone copies a pack into the repo by mistake.
+- School books are copyrighted and for the family's personal study only. PDFs, page text, chunks, banks and the kids' added pages stay in `CURRICULUM_DIR` on the family's machines and in the family's own private Google Drive folder when the parent moves question folders through it, and are never committed or shared. `.gitignore` also blocks `_rag/`, `_bank/` and `curriculum-data/` in case someone copies a pack into the repo by mistake.
 - Portal sign-in sessions stay in the adapter's own private folder (`~/.lighthouse-curriculum/`, mode 700). Neither the app nor this repo reads them.
 - In the app, bank questions are stored per family (`curriculum_chapters` / `curriculum_banks`, readable only by that family), never in a collection shared with other families.
 - Building banks sends chapter text to Google's Gemini API. On the free tier Google may use what you send to improve its products, so prefer a paid-tier key (the cost for a whole grade is cents).

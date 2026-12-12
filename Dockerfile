@@ -69,6 +69,11 @@ ENV NODE_ENV=production \
 RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 
+# Books (ROADMAP P8a): the importer behind the parent's Import button. Node built-ins and firebase-admin only, which
+# the standalone output already carries.
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/content ./scripts/content
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/curriculum ./scripts/curriculum
+
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static

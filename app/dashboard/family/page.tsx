@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock } from "lucide-react";
+import Link from "next/link";
+import { Copy, Check, RefreshCw, HeartHandshake, Loader2, Flame, Trophy, Target, CalendarClock, Library, ChevronRight } from "lucide-react";
 import { useActiveProfile } from "@/lib/useActiveProfile";
 import { listQuizResults, type Profile, type QuizResult } from "@/lib/db";
 import Card from "@/components/ui/Card";
@@ -200,6 +201,19 @@ function GuardianView() {
           <p className="mt-2 text-sm text-muted">No family found for {appUser?.display_name || "this account"}.</p>
         )}
       </Card>
+
+      <Link href="/dashboard/family/books" className="mt-6 block">
+        <Card className="flex items-center justify-between gap-3 transition hover:ring-brand">
+          <span className="flex items-center gap-3">
+            <Library className="text-brand" size={26} />
+            <span>
+              <span className="block font-heading text-lg font-bold text-foreground">Books</span>
+              <span className="block text-sm text-muted">Grades and subjects in the app, new questions to import, pages the kids added</span>
+            </span>
+          </span>
+          <ChevronRight className="text-muted" size={22} />
+        </Card>
+      </Link>
 
       <h2 className="mt-8 font-heading text-xl font-bold text-foreground">Progress</h2>
       {kids.length === 0 ? (

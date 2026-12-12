@@ -98,7 +98,7 @@ If `firestore.rules` changed, also redeploy them (step 1.2).
 
 The question banks are written on the Mac and checked against the Mac's emulator first. To put them in the family's real Firestore:
 
-1. **Get the books folder.** It's personal and kept outside git, so `git pull` doesn't bring it. **Easiest: Google Drive.** Keep the folder in the family's Google Drive and set `CURRICULUM_DIR` to the synced copy (`docs/curriculum-sources.md` → "Keeping the content pack in Google Drive"); nothing to copy after that. **Or copy it.** Copy `~/Documents/Lighthouse Curriculum/<Grade N>/` from the Mac to the same path in WSL (`~/Documents/Lighthouse Curriculum/<Grade N>/`), by USB stick or a private cloud folder. The import needs `index.json` and `_bank/`; bring `_rag/` and the PDFs too if you want to rebuild banks on the laptop. To keep it elsewhere, set `CURRICULUM_DIR` to the folder that holds the grade folders.
+1. **Get the questions** (`docs/curriculum-sources.md` → "Books"): make the books folder `C:\Users\<you>\Documents\Fun Learning Books`, and in `.env.local` set `CURRICULUM_DIR` and `CONTENT_HOST_DIR` to `/mnt/c/Users/<you>/Documents/Fun Learning Books`, `CONTENT_MACHINE=home-laptop`, `APP_UID`/`APP_GID` (`id -u`, `id -g`). Download the newest `Grade 3 – …` and `Grade 6 – …` folders from the family's Google Drive into it (unzip if Windows downloads a zip). Rebuild, sign in as the parent, Family → **Books** → **Import**. Steps 2–3 below are the terminal way.
 2. **Once:** run `npm ci` in `fun-learning` in WSL, so the scripts can run outside Docker.
 3. **Check, then import:**
    ```bash
@@ -112,7 +112,7 @@ The question banks are written on the Mac and checked against the Mac's emulator
    The import uses the `FIREBASE_ADMIN_*` account from `.env.local` and finds the family by itself when there's only one. Otherwise add `--family-code <code>` (the code on the parent's Family page on this host, not the Mac's).
 4. In the app, each family member now sees the chapters under **My school books**. The Android app (ROADMAP Phase M) opens this same home host, so it shows the same chapters and progress with nothing extra to load.
 
-Re-running replaces what's there, so repeat step 3 whenever new or corrected banks arrive from the Mac. `--real` only works on this machine: on the Mac (emulator) the script refuses it.
+Re-running replaces what's there. **After this first time, new questions come in from the app:** put the new dated folder in the books folder, then Family → Books → **Import** (or `npm run -s books:import` here). `--real` only works on this machine: on the Mac (emulator) the script refuses it.
 
 ## Bringing the kids' Mac progress over (once, ROADMAP A7)
 

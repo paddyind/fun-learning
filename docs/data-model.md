@@ -65,7 +65,7 @@ Seeded automatically when a profile is created, from `lib/subjects.ts`'s grade-s
 }
 ```
 
-Written server-side (`app/api/ocr/route.ts`, admin SDK) immediately after a successful Gemini extraction — never written client-side.
+Written server-side (`app/api/ocr/route.ts`, admin SDK) immediately after a successful Gemini extraction — never written client-side. On a computer with a books folder, the same route also keeps the photo and text as `Kids pages/<kid>/<YYYY-MM-DD HHMMSS> - <subject> - <title>.md` (front matter carries `study_material_id`), outside Firestore (`lib/books.ts`, `docs/curriculum-sources.md` → "Books").
 
 ### `quiz_results`
 

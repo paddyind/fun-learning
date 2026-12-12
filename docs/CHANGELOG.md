@@ -2,6 +2,21 @@
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update this file alongside any non-trivial change — it's the fast way to answer "when did X happen and why."
 
+
+## 2026-12-12 (Books: question folders and the parent Books page, ROADMAP P8a)
+
+### Added
+- **Family → Books** (`/dashboard/family/books`, `/api/content`, parents only): the grades and subjects in this computer's books folder with how many chapters have questions, which grades have new questions, **Import** and Import all again, where the books folder is, the kids' added pages, and a history of exports and imports.
+- `npm run books:export` (Mac): a dated folder per grade, `Grade 3 – <YYYY-MM-DD HHMMSS>` in `~/Documents/Fun Learning Books`, with the chapter list and checked question banks (~1 MB, no PDFs), to move by hand through the family's Google Drive. `npm run books:import` (`scripts/content/import-new.mjs`): imports the newest folder per grade not yet imported. Logs and state in `<books folder>/_app/`. `import-bank.mjs --folder`. 4 unit tests (`tests/content-pack.test.mjs`).
+- Pages a kid uploads are also kept on the home computer as `Kids pages/<kid>/<YYYY-MM-DD HHMMSS> - <subject> - <title>.md` plus the photo.
+- ROADMAP D4: grades and subjects set up by a parent from the books folder (Release 2).
+
+### Changed
+- P8a settled after trying Google Drive for desktop, rclone and an in-app "Connect Google Drive": each needed more setup than a parent should face (a work-Mac app, a rate-limited shared sign-in, a Google Cloud project). No cloud account or setup in the app; files move by hand. "Resume here" re-ordered.
+- Container: the content scripts in the image; the books folder mounted at `/content` (`CONTENT_HOST_DIR`, `APP_UID`/`APP_GID`).
+- `bank-lib.mjs`: `contentRoot()`.
+- Personal skills (outside git): `lighthouse-curriculum` writes to `CURRICULUM_DIR`; `fun-learning-question-bank` runs `books:export` after importing.
+
 ## 2026-12-07 (Release 1: Claude's part)
 
 ### Added

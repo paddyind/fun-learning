@@ -10,6 +10,8 @@
     "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/*.test.mjs",
     "bank:check": "node --env-file-if-exists=.env.local scripts/curriculum/build-bank.mjs --check",
     "bank:import": "node --env-file-if-exists=.env.local scripts/curriculum/import-bank.mjs",
+    "books:export": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/export.mjs",
+    "books:import": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/import-new.mjs",
     "cap:add:ios": "cap add ios",
     "cap:add:android": "cap add android",
     "cap:sync": "cap sync",

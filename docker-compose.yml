@@ -45,6 +45,17 @@ services:
       # the web container. Only actually used when
       # NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true.
       FIRESTORE_EMULATOR_HOST: firebase-emulator:8080
+      # Books (ROADMAP P8a, docs/curriculum-sources.md): this computer's
+      # books folder, mounted at /content. The parent page imports the newest
+      # question folders found there and keeps the pages the kids add.
+      # CONTENT_HOST_DIR is its absolute path on the host; unset, an empty
+      # folder is mounted and the page says there's nothing yet.
+      CURRICULUM_DIR: /content
+    volumes:
+      - ${CONTENT_HOST_DIR:-./.content-unset}:/content
+    # The host user's ids on Linux/WSL (e.g. 1000:1000), so files written into
+    # the pack belong to them; Docker Desktop on the Mac maps ownership itself.
+    user: "${APP_UID:-1001}:${APP_GID:-1001}"
     ports:
       - "3000:3000"
     depends_on:

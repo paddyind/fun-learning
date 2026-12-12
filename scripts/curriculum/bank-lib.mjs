@@ -24,16 +24,22 @@ export function fail(msg) {
 export const list = (s) => (s ? s.split(",").map((x) => x.trim()).filter(Boolean) : null);
 const expandHome = (p) => (p.startsWith("~") ? join(homedir(), p.slice(1)) : p);
 
-/** The grade's content-pack folder, refusing anything inside this git repo. */
-export function gradeDirFor(grade) {
-  if (!grade) fail('--grade is required, e.g. --grade "Grade 3"');
-  const root = expandHome(process.env.CURRICULUM_DIR || "~/Documents/Lighthouse Curriculum");
-  const gradeDir = resolve(root, grade);
-  if (!existsSync(join(gradeDir, "index.json"))) fail(`no index.json in ${gradeDir}`);
+/** The content pack's top folder (CURRICULUM_DIR), refusing anything inside this git repo. */
+export function contentRoot() {
+  const root = resolve(expandHome(process.env.CURRICULUM_DIR || "~/Documents/Lighthouse Curriculum"));
+  if (!existsSync(root)) fail(`CURRICULUM_DIR ${root} doesn't exist`);
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-  if ((realpathSync(gradeDir) + sep).startsWith(realpathSync(repoRoot) + sep)) {
+  if ((realpathSync(root) + sep).startsWith(realpathSync(repoRoot) + sep)) {
     fail("CURRICULUM_DIR is inside the fun-learning repo. Keep book data outside git.");
   }
+  return root;
+}
+
+/** The grade's content-pack folder. */
+export function gradeDirFor(grade) {
+  if (!grade) fail('--grade is required, e.g. --grade "Grade 3"');
+  const gradeDir = resolve(contentRoot(), grade);
+  if (!existsSync(join(gradeDir, "index.json"))) fail(`no index.json in ${gradeDir}`);
   return gradeDir;
 }
 

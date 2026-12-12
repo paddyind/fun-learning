@@ -5,11 +5,15 @@ import { authOptions } from "@/lib/auth";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { canAccessProfile } from "@/lib/profileAccess";
 import { extractStudyMaterial } from "@/lib/ai";
+import { saveKidPage } from "@/lib/books";
 import type { Grade } from "@/lib/db";
 
-// Photos are sent here directly as multipart form data and never stored:
-// only the extracted text is kept (study_materials.extracted_text). That
-// keeps the app on Firebase's free Spark plan — Cloud Storage needs Blaze.
+// Photos are sent here directly as multipart form data and never go to
+// Firebase: only the extracted text is kept (study_materials.extracted_text),
+// which keeps the app on the free Spark plan (Cloud Storage needs Blaze).
+// On a computer with a books folder, the photo and text are also kept there
+// as "Kids pages/<kid>/<date time> - <subject> - <title>" (lib/books.ts,
+// ROADMAP P8a), for the parent to make questions from later.
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 function field(form: FormData, name: string): string {
@@ -53,7 +57,8 @@ export async function POST(request: Request) {
   const subjectName = (subjectSnap.data()?.name as string) ?? "General";
 
   const mimeType = image.type;
-  const base64Image = Buffer.from(await image.arrayBuffer()).toString("base64");
+  const imageBytes = Buffer.from(await image.arrayBuffer());
+  const base64Image = imageBytes.toString("base64");
 
   const extractedText = await extractStudyMaterial({ base64Image, mimeType, grade, subjectName });
 
@@ -64,6 +69,18 @@ export async function POST(request: Request) {
     volume_tag,
     extracted_text: extractedText,
     created_at: FieldValue.serverTimestamp(),
+  });
+
+  saveKidPage({
+    grade,
+    kidName: (profileSnap.data()?.name as string) ?? "kid",
+    subjectName,
+    title,
+    volumeTag: volume_tag,
+    extractedText,
+    image: imageBytes,
+    mimeType,
+    studyMaterialId: docRef.id,
   });
 
   return NextResponse.json({ study_material_id: docRef.id, extracted_text: extractedText });
