@@ -30,11 +30,12 @@ If you open a new terminal later, run this block again.
 ## 1. Get the code and the secrets
 
 ```bash
-git -C cm-infra pull && git -C fun-learning pull && git -C identity-platform pull
+git -C cm-infra pull          # first, so cm itself is current
+cm pull                       # every project repo: fun-learning, identity-platform, observability-platform, …
 cm secrets import "/mnt/c/Users/$WINUSER/Downloads/cm-secrets-fun-learning.enc"     # asks for the passphrase
 ```
 
-- `git pull` should end with `Fast-forward` or `Already up to date`. In fun-learning, `git log --oneline -1` shows `294bc94` or newer.
+- Each repo should report updated or already up to date. Check: `git -C fun-learning log --oneline -1` shows `153b6ae` or newer, `git -C identity-platform log --oneline -1` shows `c001326` or newer (Grade 3/6 sign-up), `git -C cm-infra log --oneline -1` shows `8e534da` or newer (backup). If `cm pull` skips a repo because it has local changes, run `git -C <repo> status` and keep or discard them before pulling.
 - If `cm secrets import` says a file differs and saved `….incoming`: keep the existing file, and copy the `FIREBASE_ADMIN_*`, `NEXT_PUBLIC_FIREBASE_*` and `NEXTAUTH_SECRET` lines from `fun-learning/.env.local.incoming` into `fun-learning/.env.local`, then delete the `.incoming` file.
 - If `cm` isn't found: `cm-infra/bootstrap/setup.sh && exec bash` (see `cm-infra/WINDOWS-SETUP.md`).
 
