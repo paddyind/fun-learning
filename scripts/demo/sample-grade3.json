@@ -1,0 +1,76 @@
+[
+  {
+    "version": 1,
+    "grade": "Grade 3",
+    "subject": "Mathematics",
+    "chapter": "Adding and Subtracting",
+    "title": "Adding and Subtracting (sample)",
+    "content_id": 900001,
+    "source_hash": "demo-sample-1",
+    "model": "sample (written for the demo)",
+    "reviewed": true,
+    "summary": "Adding and taking away numbers up to 1000, with and without carrying, and simple word problems.",
+    "skills": [
+      { "id": "s1", "name": "Adding three-digit numbers", "pages": [] },
+      { "id": "s2", "name": "Subtracting three-digit numbers", "pages": [] },
+      { "id": "s3", "name": "Word problems", "pages": [] }
+    ],
+    "questions": [
+      { "id": "900001-1", "skill_id": "s1", "level": 1, "type": "mcq", "question": "What is 24 + 15?", "options": ["39", "49", "38", "29"], "correctAnswer": "39", "explanation": "Add the ones: 4 + 5 = 9. Add the tens: 2 + 1 = 3. So 39." },
+      { "id": "900001-2", "skill_id": "s2", "level": 1, "type": "mcq", "question": "What is 58 - 23?", "options": ["35", "25", "45", "31"], "correctAnswer": "35", "explanation": "Ones: 8 - 3 = 5. Tens: 5 - 2 = 3. So 35." },
+      { "id": "900001-3", "skill_id": "s1", "level": 2, "type": "mcq", "question": "What is 367 + 245?", "options": ["612", "602", "512", "622"], "correctAnswer": "612", "explanation": "7 + 5 = 12, write 2 carry 1. 6 + 4 + 1 = 11, write 1 carry 1. 3 + 2 + 1 = 6. So 612." },
+      { "id": "900001-4", "skill_id": "s2", "level": 2, "type": "mcq", "question": "What is 500 - 128?", "options": ["372", "382", "428", "472"], "correctAnswer": "372", "explanation": "Borrow from the hundreds: 500 - 100 = 400, 400 - 28 = 372." },
+      { "id": "900001-5", "skill_id": "s3", "level": 2, "type": "short_answer", "question": "Riya has 145 stickers. Her friend gives her 38 more. How many stickers does she have now?", "options": [], "correctAnswer": "183", "acceptableKeywords": ["183"], "explanation": "Giving more means adding: 145 + 38 = 183." },
+      { "id": "900001-6", "skill_id": "s3", "level": 3, "type": "short_answer", "question": "A bus had 240 people. At the first stop 65 got off and 30 got on. How many people are on the bus now?", "options": [], "correctAnswer": "205", "acceptableKeywords": ["205"], "explanation": "240 - 65 = 175, then 175 + 30 = 205." },
+      { "id": "900001-7", "skill_id": "s1", "level": 3, "type": "mcq", "question": "Which two numbers add up to 1000?", "options": ["625 and 375", "625 and 485", "550 and 550", "720 and 380"], "correctAnswer": "625 and 375", "explanation": "625 + 375: 5 + 5 = 10, 2 + 7 + 1 = 10, 6 + 3 + 1 = 10. So 1000." }
+    ]
+  },
+  {
+    "version": 1,
+    "grade": "Grade 3",
+    "subject": "Science",
+    "chapter": "Plants Around Us",
+    "title": "Plants Around Us (sample)",
+    "content_id": 900002,
+    "source_hash": "demo-sample-2",
+    "model": "sample (written for the demo)",
+    "reviewed": true,
+    "summary": "The parts of a plant, what each part does, and what plants need to grow.",
+    "skills": [
+      { "id": "s1", "name": "Parts of a plant", "pages": [] },
+      { "id": "s2", "name": "What plants need", "pages": [] }
+    ],
+    "questions": [
+      { "id": "900002-1", "skill_id": "s1", "level": 1, "type": "mcq", "question": "Which part of a plant takes in water from the soil?", "options": ["Roots", "Leaves", "Flowers", "Fruit"], "correctAnswer": "Roots", "explanation": "Roots grow into the soil and drink up water for the whole plant." },
+      { "id": "900002-2", "skill_id": "s1", "level": 1, "type": "mcq", "question": "Which part of a plant makes food using sunlight?", "options": ["Leaves", "Roots", "Seeds", "Bark"], "correctAnswer": "Leaves", "explanation": "Green leaves use sunlight, air and water to make the plant's food." },
+      { "id": "900002-3", "skill_id": "s2", "level": 2, "type": "mcq", "question": "A plant is kept in a dark cupboard for two weeks. What will most likely happen?", "options": ["It turns pale and weak", "It grows faster", "It grows more flowers", "Nothing changes"], "correctAnswer": "It turns pale and weak", "explanation": "Without sunlight the leaves can't make food, so the plant gets weak." },
+      { "id": "900002-4", "skill_id": "s1", "level": 2, "type": "short_answer", "question": "Which part of the plant carries water from the roots up to the leaves?", "options": [], "correctAnswer": "The stem", "acceptableKeywords": ["stem"], "explanation": "The stem works like a straw, carrying water up to the leaves." },
+      { "id": "900002-5", "skill_id": "s2", "level": 3, "type": "mcq", "question": "Two seeds get the same water and soil. One is near a sunny window, one is in a shady corner. Which grows better?", "options": ["The one near the window", "The one in the corner", "Both the same", "Neither grows"], "correctAnswer": "The one near the window", "explanation": "Plants need sunlight to make food, so the sunny one grows better." },
+      { "id": "900002-6", "skill_id": "s2", "level": 3, "type": "short_answer", "question": "Name two things a plant needs to grow, other than soil.", "options": [], "correctAnswer": "Water and sunlight", "acceptableKeywords": ["water", "sunlight", "sun", "light", "air"], "explanation": "Plants need water, sunlight and air." }
+    ]
+  },
+  {
+    "version": 1,
+    "grade": "Grade 3",
+    "subject": "English",
+    "chapter": "Nouns and Verbs",
+    "title": "Nouns and Verbs (sample)",
+    "content_id": 900003,
+    "source_hash": "demo-sample-3",
+    "model": "sample (written for the demo)",
+    "reviewed": true,
+    "summary": "Naming words (nouns) and action words (verbs), and finding them in a sentence.",
+    "skills": [
+      { "id": "s1", "name": "Finding nouns", "pages": [] },
+      { "id": "s2", "name": "Finding verbs", "pages": [] }
+    ],
+    "questions": [
+      { "id": "900003-1", "skill_id": "s1", "level": 1, "type": "mcq", "question": "Which word is a noun?", "options": ["Apple", "Run", "Quickly", "Happy"], "correctAnswer": "Apple", "explanation": "A noun names a person, place, animal or thing. An apple is a thing." },
+      { "id": "900003-2", "skill_id": "s2", "level": 1, "type": "mcq", "question": "Which word is a verb?", "options": ["Jump", "Table", "Green", "Garden"], "correctAnswer": "Jump", "explanation": "A verb is an action word. You can jump!" },
+      { "id": "900003-3", "skill_id": "s2", "level": 2, "type": "mcq", "question": "Find the verb: \"The cat sleeps on the mat.\"", "options": ["sleeps", "cat", "mat", "the"], "correctAnswer": "sleeps", "explanation": "Sleeps is what the cat does, so it is the verb." },
+      { "id": "900003-4", "skill_id": "s1", "level": 2, "type": "short_answer", "question": "Find the noun that names a place: \"Meena went to the market.\"", "options": [], "correctAnswer": "market", "acceptableKeywords": ["market"], "explanation": "Market is a place, so it is a noun. Meena is a noun too, but she is a person." },
+      { "id": "900003-5", "skill_id": "s1", "level": 3, "type": "mcq", "question": "How many nouns are in this sentence: \"The boy kicked the ball into the net.\"", "options": ["3", "1", "2", "4"], "correctAnswer": "3", "explanation": "Boy, ball and net are all nouns. So there are 3." },
+      { "id": "900003-6", "skill_id": "s2", "level": 3, "type": "short_answer", "question": "Write the action word in: \"Birds fly high in the sky.\"", "options": [], "correctAnswer": "fly", "acceptableKeywords": ["fly"], "explanation": "Fly is what the birds do, so it is the verb." }
+    ]
+  }
+]

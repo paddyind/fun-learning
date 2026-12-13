@@ -2,7 +2,30 @@
 
 Where Fun Learning goes from the current MVP. `CHANGELOG.md` records what is done; this file records what comes next and in what order. When an item ships, move it to the changelog and tick it off here.
 
-_Last reviewed: 2026-12-13 (Release 1.5 decided: Vercel free plan with Firebase sign-in everywhere; V1 done)._
+_Last reviewed: 2026-12-13 (Release 1.5: V1–V3 done, family live on Vercel; **paused**, see "Resume here")._
+
+## Resume here (paused 2026-12-13)
+
+**State when paused**
+
+- **Family site live:** https://fun-learning-khaki.vercel.app (Vercel Hobby, no card; real Firestore `fun-learning-dev`; `AI_PROVIDER=none`). A push to `main` deploys it straight away; CI runs alongside but doesn't gate it yet (V7).
+- **Accounts (real data):** parent `padmanaban`, kids `harsha` (Grade 3) and `tanishka` (Grade 6), all with their earlier progress. Check with `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false npm run -s accounts -- --real` (read-only).
+- **Demo family** for anyone to try: `demo_parent` / `demo12345` and `demo_kid` / `demo12345` (Grade 3, three sample chapters written for the demo, no school content; its own family, so it can't see ours). Rebuild or refresh with `npm run -s demo:family` (Mac emulator) or `-- --real --url <site>`.
+- **Android:** an APK built by **Mobile build (manual)** with the Vercel address (run 2026-12-13); install from the run's artifact (`docs/mobile.md`). It's a window onto the website, so web updates reach it without a rebuild.
+- **Windows laptop:** still the older Keycloak version on the same real data, for Grade 3 exam prep. Don't rebuild it until V5 (`AGENTS.md`).
+- **Mac:** dev only, emulators, its own test accounts (`/help` lists them). Never pointed at real data except the `--real` scripts, run with the parent's OK.
+- **Kept local, not pushed:** identity-platform `6378cc8` (fun-learning realm removed) and cm-infra `3e3fb40` (stack.conf without Keycloak). Push them at V5.
+
+**Next, in order:** V4 (install the APK and home-screen icons, device-switch test) → V5 (laptop moves over, after the exam) → V7 (CI gates Vercel, weekly backup) → V6 → V10 (Cloud Run for the parent only) → V8 → V9. Release 3 (other parents, product) only after V10 and Phase O.
+
+**How changes reach the kids (today and after V7)**
+
+1. Build and test on the Mac (Docker, emulators, test accounts; `npm test`, `npm run -s test:smoke`). Logins there are separate from the real ones on purpose: testing never touches the kids' data.
+2. Commit on `main`; push when ready.
+3. Today: Vercel deploys the push at once while GitHub CI checks it. After V7: Vercel deploys only after CI passes (GitHub Actions runs `vercel deploy --prod` with a token, and Vercel's own auto-deploy is switched off), so a broken push never reaches the kids.
+
+**Not available, and why:** offline use. The website and the Android app both need the internet (the app runs on Vercel; data is in Firestore). Offline practice would need a service worker and Firestore's offline cache; that's Phase E, after Release 2.
+
 
 ## Goal for the next few months
 
@@ -16,7 +39,7 @@ Phases group the work; releases are what the family (and later others) get. MVP 
 |---|---|---|---|
 | **Release 0: pilot on the Mac** | Both kids practise their own school books, add tests, take opt-in timed mocks and look back at every attempt, on the Mac | B; P (P1–P7, P9a–d); C4 in part; tour, architecture, health checks | **Done 2026-12-06** |
 | **Release 1: MVP at home** | The app runs on the home computer for every device on the Wi-Fi, with real data, books moved by hand and parent tools | A2c, A3b, A5, A6, A7; P8a; M1 prep | **Done 2026-12-12** on the Windows laptop (real Firestore); M1, M3 and scheduled backups moved to Release 1.5 |
-| **Release 1.5: family cloud** | Open a link or the Android app anywhere, progress kept, $0 (Vercel free plan, Firebase free plan, no card); one sign-in everywhere; a showcase for other parents. Family only | V1–V9 below | **In progress:** V1 (Firebase sign-in everywhere) done 2026-12-13; Vercel (V2) next |
+| **Release 1.5: family cloud** | Open a link or the Android app anywhere, progress kept, $0 (Vercel free plan, Firebase free plan, no card); one sign-in everywhere; a showcase for other parents. Family only | V1–V9 below | **Paused 2026-12-13** with V1–V3 done (family on Vercel); V4 next. See "Resume here" |
 | **Release 2: learning beyond the book, next school year** | Spaced review, retry only wrong answers, portions from a photo, deep dives; move up a grade before about March 2027; grades and subjects set up by a parent | C (C1–C3, C4 rest, C5–C7); P9e; D (D1–D4); P3b; P8b; B5 | Planned |
 | **Release 3: other families** | Hosted, secure and observable; own books and own AI; billing; store apps | O; F; M2, M4 | Planned, gated |
 | Later | Play together | E | Unscheduled |
@@ -30,13 +53,14 @@ Phases group the work; releases are what the family (and later others) get. MVP 
 | # | Step | Who | Time | Status / done when |
 |---|---|---|---|---|
 | V1 | **Firebase sign-in everywhere:** username + password (parents may use an email), session cookie, Keycloak and NextAuth removed; parents set kids' usernames and passwords on the Family page; `npm run -s accounts` gives old accounts a login with the same id. identity-platform keeps only other apps' realms. | Claude | – | ✅ 2026-12-13, tested on the Mac: sign-up, sign-in, wrong password, parent resets a kid's password, old history visible, sign-out, smoke test. |
-| V2 | **Vercel live:** Email/Password on in Firebase; Vercel account with GitHub (Hobby, no card); import `fun-learning`, paste the settings file, Deploy. | Parent 10 min | – | `https://…vercel.app` opens on a phone on mobile data. |
-| V3 | **Accounts:** the parent's login with their old id (one command with the real key, run with the parent's OK); then the parent sets Harsha's and Tanishka's usernames and passwords on the Family page. | Claude + parent 5 min | – | Both kids sign in on Vercel and see their XP and history. |
-| V4 | **Devices:** the tablet and phones open the link → **Add to Home screen**. The Android app opens the same address (built once with it); web updates reach it at once, and the APK is rebuilt automatically only when the app shell changes. | Parent 15 min, Claude | ~½ day | A round on the tablet shows on the laptop browser. |
+| V2 | **Vercel live:** Email/Password on in Firebase; Vercel account with GitHub (Hobby, no card); import `fun-learning`, paste the settings file, Deploy. | Parent 10 min | – | ✅ 2026-12-13: https://fun-learning-khaki.vercel.app (fixes: Node 22, jose 5 for the CommonJS `jwks-rsa`). |
+| V3 | **Accounts:** the parent's login with their old id (one command with the real key, run with the parent's OK); then the parent sets Harsha's and Tanishka's usernames and passwords on the Family page. | Claude + parent 5 min | – | ✅ 2026-12-13: `padmanaban`, `harsha`, `tanishka`; the stray `home_parent` sign-up removed. Demo family added (`npm run -s demo:family`). |
+| V4 | **Devices:** the tablet and phones open the link → **Add to Home screen**. The Android app opens the same address (built once with it); web updates reach it at once, and the APK is rebuilt automatically only when the app shell changes. | Parent 15 min, Claude | ~½ day | APK built 2026-12-13 with the Vercel address (manual run). Done when a round on the tablet shows on the laptop browser, and the workflow runs by itself when `android/` or `capacitor.config.ts` change. |
 | V5 | **The laptop moves over** (after the Grade 3 exam): stop hosting, or pull and rebuild with Firebase settings. Until then it keeps the older Keycloak version on the same data (`AGENTS.md`). Its fun-learning realm is deleted afterwards. | Parent 10 min | – | Nothing family-facing runs on the laptop; Antigravity edits and pushes. |
 | V6 | **Books in the browser:** Family → Books → **Add question folder** (Chrome's folder picker, no zip) imports a dated folder into Firestore, so no books folder or home computer is needed. | Claude | ~½ day | A new Grade 6 folder imported from the parent's browser shows in practice. |
-| V7 | **Safe updates and backups:** Vercel builds every push; CI (lint, types, unit tests) must pass before production (Vercel's "wait for checks"), the smoke test runs against the preview address; a weekly Firestore backup (`cm backup` on the Mac, kept on the parent's disk). | Claude | ~½ day | A bad push never reaches the kids; a restore drill works. |
+| V7 | **Safe updates and backups:** Vercel builds every push; CI (lint, types, unit tests) must pass before production: Vercel's auto-deploy off (`git.deploymentEnabled` in `vercel.json`) and a GitHub Actions job runs `vercel deploy --prod` after CI, with a `VERCEL_TOKEN` secret (free, one token for the parent to create); the smoke test runs against the new address with the demo family; a weekly Firestore backup (`cm backup` on the Mac, kept on the parent's disk). | Claude | ~½ day | A bad push never reaches the kids; a restore drill works. |
 | V8 | **AI, free and safe:** practice stays AI-free. Options for "explain more": Ollama on a home computer, Chrome's built-in AI where available, Gemini's free tier only if its terms allow apps used by under-18s (to check), and the family's own key (capped) as premium. | Claude researches, parent decides | – | A written choice in "Decisions". |
+| V10 | **Cloud Run for the parent only** (before any other parent or product use): a card on a Google Cloud billing account with a $1 budget alert, the same image on Cloud Run in Mumbai (max 1 instance, scale to zero), Firebase sign-in unchanged, a second address next to Vercel; then decide which one the family keeps. Expected cost $0 within the free tier. | Parent 20 min (card, budget), Claude | ~½ day | The family's site runs on Cloud Run for a week with the bill at $0; a written choice in "Decisions". |
 | V9 | **Showcase:** user guide and Help for the cloud, the tour and its video re-recorded, architecture diagram, a short "how it works" for other parents. | Claude | ~½ day | A link to share. |
 
 **Costs:** $0. Vercel Hobby (no card) and Firebase Spark (Firestore free quotas: 50,000 reads and 20,000 writes a day, 1 GB; sign-in free) cover one family many times over. Nothing can bill without a card. If a limit is ever reached, the app slows or pauses rather than charging.
@@ -69,7 +93,7 @@ Work runs in two tracks. Track 1 is code that Claude builds and checks on the Ma
 
 **Risks to watch:** the laptop's Keycloak holds the kids' logins and isn't in Firestore, so `cm backup` must run before any laptop rebuild (item 7 starts that habit). Spark's free limit (50k reads a day) is far above two kids' use, but a backup reads everything, so run it daily, not hourly. Plain `http` on the LAN means no offline mode (Phases E and O).
 
-## Where things stand (2026-12-12)
+## Where things stand (2026-12-12, before Vercel; current state is "Resume here")
 
 - **Live:** the Windows laptop serves the family on home Wi-Fi with real Firestore. Harsha (Grade 3) and Tanishka (Grade 6) practise on their own logins with their earlier progress; the parent follows them on the Family page (rename, remove, give a profile to a login).
 - **Built (Releases 0 and 1):** kids' own accounts linked by family code; practice from their own school books at three adaptive levels; tests from portions with readiness, opt-in timed mocks with fresh questions per retry, and a full history; Books (dated question folders, Import, kids' pages kept with timestamps); backups (`cm backup`), progress move, health checks, a public tour with feedback, the original upload/OCR and AI quizzes.
@@ -81,10 +105,10 @@ Work runs in two tracks. Track 1 is code that Claude builds and checks on the Ma
 
 Full high-level design with the diagram, deployment tiers, security, data residency, availability, observability, operations and cost: `docs/solution-architecture.md`. Low-level design: `docs/architecture.md`.
 
-- **App:** one Next.js container (pages, API routes, the public tour) per host. Keycloak (`identity-platform`) and Ollama (`llm-platform`) are sibling services on the same host.
+- **App:** one Next.js app (pages, API routes, the public tour): on Vercel for the family, in Docker on the Mac for development. Sign-in is Firebase Authentication; Ollama (`llm-platform`) is optional, on a home computer.
 - **Data:** Firestore holds accounts, families, profiles, progress, tests, the imported chapters and question banks, and demo feedback. The Mac uses the emulator; the home host uses real Firestore (`fun-learning-dev`, free Spark plan).
 - **Book content:** stays outside git in the parent's content pack (`CURRICULUM_DIR`, today `~/Documents/Lighthouse Curriculum` on the Mac). Banks are written there, checked, then imported into Firestore per family.
-- **Clients:** any browser on the home Wi-Fi, installable to the home screen; an Android app is Phase M, iPhone later.
+- **Clients:** any browser with internet, installable to the home screen; the Android app wraps the same address (V4); iPhone later.
 - **Observability:** pluggable. `/api/health` plus an optional compose overlay that joins the shared `observability-platform` (logs, probe); metrics, traces and alerts in Phase O.
 - **Growth path:** one image, four tiers (family home → hosted → regional → dedicated for schools); see `solution-architecture.md` §7.
 

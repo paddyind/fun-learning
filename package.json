@@ -24,7 +24,8 @@
     "accounts": "node --env-file-if-exists=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/accounts.mjs",
     "family:check": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/family-check.mjs",
     "progress:move": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/move-progress.mjs",
-    "test:smoke": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/e2e/smoke.mjs"
+    "test:smoke": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/e2e/smoke.mjs",
+    "demo:family": "node --env-file-if-exists=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/demo/demo-family.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.16.0",

@@ -15,6 +15,12 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Update t
 - `vercel.json` runs the server code in Mumbai. `docs/setup-guide.md` §6: Vercel's free plan, no card.
 - Docs: architecture (overview, sign-in, history of the Keycloak design), solution architecture (v1.1: tiers with the free family tier, identity, security, costs, decisions, risks), setup guide, ROADMAP (Release 1.5 as V1–V9 on Vercel; Cloud Run kept for other families), CI/CD, mobile, user guide, Help, data model, backups, AGENTS.md (the laptop keeps its current version until it moves over), the architecture diagram.
 
+### Added
+- **Family on Vercel (V2, V3):** https://fun-learning-khaki.vercel.app; the parent and both kids sign in with their old ids and progress. The stray `home_parent` sign-up and its empty family were removed.
+- **Demo family** `demo_parent` / `demo_kid` (password `demo12345`) with three sample Grade 3 chapters written for the demo: `npm run -s demo:family` makes it through the website itself (emulator by default; `-- --real --url <site>`), and `docs/demo.md` says how to share it.
+- Android APK built with the Vercel address (manual **Mobile build**).
+- ROADMAP: **paused** with a "Resume here" section (state, next steps, how changes reach the kids, why there's no offline mode); V7 now gates Vercel on CI via a GitHub Actions deploy; new V10, Cloud Run for the parent only before any other parent.
+
 ### Removed
 - Keycloak and NextAuth from fun-learning: `lib/auth.ts`, `/api/auth/*`, `/api/firebase-token`, `FirebaseAuthBridge`, `federatedSignOut`, the `next-auth` package, the Keycloak build args and settings, `scripts/register-home-host.sh`, `scripts/configure-keycloak-realm.sh`, and the Keycloak check in `/api/health`.
 - In identity-platform, only fun-learning's realm and login theme (marked retired in its README, architecture and changelog; deleted from the Mac's Keycloak). cm-infra no longer starts identity-platform for fun-learning. Both are local commits until the laptop moves over.

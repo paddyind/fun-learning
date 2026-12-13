@@ -21,6 +21,7 @@ A one-minute, public walk-through of what Fun Learning does, what's next, and a 
 - **On the Mac:** open `http://localhost:3000/demo` and press **Play tour**, or open `/demo?play=1`. Feedback goes into the Mac's emulator (kept across restarts).
 - **On the home host** (once it's up): `http://<home-host>:3000/demo` from any phone or laptop on the home Wi-Fi. Feedback goes into real Firestore, so it's there for good. Prefer this for showing other people.
 - **Away from home:** send the video. Anyone can open the `.webm` file in a browser.
+- **Let someone try it for real:** the **demo family** on the family's site (https://fun-learning-khaki.vercel.app): parent `demo_parent`, kid `demo_kid` (Grade 3), both with password `demo12345`. Three sample chapters written for the demo (`scripts/demo/sample-grade3.json`, no school content), and a round already played so the Family page has something to show. It's a family of its own, so the rules keep it apart from ours. Anyone with the password can change it; to refresh it, or to make it on the Mac's emulator, run `npm run -s demo:family` (add `-- --real --url <site>` for the real site, with the parent's OK). Another parent who wants their own space presses **Create an account** instead and gets a new, empty family.
 
 Run `npm run -s feedback:list` on the machine whose app collected the feedback (add `-- --real` on the home host).
 
